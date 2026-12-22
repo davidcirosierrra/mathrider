@@ -208,6 +208,8 @@ export function SegmentGestures() {
 
     const onPointerDown = (event: PointerEvent) => {
       if (event.pointerType === 'mouse' && event.button !== 0) return;
+      // Botones HTML dentro de la escena (repetir tiro)
+      if (event.target instanceof Element && event.target.closest('button')) return;
       const p = { x: event.clientX, y: event.clientY };
       const isTouch = event.pointerType !== 'mouse';
       const reach = isTouch ? TOUCH_REACH : MOUSE_REACH;

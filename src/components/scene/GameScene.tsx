@@ -2,6 +2,7 @@ import { Suspense, useEffect, useRef } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import { Physics } from '@react-three/rapier';
+import * as THREE from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { getLevelByIndex } from '../../core/levels';
 import { useGameStore } from '../../store/gameStore';
@@ -20,17 +21,29 @@ function ResponsiveCameraRig() {
   const level = getLevelByIndex(currentLevelIndex);
 
   useEffect(() => {
-    const isShortLandscape = size.height < 520;
     const span = level.domain[1] - level.domain[0];
-    // Scale camera distance proportionally to the level span (11 -> 21.6)
-    const spanRatio = span / 12.6;
-    const baseZ = isShortLandscape ? 21.5 : 19.5;
-    const targetZ = Math.max(17.5, baseZ * Math.max(0.92, spanRatio));
-    const targetY = isShortLandscape ? 3.2 : 3.9;
-    const lookY = isShortLandscape ? 0.1 : 1.3;
+    let targetY: number;
+    let targetZ: number;
+    let lookY: number;
+    let centerX = 0;
 
-    camera.position.set(0, targetY, targetZ);
-    controlsRef.current?.target.set(0, lookY, 0);
+    if (size.height <= 500) {
+      // Móvil: encuadra el puente, desplazado para que quepa el tirón del orbe a la izquierda
+      const visiblePerUnit =
+        2 * Math.tan(THREE.MathUtils.degToRad(20)) * (size.width / size.height);
+      targetZ = Math.max(13.5, (span + 8) / visiblePerUnit);
+      lookY = 1.35;
+      centerX = -0.9;
+      targetY = lookY + 2.2;
+    } else {
+      // Scale camera distance proportionally to the level span (11 -> 21.6)
+      targetZ = Math.max(17.5, 19.5 * Math.max(0.92, span / 12.6));
+      targetY = 3.9;
+      lookY = 1.3;
+    }
+
+    camera.position.set(centerX, targetY, targetZ);
+    controlsRef.current?.target.set(centerX, lookY, 0);
     controlsRef.current?.update();
   }, [camera, size.height, size.width, level.domain]);
 

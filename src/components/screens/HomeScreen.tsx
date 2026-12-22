@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useGameStore, formatRecordTime } from '../../store/gameStore';
+import { getTotalScore } from '../../utils/score';
 import { playClickSound } from '../../utils/sound';
 
 const HOME_BACKGROUNDS = [
@@ -32,12 +33,7 @@ export function HomeScreen() {
   const bestOverall =
     recordTimes.length > 0 ? Math.min(...recordTimes) : undefined;
 
-  const totalScore = levels.reduce((acc, lvl) => {
-    if (!completedLevels[lvl.id]) return acc;
-    const t = bestRecords[lvl.id];
-    const speedBonus = t !== undefined ? Math.max(0, Math.round((15 - t) * 50)) : 0;
-    return acc + 1000 + speedBonus;
-  }, 0);
+  const totalScore = getTotalScore(levels, completedLevels, bestRecords);
 
   return (
     <div className="relative flex h-dvh w-full flex-col justify-between overflow-hidden bg-[#120c08] text-[#f5e6c8]">

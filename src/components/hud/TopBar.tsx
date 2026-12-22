@@ -1,7 +1,15 @@
-import { useState } from 'react';
-import { Home, Layers, Maximize2, Minimize2, Volume2, VolumeX } from 'lucide-react';
+import {
+  Home,
+  Layers,
+  Maximize2,
+  Minimize2,
+  Volume2,
+  VolumeX,
+} from 'lucide-react';
 import { getLevelByIndex } from '../../core/levels';
+import { useFullscreen } from '../../hooks/useFullscreen';
 import { formatRecordTime, useGameStore } from '../../store/gameStore';
+import { getTotalScore } from '../../utils/score';
 
 export function TopBar() {
   const levels = useGameStore((s) => s.levels);
@@ -17,35 +25,18 @@ export function TopBar() {
   const setScreen = useGameStore((s) => s.setScreen);
   const setLevelSelectorOpen = useGameStore((s) => s.setLevelSelectorOpen);
   const resetRun = useGameStore((s) => s.resetRun);
-  const [isFullscreen, setIsFullscreen] = useState(false);
+  const fullscreen = useFullscreen();
 
   const level = getLevelByIndex(currentLevelIndex);
   const bestTime = bestRecords[level.id];
 
-  const totalScore = levels.reduce((acc, lvl) => {
-    if (!completedLevels[lvl.id]) return acc;
-    const t = bestRecords[lvl.id];
-    const speedBonus = t !== undefined ? Math.max(0, Math.round((15 - t) * 50)) : 0;
-    return acc + 1000 + speedBonus;
-  }, 0);
-
-  const handleToggleFullscreen = () => {
-    if (!document.fullscreenElement) {
-      void document.documentElement.requestFullscreen().then(() => {
-        setIsFullscreen(true);
-      });
-    } else {
-      void document.exitFullscreen().then(() => {
-        setIsFullscreen(false);
-      });
-    }
-  };
+  const totalScore = getTotalScore(levels, completedLevels, bestRecords);
 
   return (
-    <header className="retro-hud-bar pointer-events-auto fixed inset-x-0 top-0 z-20 flex h-10 items-center justify-between gap-3 px-2.5 text-xs uppercase md:h-12 md:px-4 short:h-10">
+    <header className="retro-hud-bar pointer-events-auto fixed inset-x-0 top-0 z-20 flex h-10 items-center justify-between gap-3 px-2.5 text-xs uppercase md:h-12 md:px-4">
       {/* Left: Title + Stage */}
-      <div className="flex min-w-0 items-center gap-2.5 md:gap-4 short:gap-2.5">
-        <span className="indy-title text-base font-black italic md:text-xl short:text-base">
+      <div className="flex min-w-0 items-center gap-2.5 md:gap-4">
+        <span className="indy-title text-base font-black italic md:text-xl">
           MATHRIDER
         </span>
         <span className="hidden truncate border-l border-amber-800/70 pl-2.5 font-bold tracking-wider text-amber-200 sm:inline md:pl-3">
@@ -55,24 +46,24 @@ export function TopBar() {
       </div>
 
       {/* Center: Classic Arcade Numeric Counters */}
-      <div className="flex shrink-0 items-center gap-3 md:gap-5 short:gap-3">
+      <div className="flex shrink-0 items-center gap-3 md:gap-5">
         <div className="flex items-baseline gap-1">
           <span className="text-[10px] font-bold text-yellow-400">★</span>
-          <span className="arcade-score text-sm md:text-lg short:text-sm">
+          <span className="arcade-score text-sm md:text-lg">
             {collectedRelics.filter(Boolean).length}/{level.collectibles.length}
           </span>
         </div>
 
         <div className="flex items-baseline gap-1">
           <span className="text-[10px] font-bold text-amber-400/80">PTS</span>
-          <span className="arcade-score text-sm md:text-lg short:text-sm">
+          <span className="arcade-score text-sm md:text-lg">
             {String(totalScore).padStart(6, '0')}
           </span>
         </div>
 
         <div className="hidden items-baseline gap-1 md:flex">
           <span className="text-[10px] font-bold text-amber-400/80">INT</span>
-          <span className="arcade-score text-sm md:text-lg short:text-sm">
+          <span className="arcade-score text-sm md:text-lg">
             {String(attempts).padStart(2, '0')}
           </span>
         </div>
@@ -81,7 +72,7 @@ export function TopBar() {
           <span className="text-[10px] font-bold text-amber-400/80">
             {status === 'running' ? 'TIEMPO' : 'RÉCORD'}
           </span>
-          <span className="arcade-score text-sm md:text-lg short:text-sm">
+          <span className="arcade-score text-sm md:text-lg">
             {status === 'running'
               ? `${elapsedTime.toFixed(1)}s`
               : formatRecordTime(bestTime)}
@@ -126,18 +117,24 @@ export function TopBar() {
           )}
         </button>
 
-        <button
-          type="button"
-          onClick={handleToggleFullscreen}
-          title={isFullscreen ? 'Salir de pantalla completa' : 'Pantalla completa'}
-          className="retro-btn flex h-7 w-7 cursor-pointer items-center justify-center md:h-8 md:w-8"
-        >
-          {isFullscreen ? (
-            <Minimize2 className="h-3.5 w-3.5" />
-          ) : (
-            <Maximize2 className="h-3.5 w-3.5" />
-          )}
-        </button>
+        {fullscreen.available && (
+          <button
+            type="button"
+            onClick={() => void fullscreen.toggle()}
+            title={
+              fullscreen.isFullscreen
+                ? 'Salir de pantalla completa'
+                : 'Pantalla completa'
+            }
+            className="retro-btn flex h-7 w-7 cursor-pointer items-center justify-center md:h-8 md:w-8"
+          >
+            {fullscreen.isFullscreen ? (
+              <Minimize2 className="h-3.5 w-3.5" />
+            ) : (
+              <Maximize2 className="h-3.5 w-3.5" />
+            )}
+          </button>
+        )}
       </div>
     </header>
   );

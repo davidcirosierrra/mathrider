@@ -19,7 +19,7 @@ export default defineConfig({
           'Plataformero 3D impulsado por matemáticas. Diseña caminos con ecuaciones f(x) y guía a Möbius hasta la meta.',
         theme_color: '#120c08',
         background_color: '#120c08',
-        display: 'standalone',
+        display: 'fullscreen',
         orientation: 'landscape',
         start_url: '/',
         scope: '/',

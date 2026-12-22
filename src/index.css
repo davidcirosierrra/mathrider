@@ -249,3 +249,18 @@ input[type='range'].mr-dual-slider::-moz-range-thumb {
     animation: none;
   }
 }
+
+/* Dedos: pulgares grandes para poder agarrarlos */
+@media (pointer: coarse) {
+  input[type='range'].mr-slider::-webkit-slider-thumb,
+  input[type='range'].mr-dual-slider::-webkit-slider-thumb {
+    width: 20px;
+    height: 24px;
+  }
+
+  input[type='range'].mr-slider::-moz-range-thumb,
+  input[type='range'].mr-dual-slider::-moz-range-thumb {
+    width: 20px;
+    height: 24px;
+  }
+}

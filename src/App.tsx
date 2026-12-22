@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { TempleBackdrop } from './components/scene/TempleBackdrop';
 import { BottomBar } from './components/hud/BottomBar';
+import { CompactHud } from './components/hud/CompactHud';
 import { LevelModal } from './components/hud/LevelModal';
 import { OrientationGuard } from './components/hud/OrientationGuard';
 import { PhysicsSliders } from './components/hud/PhysicsSliders';
@@ -9,6 +10,7 @@ import { ResultOverlay } from './components/hud/ResultOverlay';
 import { TopBar } from './components/hud/TopBar';
 import { HomeScreen } from './components/screens/HomeScreen';
 import { SplashScreen } from './components/screens/SplashScreen';
+import { useShortScreen } from './hooks/useShortScreen';
 import { useGameStore } from './store/gameStore';
 
 // Three.js + Rapier pesan casi 3 MB: van en un chunk aparte para que la portada
@@ -26,6 +28,7 @@ async function preloadGameScene() {
 
 export function App() {
   const screen = useGameStore((s) => s.screen);
+  const isShort = useShortScreen();
 
   useEffect(() => {
     void preloadGameScene();
@@ -42,10 +45,16 @@ export function App() {
           <Suspense fallback={<TempleBackdrop />}>
             <GameScene />
           </Suspense>
-          <PiecewiseBackdropFormula />
           <PhysicsSliders />
-          <TopBar />
-          <BottomBar />
+          {isShort ? (
+            <CompactHud />
+          ) : (
+            <>
+              <PiecewiseBackdropFormula />
+              <TopBar />
+              <BottomBar />
+            </>
+          )}
           <ResultOverlay />
           <LevelModal />
         </main>

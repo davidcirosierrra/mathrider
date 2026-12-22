@@ -6,6 +6,7 @@ import {
   RigidBody,
   type RapierRigidBody,
 } from '@react-three/rapier';
+import { RotateCw } from 'lucide-react';
 import * as THREE from 'three';
 import { useGameStore } from '../../store/gameStore';
 import { getLevelByIndex } from '../../core/levels';
@@ -14,7 +15,7 @@ import {
   launchVelocity,
   pullToLaunch,
 } from '../../core/physicsControls';
-import { playFailSound, playVictorySound } from '../../utils/sound';
+import { playFailSound, playLaunchSound, playVictorySound } from '../../utils/sound';
 import {
   createEngravedBronzeTexture,
   createEulerRelicTexture,
@@ -88,6 +89,9 @@ export function MobiusCharacter() {
   );
   const completeLevel = useGameStore((s) => s.completeLevel);
   const failRun = useGameStore((s) => s.failRun);
+  const attempts = useGameStore((s) => s.attempts);
+  const equationError = useGameStore((s) => s.equationError);
+  const startRun = useGameStore((s) => s.startRun);
   const tickTimer = useGameStore((s) => s.tickTimer);
 
   const level = getLevelByIndex(currentLevelIndex);
@@ -269,7 +273,7 @@ export function MobiusCharacter() {
             lineWidth={3.5}
           />
           <Html
-            position={[launchX + slingshotPull.dx, launchY + slingshotPull.dy + 0.85, 0]}
+            position={[launchX, launchY + 1.2, 0]}
             center
             style={{ pointerEvents: 'none' }}
           >
@@ -285,6 +289,29 @@ export function MobiusCharacter() {
           </Html>
         </group>
       )}
+
+      {/* Repite el último tiro con la misma fuerza y ángulo */}
+      {status === 'idle' &&
+        attempts > 0 &&
+        !slingshotPull &&
+        !physicsOpen &&
+        !equationError && (
+          <Html position={[launchX, launchY + 1.55, 0]} center>
+            <button
+              type="button"
+              aria-label="Repetir el último tiro"
+              title="Repetir el último tiro"
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={() => {
+                playLaunchSound(audioEnabled);
+                startRun();
+              }}
+              className="retro-btn flex h-9 w-9 cursor-pointer items-center justify-center"
+            >
+              <RotateCw className="h-4 w-4" />
+            </button>
+          </Html>
+        )}
 
       {/* Ancient Bronze Möbius Relic Visual */}
       <group ref={visualGroupRef} position={[launchX, launchY, 0]}>
