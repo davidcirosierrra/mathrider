@@ -1,6 +1,26 @@
+import { pullToLaunch } from '../../core/physicsControls';
 import { SEGMENT_META } from '../../core/piecewise';
 import { useEditFeedback } from '../../store/editFeedback';
 import { useGameStore } from '../../store/gameStore';
+
+const BOX =
+  'pointer-events-none fixed top-36 left-1/2 z-20 -translate-x-1/2 border bg-black/80 px-3 py-1 text-sm font-bold whitespace-nowrap short:top-2';
+
+/** Fuerza y ángulo del tiro que se está apuntando, lejos del dedo. */
+export function LaunchReadout() {
+  const pull = useGameStore((s) => s.slingshotPull);
+  if (!pull) return null;
+
+  const launch = pullToLaunch(pull.dx, pull.dy);
+  const degrees = launch ? Math.round((launch.angle * 180) / Math.PI) : 0;
+  return (
+    <div className={`${BOX} border-cyan-300/80 text-cyan-200`}>
+      {launch
+        ? `${launch.speed.toFixed(1)} m/s${degrees ? ` · ${degrees}°` : ''}`
+        : 'Soltar = cancelar'}
+    </div>
+  );
+}
 
 /** Rótulo breve con lo que está cambiando el dedo. */
 export function EditReadout() {
@@ -27,7 +47,7 @@ export function EditReadout() {
   }
 
   return (
-    <div className="pointer-events-none fixed top-36 left-1/2 z-20 -translate-x-1/2 border border-yellow-400/80 bg-black/80 px-3 py-1 text-sm font-bold whitespace-nowrap text-yellow-300 short:top-2">
+    <div className={`${BOX} border-yellow-400/80 text-yellow-300`}>
       {text}
     </div>
   );

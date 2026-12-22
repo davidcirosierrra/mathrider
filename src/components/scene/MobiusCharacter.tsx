@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { Html, Line } from '@react-three/drei';
+import { Html } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import {
   BallCollider,
@@ -11,11 +11,11 @@ import * as THREE from 'three';
 import { useGameStore } from '../../store/gameStore';
 import { getLevelByIndex } from '../../core/levels';
 import {
-  launchToPull,
   launchVelocity,
   pullToLaunch,
 } from '../../core/physicsControls';
 import { playFailSound, playLaunchSound, playVictorySound } from '../../utils/sound';
+import { LaunchArrows } from './LaunchArrows';
 import {
   createEngravedBronzeTexture,
   createEulerRelicTexture,
@@ -146,9 +146,9 @@ export function MobiusCharacter() {
     }
 
     if (status === 'idle') {
-      const pull = useGameStore.getState().slingshotPull;
-      if (pull) {
-        vis.position.set(launchX + pull.dx, launchY + pull.dy, 0);
+      // Quieto al apuntar: las flechas salen de su centro
+      if (useGameStore.getState().slingshotPull) {
+        vis.position.set(launchX, launchY, 0);
         vis.rotation.set(0, 0, 0);
       } else {
         const bob = Math.sin(t * 2.6) * 0.03;
@@ -219,7 +219,6 @@ export function MobiusCharacter() {
   const pullLaunch = slingshotPull
     ? pullToLaunch(slingshotPull.dx, slingshotPull.dy)
     : null;
-  const lastShot = launchToPull(initialSpeed, launchAngle);
 
   return (
     <>
@@ -247,47 +246,21 @@ export function MobiusCharacter() {
         />
       </RigidBody>
 
-      {/* Last shot ghost mark & active slingshot band */}
-      {status === 'idle' && (physicsOpen || slingshotPull) && (
-        <mesh position={[launchX + lastShot.dx, launchY + lastShot.dy, 0]}>
-          <ringGeometry args={[0.14, 0.22, 20]} />
-          <meshBasicMaterial color="#fde047" transparent opacity={0.5} side={THREE.DoubleSide} />
-        </mesh>
+      {/* Último tiro, tenue para comparar, y tiro que se está apuntando */}
+      {status === 'idle' && attempts > 0 && (physicsOpen || slingshotPull) && (
+        <LaunchArrows
+          origin={[launchX, launchY]}
+          speed={initialSpeed}
+          angle={launchAngle}
+          isGhost
+        />
       )}
-      {status === 'idle' && slingshotPull && (
-        <group>
-          <Line
-            points={[
-              [launchX, launchY, 0.36],
-              [launchX + slingshotPull.dx, launchY + slingshotPull.dy, 0],
-            ]}
-            color={pullLaunch ? '#fbbf24' : '#9ca3af'}
-            lineWidth={3.5}
-          />
-          <Line
-            points={[
-              [launchX, launchY, -0.36],
-              [launchX + slingshotPull.dx, launchY + slingshotPull.dy, 0],
-            ]}
-            color={pullLaunch ? '#fbbf24' : '#9ca3af'}
-            lineWidth={3.5}
-          />
-          <Html
-            position={[launchX, launchY + 1.2, 0]}
-            center
-            style={{ pointerEvents: 'none' }}
-          >
-            <div className="whitespace-nowrap border border-amber-400/80 bg-black/80 px-2 py-0.5 font-mono text-[10px] font-bold text-yellow-300 shadow">
-              {pullLaunch
-                ? `${pullLaunch.speed.toFixed(1)} m/s${
-                    Math.abs(pullLaunch.angle) > 0.02
-                      ? ` · ${Math.round((pullLaunch.angle * 180) / Math.PI)}°`
-                      : ''
-                  }`
-                : 'SOLTAR = CANCELAR'}
-            </div>
-          </Html>
-        </group>
+      {status === 'idle' && pullLaunch && (
+        <LaunchArrows
+          origin={[launchX, launchY]}
+          speed={pullLaunch.speed}
+          angle={pullLaunch.angle}
+        />
       )}
 
       {/* Repite el último tiro con la misma fuerza y ángulo */}

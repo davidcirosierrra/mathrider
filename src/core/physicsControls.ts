@@ -28,15 +28,30 @@ export function pullToLaunch(dx: number, dy: number): LaunchSpec | null {
   return { speed, angle };
 }
 
-/** Inverse of pullToLaunch, used to show the ghost mark of the last shot. */
-export function launchToPull(speed: number, angle: number): { dx: number; dy: number } {
-  const t = Math.max(0, Math.min(1, (speed - MIN_SPEED) / (MAX_SPEED - MIN_SPEED)));
-  const dist = CANCEL_PULL_DIST + t * (MAX_PULL_DIST - CANCEL_PULL_DIST);
-  const clamped = clampLaunchAngle(angle);
-  return {
-    dx: -Math.cos(clamped) * dist,
-    dy: -Math.sin(clamped) * dist,
-  };
+/** Fuerza de un tiro entre 0 (MIN_SPEED) y 1 (MAX_SPEED). */
+function launchPower(speed: number): number {
+  return Math.max(0, Math.min(1, (speed - MIN_SPEED) / (MAX_SPEED - MIN_SPEED)));
+}
+
+const ARROW_START = 0.2;
+const ARROW_SPACING = 0.6;
+const MIN_ARROWS = 2;
+export const MAX_ARROWS = 7;
+
+export interface LaunchArrow {
+  /** Distancia al centro de Möbius en la dirección del tiro. */
+  distance: number;
+  /** De 0 a 1: la última punta va apareciendo según crece la fuerza. */
+  strength: number;
+}
+
+/** Fila de puntas que representa la fuerza de un tiro. */
+export function launchArrows(speed: number): LaunchArrow[] {
+  const count = MIN_ARROWS + launchPower(speed) * (MAX_ARROWS - MIN_ARROWS);
+  return Array.from({ length: Math.ceil(count) }, (_, i) => ({
+    distance: ARROW_START + i * ARROW_SPACING,
+    strength: Math.min(1, count - i),
+  }));
 }
 
 export function launchVelocity(

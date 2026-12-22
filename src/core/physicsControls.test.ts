@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
   gravityToWeightDrop,
-  launchToPull,
+  launchArrows,
   launchVelocity,
+  MAX_ARROWS,
   MAX_LAUNCH_ANGLE,
+  MAX_SPEED,
+  MIN_SPEED,
   pullToLaunch,
   weightDropToGravity,
 } from './physicsControls';
@@ -27,12 +30,17 @@ describe('physicsControls', () => {
     expect(steepDown!.angle).toBeCloseTo(-MAX_LAUNCH_ANGLE, 2);
   });
 
-  it('round-trips last shot pull mark and computes launch velocity', () => {
-    const pull = launchToPull(5.0, 0.2);
-    const back = pullToLaunch(pull.dx, pull.dy);
-    expect(back!.speed).toBeCloseTo(5.0, 1);
-    expect(back!.angle).toBeCloseTo(0.2, 2);
+  it('grows the row of arrows smoothly with the launch speed', () => {
+    const total = (speed: number) =>
+      launchArrows(speed).reduce((sum, arrow) => sum + arrow.strength, 0);
+    expect(total(MIN_SPEED)).toBeCloseTo(2, 5);
+    expect(total(5)).toBeCloseTo((2 + MAX_ARROWS) / 2, 5);
+    expect(total(MAX_SPEED)).toBeCloseTo(MAX_ARROWS, 5);
+    expect(launchArrows(MAX_SPEED)).toHaveLength(MAX_ARROWS);
+    expect(launchArrows(5).at(-1)!.strength).toBeCloseTo(0.5, 5);
+  });
 
+  it('computes launch velocity', () => {
     const [vx, vy] = launchVelocity(3.2, 0);
     expect(vx).toBeCloseTo(4.6, 2);
     expect(vy).toBeCloseTo(0.25, 2);
