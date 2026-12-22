@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { getBridgeDomain } from '../../core/launchPad';
 import { getLevelByIndex } from '../../core/levels';
 import {
   buildEvaluatedSegments,
@@ -146,7 +147,7 @@ export function BottomBar() {
                 <MiniFunctionPlot
                   segments={segments}
                   selectedSegmentIndex={selectedSegmentIndex}
-                  domain={level.domain}
+                  domain={getBridgeDomain(level)}
                 />
               </div>
             </div>

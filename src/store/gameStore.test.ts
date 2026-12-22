@@ -87,7 +87,7 @@ describe('gameStore', () => {
     store.setSegmentBounds(1, 'xStart', 1);
     store.setSegmentRange(0, -20, 20);
     const [first, second] = useGameStore.getState().segments;
-    expect(first).toMatchObject({ xStart: -5.5, xEnd: 1 });
+    expect(first).toMatchObject({ xStart: -6.23, xEnd: 1 });
     expect(second).toMatchObject({ xStart: 1, xEnd: 5.5 });
   });
 

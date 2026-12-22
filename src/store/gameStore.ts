@@ -15,6 +15,7 @@ import {
   type SegmentKind,
   withOrigin,
 } from '../core/piecewise';
+import { getBridgeDomain } from '../core/launchPad';
 import { getLevelByIndex, LEVELS, type LevelDef } from '../core/levels';
 
 export type GameStatus = 'idle' | 'running' | 'won' | 'failed';
@@ -56,12 +57,15 @@ function saveProgress(progress: PersistedProgress): void {
 }
 
 function buildInitialSegments(level: LevelDef): SegmentDef[] {
-  return createSegmentsForLevel(
+  const segments = createSegmentsForLevel(
     level.domain,
     level.segmentCount,
     level.startY,
     level.initialSegments
   );
+  // El primero se prolonga hasta la peana sin mover el origen de su curva
+  const [xStart] = getBridgeDomain(level);
+  return segments.map((seg, i) => (i === 0 ? { ...seg, xStart } : seg));
 }
 
 const HISTORY_LIMIT = 50;
@@ -94,7 +98,9 @@ function commitSegments(
 
 /** Room a segment has before touching its neighbours or the level edges. */
 function getSegmentLimits(state: GameState, index: number): [number, number] {
-  const [domMin, domMax] = getLevelByIndex(state.currentLevelIndex).domain;
+  const [domMin, domMax] = getBridgeDomain(
+    getLevelByIndex(state.currentLevelIndex)
+  );
   return [
     state.segments[index - 1]?.xEnd ?? domMin,
     state.segments[index + 1]?.xStart ?? domMax,

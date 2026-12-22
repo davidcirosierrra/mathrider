@@ -11,7 +11,8 @@ import {
   createBridgeMeshData,
   sampleTerrainCurve,
 } from '../../core/terrainGeometry';
-import { getLevelByIndex, WORLDS } from '../../core/levels';
+import { getSolidStart } from '../../core/launchPad';
+import { getLevelByIndex, WORLDS, type LevelDef } from '../../core/levels';
 import { useGameStore } from '../../store/gameStore';
 import { createStoneBridgeTexture } from './textures';
 
@@ -23,7 +24,7 @@ function BridgeSegmentMesh({
   worldGlow,
   friction,
   restitution,
-  levelId,
+  level,
 }: {
   item: EvaluatedSegment;
   isSelected: boolean;
@@ -32,17 +33,18 @@ function BridgeSegmentMesh({
   worldGlow: string;
   friction: number;
   restitution: number;
-  levelId: string;
+  level: LevelDef;
 }) {
   const { segment } = item;
 
   const meshData = useMemo(() => {
-    const span = segment.xEnd - segment.xStart;
+    const xMin = getSolidStart(item, level);
+    const span = segment.xEnd - xMin;
     const segmentsCount = Math.max(18, Math.round(span * 9));
     const samples = sampleTerrainCurve(
       (x) => item.evaluate(x) ?? item.anchorY,
       {
-        xMin: segment.xStart,
+        xMin,
         xMax: segment.xEnd,
         segments: segmentsCount,
         yMin: -6.5,
@@ -54,7 +56,7 @@ function BridgeSegmentMesh({
       width: 2.5,
       thickness: 0.22,
     });
-  }, [item, segment.xStart, segment.xEnd]);
+  }, [item, level, segment.xEnd]);
 
   const geometry = useMemo(() => {
     const geo = new THREE.BufferGeometry();
@@ -91,7 +93,7 @@ function BridgeSegmentMesh({
     );
   }
 
-  const colliderKey = `${levelId}-${segment.id}-${segment.kind}-${segment.xStart}-${segment.xEnd}-${getOrigin(segment)}-${segment.a}-${segment.b}-${item.anchorY.toFixed(3)}-${segment.customExpr}-${friction}-${restitution}`;
+  const colliderKey = `${level.id}-${segment.id}-${segment.kind}-${segment.xStart}-${segment.xEnd}-${getOrigin(segment)}-${segment.a}-${segment.b}-${item.anchorY.toFixed(3)}-${segment.customExpr}-${friction}-${restitution}`;
   const railColor = isSelected ? '#fde047' : worldGlow;
 
   return (
@@ -168,7 +170,7 @@ export function TerrainBridge() {
           worldGlow={theme.bridgeGlow}
           friction={friction}
           restitution={restitution}
-          levelId={level.id}
+          level={level}
         />
       ))}
     </group>

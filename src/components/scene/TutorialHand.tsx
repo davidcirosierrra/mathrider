@@ -1,4 +1,5 @@
 import { Html } from '@react-three/drei';
+import { getLaunchX } from '../../core/launchPad';
 import { getLevelByIndex } from '../../core/levels';
 import { buildEvaluatedSegments } from '../../core/piecewise';
 import { lessonTarget } from '../../core/tutorial';
@@ -24,7 +25,7 @@ export function TutorialHand() {
   if (target === null) {
     const level = getLevelByIndex(levelIndex);
     const y = level.startY + (lesson === 'retry' ? 1.95 : 0.65);
-    position = [level.domain[0] - 0.78, y, 0];
+    position = [getLaunchX(level), y, 0];
   } else {
     const { segment, evaluate, anchorY } =
       buildEvaluatedSegments(segments)[target]!;

@@ -1,3 +1,4 @@
+import { getBridgeDomain } from '../../core/launchPad';
 import { getLevelByIndex } from '../../core/levels';
 import {
   canShift,
@@ -58,7 +59,7 @@ export function DualRangeSlider({
   max,
   start,
   end,
-  step = 0.1,
+  step = 0.01,
   onStartChange,
   onEndChange,
 }: {
@@ -202,9 +203,9 @@ export function SegmentSliders({ item }: { item: EvaluatedSegment }) {
   const setSegmentOrigin = useGameStore((s) => s.setSegmentOrigin);
 
   const { segment, index } = item;
-  const { domain } = getLevelByIndex(currentLevelIndex);
-  const [domainMin, domainMax] = domain;
-  const shiftLimit = getShiftLimit(domain);
+  const level = getLevelByIndex(currentLevelIndex);
+  const [domainMin, domainMax] = getBridgeDomain(level);
+  const shiftLimit = getShiftLimit(level.domain);
   const sliders = item.needsAnchorSlider
     ? [HEIGHT_SLIDER, ...SEGMENT_META[segment.kind].sliders]
     : SEGMENT_META[segment.kind].sliders;

@@ -1,4 +1,5 @@
 import { Html, Line } from '@react-three/drei';
+import { getLaunchX } from '../../core/launchPad';
 import { getLevelByIndex } from '../../core/levels';
 import { gravityToWeightDrop } from '../../core/physicsControls';
 import { useGameStore } from '../../store/gameStore';
@@ -12,7 +13,7 @@ export function GravityWeight() {
   if (!physicsOpen || status === 'running' || status === 'won') return null;
 
   const level = getLevelByIndex(currentLevelIndex);
-  const anchorX = level.domain[0] - 0.78;
+  const anchorX = getLaunchX(level);
   const anchorY = level.startY - 0.28;
   const drop = gravityToWeightDrop(gravity);
   const weightY = anchorY - drop;

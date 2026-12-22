@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import { Sparkles } from '@react-three/drei';
 import { CuboidCollider, RigidBody } from '@react-three/rapier';
 import * as THREE from 'three';
+import { getLaunchX, LEDGE_BACK, LEDGE_EDGE } from '../../core/launchPad';
 import { getLevelByIndex, WORLDS } from '../../core/levels';
 import { useGameStore } from '../../store/gameStore';
 import { playFailSound } from '../../utils/sound';
@@ -12,6 +13,10 @@ import {
   createOrbMistTexture,
 } from './textures';
 import { Traps } from './Traps';
+
+/** Peana de salida: corta por delante para poder tirar hacia abajo. */
+const START_WIDTH = LEDGE_BACK + LEDGE_EDGE;
+const START_CENTER = (LEDGE_EDGE - LEDGE_BACK) / 2;
 
 const LEVEL_GOAL_SYMBOLS: Record<string, string> = {
   'sine-1': 'sin(x)',
@@ -82,13 +87,15 @@ function createBrokenSlabGeometry(
 function BrokenLedgeVisual({
   stoneTex,
   breakSide,
+  width = 1.95,
 }: {
   stoneTex: THREE.CanvasTexture;
   breakSide: 'left' | 'right';
+  width?: number;
 }) {
   const slabGeo = useMemo(
-    () => createBrokenSlabGeometry(1.95, 2.7, 0.28, breakSide),
-    [breakSide]
+    () => createBrokenSlabGeometry(width, 2.7, 0.28, breakSide),
+    [breakSide, width]
   );
 
   useEffect(() => {
@@ -97,7 +104,8 @@ function BrokenLedgeVisual({
     };
   }, [slabGeo]);
 
-  const dir = breakSide === 'left' ? -1 : 1;
+  // Las piedras de debajo se reparten a lo ancho de la losa
+  const dir = (breakSide === 'left' ? -1 : 1) * (width / 1.95);
 
   return (
     <group>
@@ -258,7 +266,7 @@ export function FloatingIslands() {
   const theme = WORLDS[level.worldId];
   const goalSymbol = LEVEL_GOAL_SYMBOLS[level.id] ?? 'sin(x)';
 
-  const startX = level.domain[0] - 0.78;
+  const startX = getLaunchX(level);
   const goalX = level.domain[1] + 0.78;
 
   const stoneTex = useMemo(() => createAncientTempleStoneTexture(), []);
@@ -287,9 +295,18 @@ export function FloatingIslands() {
         friction={0.04}
         restitution={0.05}
       >
-        <CuboidCollider args={[0.98, 0.16, 1.35]} position={[0, -0.16, 0]} />
+        <CuboidCollider
+          args={[START_WIDTH / 2, 0.16, 1.35]}
+          position={[START_CENTER, -0.16, 0]}
+        />
         <CuboidCollider args={[0.18, 1.5, 1.35]} position={[-1.1, 1.0, 0]} />
-        <BrokenLedgeVisual stoneTex={stoneTex} breakSide="left" />
+        <group position={[START_CENTER, 0, 0]}>
+          <BrokenLedgeVisual
+            stoneTex={stoneTex}
+            breakSide="left"
+            width={START_WIDTH}
+          />
+        </group>
       </RigidBody>
 
       {/* COMPACT BROKEN GOAL LEDGE (Right) with level-specific math emblem */}

@@ -17,6 +17,7 @@ import {
   type Point,
   type TwoFingerMode,
 } from '../../core/gestures';
+import { getLaunchX } from '../../core/launchPad';
 import { getLevelByIndex } from '../../core/levels';
 import {
   gravityToWeightDrop,
@@ -129,8 +130,13 @@ export function SegmentGestures() {
       return raycaster.ray.intersectPlane(plane, new THREE.Vector3());
     };
 
-    const screenCurve = (item: EvaluatedSegment, z: number): Point[] => {
-      const { xStart, xEnd } = item.segment;
+    const screenCurve = (
+      item: EvaluatedSegment,
+      z: number,
+      from = -Infinity
+    ): Point[] => {
+      const { xEnd } = item.segment;
+      const xStart = Math.max(from, item.segment.xStart);
       return Array.from({ length: 25 }, (_, i) => {
         const x = xStart + ((xEnd - xStart) * i) / 24;
         const y = item.evaluate(x) ?? item.anchorY;
@@ -141,9 +147,11 @@ export function SegmentGestures() {
     /** Tramo sobre el que está el puntero, con precisión de `reach` px. */
     const pickNear = (p: Point, reach: number) => {
       let best: { index: number; distance: number } | null = null;
+      // Lo que queda bajo Möbius no cuenta: ahí se agarra el orbe
+      const from = getLevelByIndex(store().currentLevelIndex).domain[0];
       for (const item of buildEvaluatedSegments(store().segments)) {
         for (const z of BRIDGE_EDGES_Z) {
-          const { distance } = distanceToPolyline(p, screenCurve(item, z));
+          const { distance } = distanceToPolyline(p, screenCurve(item, z, from));
           if (distance <= reach && (!best || distance < best.distance)) {
             best = { index: item.index, distance };
           }
@@ -186,7 +194,7 @@ export function SegmentGestures() {
 
     const mobiusDistance = (p: Point): number => {
       const level = getLevelByIndex(store().currentLevelIndex);
-      const at = toScreen(level.domain[0] - 0.78, level.startY + 0.65);
+      const at = toScreen(getLaunchX(level), level.startY + 0.65);
       return Math.hypot(at.x - p.x, at.y - p.y);
     };
 
@@ -195,7 +203,7 @@ export function SegmentGestures() {
       if (!state.physicsOpen) return Infinity;
       const level = getLevelByIndex(state.currentLevelIndex);
       const drop = gravityToWeightDrop(state.gravity);
-      const at = toScreen(level.domain[0] - 0.78, level.startY - 0.28 - drop);
+      const at = toScreen(getLaunchX(level), level.startY - 0.28 - drop);
       return Math.hypot(at.x - p.x, at.y - p.y);
     };
 
@@ -356,7 +364,7 @@ export function SegmentGestures() {
         const to = toWorld(p);
         if (!to) return;
         const level = getLevelByIndex(store().currentLevelIndex);
-        const launchX = level.domain[0] - 0.78;
+        const launchX = getLaunchX(level);
         const launchY = level.startY + 0.65;
         let dx = Math.min(0.15, to.x - launchX);
         let dy = to.y - launchY;

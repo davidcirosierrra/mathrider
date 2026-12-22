@@ -9,6 +9,7 @@ import {
 import { RotateCw } from 'lucide-react';
 import * as THREE from 'three';
 import { useGameStore } from '../../store/gameStore';
+import { getLaunchX, MOBIUS_RADIUS } from '../../core/launchPad';
 import { getLevelByIndex } from '../../core/levels';
 import {
   launchVelocity,
@@ -21,7 +22,7 @@ import {
   createEulerRelicTexture,
 } from './textures';
 
-const RADIUS = 0.59;
+const RADIUS = MOBIUS_RADIUS;
 
 /**
  * Builds a thickened Möbius-band geometry with a half-twist
@@ -95,7 +96,7 @@ export function MobiusCharacter() {
   const tickTimer = useGameStore((s) => s.tickTimer);
 
   const level = getLevelByIndex(currentLevelIndex);
-  const launchX = level.domain[0] - 0.78;
+  const launchX = getLaunchX(level);
   const goalX = level.domain[1] + 0.78;
   const launchY = level.startY + RADIUS + 0.06;
 
