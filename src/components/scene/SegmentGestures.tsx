@@ -29,7 +29,7 @@ import {
   type EvaluatedSegment,
   type SegmentDef,
 } from '../../core/piecewise';
-import { setEditFeedback } from '../../store/editFeedback';
+import { setEditFeedback, setTouching } from '../../store/editFeedback';
 import { useGameStore } from '../../store/gameStore';
 import { playClickSound, playLaunchSound } from '../../utils/sound';
 
@@ -240,6 +240,7 @@ export function SegmentGestures() {
       const p = { x: event.clientX, y: event.clientY };
       const isTouch = event.pointerType !== 'mouse';
       claim(event);
+      setTouching(true);
 
       if (gesture) {
         pointers.set(event.pointerId, p);
@@ -495,6 +496,7 @@ export function SegmentGestures() {
         store().setPhysicsOpen(false);
       }
       if (pointers.size === 0) {
+        setTouching(false);
         emptyTapAt = null;
       }
     };
@@ -535,6 +537,7 @@ export function SegmentGestures() {
       element.removeEventListener('wheel', onWheel, capture);
       if (gesture) store().endSegmentGesture();
       setEditFeedback(null);
+      setTouching(false);
     };
   }, [camera, connected, gl]);
 

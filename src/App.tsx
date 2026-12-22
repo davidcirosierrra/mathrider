@@ -10,6 +10,7 @@ import { PhysicsSliders } from './components/hud/PhysicsSliders';
 import { PiecewiseBackdropFormula } from './components/hud/PiecewiseBackdropFormula';
 import { ResultOverlay } from './components/hud/ResultOverlay';
 import { TopBar } from './components/hud/TopBar';
+import { TutorialHint } from './components/hud/TutorialHint';
 import { HomeScreen } from './components/screens/HomeScreen';
 import { SplashScreen } from './components/screens/SplashScreen';
 import { useShortScreen } from './hooks/useShortScreen';
@@ -50,6 +51,7 @@ export function App() {
           <PhysicsSliders />
           <CameraDial />
           <EditReadout />
+          <TutorialHint />
           {isShort ? (
             <CompactHud />
           ) : (

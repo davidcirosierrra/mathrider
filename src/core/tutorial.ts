@@ -1,0 +1,151 @@
+import { SEGMENT_META, type SegmentDef } from './piecewise';
+
+export type LessonId =
+  | 'height'
+  | 'shape'
+  | 'launch'
+  | 'retry'
+  | 'edge'
+  | 'camera'
+  | 'second'
+  | 'width'
+  | 'physics';
+
+/** Los tres pasos de la fase 1; el resto son pistas sueltas. */
+export const BASIC_LESSONS: LessonId[] = ['height', 'shape', 'launch'];
+
+/** En orden de aparición, con la fase desde la que puede salir cada una. */
+const LESSONS: { id: LessonId; fromLevel: number }[] = [
+  { id: 'height', fromLevel: 1 },
+  { id: 'shape', fromLevel: 1 },
+  { id: 'launch', fromLevel: 1 },
+  { id: 'retry', fromLevel: 1 },
+  { id: 'edge', fromLevel: 2 },
+  { id: 'camera', fromLevel: 2 },
+  { id: 'second', fromLevel: 3 },
+  { id: 'width', fromLevel: 3 },
+  { id: 'physics', fromLevel: 5 },
+];
+
+export const ALL_LESSONS: LessonId[] = LESSONS.map((lesson) => lesson.id);
+
+export interface TutorialContext {
+  levelNumber: number;
+  attempts: number;
+  segments: SegmentDef[];
+  selectedIndex: number;
+}
+
+const hasParam = (seg: SegmentDef, key: 'a' | 'b') =>
+  SEGMENT_META[seg.kind].sliders.some((spec) => spec.key === key);
+
+/** Tramo sobre el que se enseña el gesto, o null si no le hace falta o no hay. */
+export function lessonTarget(
+  id: LessonId,
+  segments: SegmentDef[],
+  selectedIndex: number
+): number | null {
+  const find = (accepts: (seg: SegmentDef) => boolean): number | null => {
+    const selected = segments[selectedIndex];
+    if (selected && accepts(selected)) return selectedIndex;
+    const index = segments.findIndex(accepts);
+    return index < 0 ? null : index;
+  };
+
+  switch (id) {
+    case 'height':
+    case 'edge':
+    case 'width':
+      return find((seg) => seg.kind !== 'gap');
+    case 'shape':
+      // En una curva se ve mejor que en una recta
+      return (
+        find((seg) => seg.kind !== 'line' && hasParam(seg, 'a')) ??
+        find((seg) => hasParam(seg, 'a'))
+      );
+    case 'second':
+      return find((seg) => hasParam(seg, 'b'));
+    default:
+      return null;
+  }
+}
+
+export function currentLesson(
+  seen: readonly LessonId[],
+  { levelNumber, attempts, segments, selectedIndex }: TutorialContext
+): LessonId | null {
+  const lesson = LESSONS.find(({ id, fromLevel }) => {
+    if (seen.includes(id) || levelNumber < fromLevel) return false;
+    if (id === 'retry') return attempts > 0;
+    if (id === 'launch' || id === 'camera' || id === 'physics') return true;
+    return lessonTarget(id, segments, selectedIndex) !== null;
+  });
+  return lesson?.id ?? null;
+}
+
+/** Qué ha practicado el jugador entre dos estados del puente. */
+export function practicedLessons(
+  before: SegmentDef[],
+  after: SegmentDef[],
+  editedField: string | null
+): LessonId[] {
+  const practiced = new Set<LessonId>();
+  after.forEach((seg, i) => {
+    const old = before[i];
+    // Cambiar de función también cambia a y b, pero no es un gesto
+    if (!old || old === seg || old.kind !== seg.kind) return;
+    if (old.y0 !== seg.y0) practiced.add('height');
+    if (old.a !== seg.a) practiced.add('shape');
+    if (old.b !== seg.b) practiced.add('second');
+    const startMoved = old.xStart !== seg.xStart;
+    const endMoved = old.xEnd !== seg.xEnd;
+    if (startMoved || endMoved) {
+      // Junto a un vecino, el pellizco puede mover un solo extremo
+      const isWidth = editedField === 'range' || (startMoved && endMoved);
+      practiced.add(isWidth ? 'width' : 'edge');
+    }
+  });
+  return [...practiced];
+}
+
+/** Todos los textos del tutorial, juntos para poder traducirlos. */
+export function lessonText(
+  id: LessonId,
+  isTouch: boolean,
+  secondLabel: string
+): string {
+  switch (id) {
+    case 'height':
+      return 'Arrastra arriba o abajo: mueve el tramo';
+    case 'shape':
+      return isTouch
+        ? 'Dos dedos arriba o abajo: cambia la curva'
+        : 'Shift + rueda sobre el puente: cambia la curva';
+    case 'launch':
+      return 'Tira del orbe y suelta';
+    case 'retry':
+      return 'Toca ↻ para repetir el mismo tiro';
+    case 'edge':
+      return 'Arrastra a los lados: mueve el extremo';
+    case 'camera':
+      return isTouch
+        ? 'Arrastra el giroscopio: gira el escenario'
+        : 'Botón derecho y arrastra: gira el escenario';
+    case 'second':
+      return isTouch
+        ? `Dos dedos a los lados: cambia la ${secondLabel.toLowerCase()}`
+        : `Mueve «${secondLabel}» en el panel de abajo`;
+    case 'width':
+      return isTouch
+        ? 'Pellizca a los lados: cambia el ancho'
+        : 'Rueda sobre el puente: cambia el ancho';
+    case 'physics':
+      return 'Toca el orbe: gravedad, rebote y fricción';
+  }
+}
+
+export const TUTORIAL_LABELS = {
+  done: '¡Bien!',
+  skip: 'Saltar',
+  replay: 'Ver tutorial',
+};

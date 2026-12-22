@@ -1,4 +1,5 @@
 import {
+  CircleHelp,
   Home,
   Layers,
   Maximize2,
@@ -7,8 +8,10 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { getLevelByIndex } from '../../core/levels';
+import { TUTORIAL_LABELS } from '../../core/tutorial';
 import { useFullscreen } from '../../hooks/useFullscreen';
 import { formatRecordTime, useGameStore } from '../../store/gameStore';
+import { restartTutorial } from '../../store/tutorial';
 import { getTotalScore } from '../../utils/score';
 
 export function TopBar() {
@@ -102,6 +105,16 @@ export function TopBar() {
           className="retro-btn flex h-7 w-7 cursor-pointer items-center justify-center md:h-8 md:w-8"
         >
           <Home className="h-3.5 w-3.5" />
+        </button>
+
+        <button
+          type="button"
+          onClick={restartTutorial}
+          title={TUTORIAL_LABELS.replay}
+          aria-label={TUTORIAL_LABELS.replay}
+          className="retro-btn flex h-7 w-7 cursor-pointer items-center justify-center md:h-8 md:w-8"
+        >
+          <CircleHelp className="h-3.5 w-3.5" />
         </button>
 
         <button

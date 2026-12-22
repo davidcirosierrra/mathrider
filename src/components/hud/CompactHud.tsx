@@ -1,5 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import {
+  CircleHelp,
   Home,
   Layers,
   Maximize2,
@@ -18,8 +19,10 @@ import {
   SEGMENT_META,
   type EvaluatedSegment,
 } from '../../core/piecewise';
+import { TUTORIAL_LABELS } from '../../core/tutorial';
 import { useFullscreen } from '../../hooks/useFullscreen';
 import { formatRecordTime, useGameStore } from '../../store/gameStore';
+import { restartTutorial } from '../../store/tutorial';
 import { getTotalScore } from '../../utils/score';
 import { playClickSound } from '../../utils/sound';
 import {
@@ -296,6 +299,14 @@ function GameMenu({ onClose }: { onClose: () => void }) {
             }
             label={audioEnabled ? 'Sonido: sí' : 'Sonido: no'}
             onClick={toggleAudio}
+          />
+          <MenuButton
+            icon={<CircleHelp className="h-4 w-4" />}
+            label={TUTORIAL_LABELS.replay}
+            onClick={() => {
+              onClose();
+              restartTutorial();
+            }}
           />
           {fullscreen.available && (
             <MenuButton

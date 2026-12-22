@@ -5,12 +5,22 @@ export type EditedField = 'y0' | 'a' | 'b' | 'xStart' | 'xEnd' | 'range';
 
 interface EditFeedback {
   edit: { index: number; field: EditedField } | null;
+  /** Hay algún dedo (o el botón del ratón) sobre la escena. */
+  isTouching: boolean;
 }
 
-export const useEditFeedback = create<EditFeedback>(() => ({ edit: null }));
+export const useEditFeedback = create<EditFeedback>(() => ({
+  edit: null,
+  isTouching: false,
+}));
 
 export function setEditFeedback(edit: EditFeedback['edit']) {
   const current = useEditFeedback.getState().edit;
   if (current?.index === edit?.index && current?.field === edit?.field) return;
   useEditFeedback.setState({ edit });
+}
+
+export function setTouching(isTouching: boolean) {
+  if (useEditFeedback.getState().isTouching === isTouching) return;
+  useEditFeedback.setState({ isTouching });
 }

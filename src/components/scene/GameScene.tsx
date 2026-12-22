@@ -16,6 +16,7 @@ import { MobiusCharacter } from './MobiusCharacter';
 import { SegmentGestures } from './SegmentGestures';
 import { TempleBackdrop } from './TempleBackdrop';
 import { TerrainBridge } from './TerrainBridge';
+import { TutorialHand } from './TutorialHand';
 
 const MIN_POLAR = Math.PI * 0.25;
 const MAX_POLAR = Math.PI * 0.56;
@@ -169,6 +170,7 @@ export function GameScene() {
 
         <ResponsiveCameraRig />
         <SegmentGestures />
+        <TutorialHand />
       </Canvas>
     </div>
   );
