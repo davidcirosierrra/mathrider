@@ -32,7 +32,7 @@ export function CompactSlider({
   onChange: (val: number) => void;
 }) {
   return (
-    <div className="min-w-[90px] flex-1 space-y-0.5 md:min-w-[120px] md:space-y-1 short:min-w-0">
+    <div className="min-w-[90px] flex-1 space-y-0.5 md:min-w-[120px] md:space-y-1">
       <div className="flex items-center justify-between text-[9px] font-bold uppercase md:text-[10px]">
         <span className="truncate text-amber-200/90">{label}</span>
         <span className="ml-1 shrink-0 text-yellow-300">
@@ -77,7 +77,7 @@ export function DualRangeSlider({
   const rightPct = Math.max(0, Math.min(100, ((end - min) / span) * 100));
 
   return (
-    <div className="min-w-[140px] flex-[1.3] space-y-0.5 md:min-w-[180px] md:space-y-1 short:min-w-0">
+    <div className="min-w-[140px] flex-[1.3] space-y-0.5 md:min-w-[180px] md:space-y-1">
       <div className="flex items-center justify-between text-[9px] font-bold uppercase md:text-[10px]">
         <span className="truncate text-amber-200/90">{label}</span>
         <span className="ml-1 shrink-0 font-mono text-yellow-300">
@@ -195,7 +195,13 @@ export function CustomExprInput({ item }: { item: EvaluatedSegment }) {
 }
 
 /** Todos los sliders del tramo: altura, forma y límites en X. */
-export function SegmentSliders({ item }: { item: EvaluatedSegment }) {
+export function SegmentSliders({
+  item,
+  isVertical = false,
+}: {
+  item: EvaluatedSegment;
+  isVertical?: boolean;
+}) {
   const currentLevelIndex = useGameStore((s) => s.currentLevelIndex);
   const segments = useGameStore((s) => s.segments);
   const setSegmentParam = useGameStore((s) => s.setSegmentParam);
@@ -211,7 +217,13 @@ export function SegmentSliders({ item }: { item: EvaluatedSegment }) {
     : SEGMENT_META[segment.kind].sliders;
 
   return (
-    <div className="flex flex-wrap items-center gap-2.5 md:gap-4 short:flex-nowrap short:gap-2.5">
+    <div
+      className={`flex ${
+        isVertical
+          ? 'flex-col items-stretch gap-2.5'
+          : 'flex-wrap items-center gap-2.5 md:gap-4'
+      }`}
+    >
       {sliders.map((spec) => (
         <CompactSlider
           key={spec.key}

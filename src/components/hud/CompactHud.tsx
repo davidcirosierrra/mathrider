@@ -7,30 +7,20 @@ import {
   Menu,
   Minimize2,
   RotateCcw,
-  SlidersHorizontal,
   Undo2,
   Volume2,
   VolumeX,
   X,
 } from 'lucide-react';
 import { getLevelByIndex } from '../../core/levels';
-import {
-  buildEvaluatedSegments,
-  SEGMENT_META,
-  type EvaluatedSegment,
-} from '../../core/piecewise';
+import { buildEvaluatedSegments } from '../../core/piecewise';
 import { TUTORIAL_LABELS } from '../../core/tutorial';
 import { useFullscreen } from '../../hooks/useFullscreen';
 import { formatRecordTime, useGameStore } from '../../store/gameStore';
 import { restartTutorial } from '../../store/tutorial';
 import { getTotalScore } from '../../utils/score';
 import { playClickSound } from '../../utils/sound';
-import {
-  CompactSlider,
-  CustomExprInput,
-  KindButtons,
-  SegmentSliders,
-} from './SegmentControls';
+import { SideMenu } from './SideMenu';
 
 /** HUD para móvil en horizontal: la escena ocupa todo y el resto flota encima. */
 export function CompactHud() {
@@ -95,7 +85,7 @@ export function CompactHud() {
         )}
       </div>
 
-      {!isRunning && !isPulling && active && <SegmentStrip item={active} />}
+      {!isRunning && !isPulling && active && <SideMenu item={active} />}
 
       {menuOpen && <GameMenu onClose={() => setMenuOpen(false)} />}
     </>
@@ -123,94 +113,6 @@ function StageStatus() {
         <span className="arcade-score">{elapsedTime.toFixed(1)}s</span>
       )}
     </div>
-  );
-}
-
-function SegmentStrip({ item }: { item: EvaluatedSegment }) {
-  const audioEnabled = useGameStore((s) => s.audioEnabled);
-  const equationError = useGameStore((s) => s.equationError);
-  const setSegmentParam = useGameStore((s) => s.setSegmentParam);
-  const [adjustOpen, setAdjustOpen] = useState(false);
-
-  const { segment, index } = item;
-  const { sliders } = SEGMENT_META[segment.kind];
-  // `b` (frecuencia, inclinación, suavidad) no tiene gesto; la recta solo tiene `a`
-  const mainSlider = sliders.find((spec) => spec.key === 'b') ?? sliders[0];
-
-  return (
-    <footer className="retro-box fixed right-[calc(6px+var(--safe-right))] bottom-1 left-[calc(6px+var(--safe-left))] z-20">
-      {equationError && (
-        <p className="px-2 pt-1 text-[11px] font-bold text-red-400">
-          {equationError}
-        </p>
-      )}
-
-      {adjustOpen && segment.kind !== 'gap' && (
-        <div
-          data-adjust-open
-          className="border-b border-amber-800/70 px-3 pt-1.5 pb-2.5"
-        >
-          <SegmentSliders item={item} />
-        </div>
-      )}
-
-      <div className="flex h-11 items-center gap-2 px-1.5">
-        <KindButtons
-          item={item}
-          className={`min-w-0 overflow-x-auto ${
-            segment.kind === 'custom' ? 'max-w-[55%]' : ''
-          }`}
-          buttonClassName="h-8 px-2"
-        />
-
-        {segment.kind === 'custom' ? (
-          <CustomExprInput item={item} />
-        ) : (
-          mainSlider &&
-          !adjustOpen && (
-            <div className="ml-auto flex w-52 min-w-[130px] shrink">
-              <CompactSlider
-                label={mainSlider.label}
-                value={segment[mainSlider.key]}
-                min={mainSlider.min}
-                max={mainSlider.max}
-                step={mainSlider.step}
-                decimals={mainSlider.decimals}
-                onChange={(v) => setSegmentParam(index, mainSlider.key, v)}
-              />
-            </div>
-          )
-        )}
-
-        {segment.kind === 'gap' ? (
-          <p className="ml-auto truncate pr-1 text-[11px] text-amber-200/80">
-            Hueco para saltar
-          </p>
-        ) : (
-          <button
-            type="button"
-            aria-label="Ajustar con sliders"
-            aria-expanded={adjustOpen}
-            onClick={() => {
-              playClickSound(audioEnabled);
-              setAdjustOpen((prev) => !prev);
-            }}
-            className={`retro-btn flex h-8 shrink-0 cursor-pointer items-center gap-1.5 px-2.5 text-[10px] font-bold uppercase ${
-              adjustOpen ? 'ml-auto' : ''
-            }`}
-          >
-            {adjustOpen ? (
-              <X className="h-4 w-4" />
-            ) : (
-              <SlidersHorizontal className="h-4 w-4" />
-            )}
-            <span className="hidden sm:inline">
-              {adjustOpen ? 'CERRAR' : 'AJUSTAR'}
-            </span>
-          </button>
-        )}
-      </div>
-    </footer>
   );
 }
 

@@ -39,8 +39,8 @@ function ResponsiveCameraRig() {
       // Móvil: encuadra el puente, desplazado para que quepa el tirón del orbe a la izquierda
       const visiblePerUnit =
         2 * Math.tan(THREE.MathUtils.degToRad(20)) * (size.width / size.height);
-      targetZ = Math.max(13.5, (span + 8) / visiblePerUnit);
-      lookY = 1.35;
+      targetZ = Math.max(12.2, (span + 8) / visiblePerUnit);
+      lookY = 1.6;
       centerX = -0.9;
       targetY = lookY + 2.2;
     } else {

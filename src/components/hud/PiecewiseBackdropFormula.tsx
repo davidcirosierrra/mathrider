@@ -44,12 +44,12 @@ function RangeEnd({ value, active }: { value: number; active: boolean }) {
 function getFreeSide(level: LevelDef): string {
   const wall = level.obstacles?.find((item) => item.kind === 'broken-wall');
   if (!wall) return 'left-1/2 -translate-x-1/2';
-  return wall.x < 0 ? 'left-[45%]' : 'left-6';
+  return wall.x < 0 ? 'left-[45%]' : 'left-[calc(64px+var(--safe-left))]';
 }
 
 /**
  * Función a trozos completa. En móvil (`isShort`) se pinta entre el fondo y la
- * escena 3D, como grabada en la pared; sube si se abre el panel de ajuste.
+ * escena 3D, como grabada en la pared.
  */
 export function PiecewiseBackdropFormula({
   isShort = false,
@@ -77,7 +77,7 @@ export function PiecewiseBackdropFormula({
     <div
       className={`pointer-events-none flex w-max items-center gap-2 select-none md:gap-3 ${
         isShort
-          ? `${getFreeSide(level)} absolute bottom-14 transition-[bottom] duration-200 group-has-[[data-adjust-open]]/game:bottom-29`
+          ? `${getFreeSide(level)} absolute bottom-2`
           : 'fixed top-11 left-1/2 z-10 -translate-x-1/2 md:top-14'
       }`}
       style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
