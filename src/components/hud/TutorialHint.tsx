@@ -21,8 +21,11 @@ export function TutorialHint() {
   const isDone = useTutorial(
     (s) => lesson !== null && s.practiced.includes(lesson)
   );
-  const isEditing = useEditFeedback((s) => s.edit !== null);
+  const isEditing = useEditFeedback(
+    (s) => s.edit !== null || s.physics !== null
+  );
   const isPulling = useGameStore((s) => s.slingshotPull !== null);
+  const isRingOpen = useGameStore((s) => s.physicsOpen);
   const audioEnabled = useGameStore((s) => s.audioEnabled);
   const secondLabel = useGameStore((s) => {
     const index = lessonTarget('second', s.segments, s.selectedSegmentIndex);
@@ -45,7 +48,7 @@ export function TutorialHint() {
         </span>
       ) : (
         <>
-          <span>{lessonText(lesson, isTouch, secondLabel)}</span>
+          <span>{lessonText(lesson, isTouch, secondLabel, isRingOpen)}</span>
           <button
             type="button"
             onClick={() => {

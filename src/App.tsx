@@ -3,10 +3,13 @@ import { TempleBackdrop } from './components/scene/TempleBackdrop';
 import { BottomBar } from './components/hud/BottomBar';
 import { CameraDial } from './components/hud/CameraDial';
 import { CompactHud } from './components/hud/CompactHud';
-import { EditReadout, LaunchReadout } from './components/hud/EditReadout';
+import {
+  EditReadout,
+  LaunchReadout,
+  PhysicsReadout,
+} from './components/hud/EditReadout';
 import { LevelModal } from './components/hud/LevelModal';
 import { OrientationGuard } from './components/hud/OrientationGuard';
-import { PhysicsSliders } from './components/hud/PhysicsSliders';
 import { PiecewiseBackdropFormula } from './components/hud/PiecewiseBackdropFormula';
 import { ResultOverlay } from './components/hud/ResultOverlay';
 import { TopBar } from './components/hud/TopBar';
@@ -48,10 +51,10 @@ export function App() {
           <Suspense fallback={<TempleBackdrop />}>
             <GameScene />
           </Suspense>
-          <PhysicsSliders />
           <CameraDial />
           <EditReadout />
           <LaunchReadout />
+          <PhysicsReadout />
           <TutorialHint />
           {isShort ? (
             <CompactHud />

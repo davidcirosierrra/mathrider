@@ -7,11 +7,14 @@ interface EditFeedback {
   edit: { index: number; field: EditedField } | null;
   /** Hay algún dedo (o el botón del ratón) sobre la escena. */
   isTouching: boolean;
+  /** Magnitud que se está cambiando con la pesa o el aro. */
+  physics: 'gravity' | 'restitution' | null;
 }
 
 export const useEditFeedback = create<EditFeedback>(() => ({
   edit: null,
   isTouching: false,
+  physics: null,
 }));
 
 export function setEditFeedback(edit: EditFeedback['edit']) {
@@ -35,4 +38,9 @@ export function flashKind(index: number) {
   flashTimer = setTimeout(() => {
     if (useEditFeedback.getState().edit?.field === 'kind') setEditFeedback(null);
   }, KIND_FLASH_MS);
+}
+
+export function setPhysicsFeedback(physics: EditFeedback['physics']) {
+  if (useEditFeedback.getState().physics === physics) return;
+  useEditFeedback.setState({ physics });
 }

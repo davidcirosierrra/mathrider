@@ -11,6 +11,7 @@ import { useGameStore } from '../../store/gameStore';
 import { PiecewiseBackdropFormula } from '../hud/PiecewiseBackdropFormula';
 import { Collectibles } from './Collectibles';
 import { FloatingIslands } from './FloatingIslands';
+import { BounceRing } from './BounceRing';
 import { GravityWeight } from './GravityWeight';
 import { MobiusCharacter } from './MobiusCharacter';
 import { SegmentGestures } from './SegmentGestures';
@@ -161,6 +162,7 @@ export function GameScene() {
           <Physics gravity={[0, -gravity, 0]}>
             <FloatingIslands />
             <GravityWeight />
+            <BounceRing />
             <TerrainBridge />
             <Collectibles />
             <MobiusCharacter />

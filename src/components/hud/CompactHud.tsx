@@ -97,7 +97,11 @@ function StageStatus() {
   const collectedRelics = useGameStore((s) => s.collectedRelics);
   const elapsedTime = useGameStore((s) => s.elapsedTime);
   const isRunning = useGameStore((s) => s.status === 'running');
+  const isRingOpen = useGameStore((s) => s.physicsOpen);
   const level = getLevelByIndex(currentLevelIndex);
+
+  // El aro del rebote sube hasta aquí
+  if (isRingOpen) return null;
 
   return (
     <div className="flex items-baseline gap-2 text-base">

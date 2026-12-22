@@ -12,8 +12,10 @@ import { useGameStore } from '../../store/gameStore';
 import { getLaunchX, MOBIUS_RADIUS } from '../../core/launchPad';
 import { getLevelByIndex } from '../../core/levels';
 import {
+  bounceAt,
   launchVelocity,
   pullToLaunch,
+  restitutionToBounce,
 } from '../../core/physicsControls';
 import { playFailSound, playLaunchSound, playVictorySound } from '../../utils/sound';
 import { LaunchArrows } from './LaunchArrows';
@@ -151,6 +153,11 @@ export function MobiusCharacter() {
       if (useGameStore.getState().slingshotPull) {
         vis.position.set(launchX, launchY, 0);
         vis.rotation.set(0, 0, 0);
+      } else if (physicsOpen) {
+        const { gravity } = useGameStore.getState();
+        const height = restitutionToBounce(restitution);
+        vis.position.set(launchX, launchY + bounceAt(t, height, gravity), 0);
+        vis.rotation.set(0, 0, 0);
       } else {
         const bob = Math.sin(t * 2.6) * 0.03;
         vis.position.set(launchX, launchY + bob, 0);
@@ -248,7 +255,7 @@ export function MobiusCharacter() {
       </RigidBody>
 
       {/* Último tiro, tenue para comparar, y tiro que se está apuntando */}
-      {status === 'idle' && attempts > 0 && (physicsOpen || slingshotPull) && (
+      {status === 'idle' && attempts > 0 && slingshotPull && (
         <LaunchArrows
           origin={[launchX, launchY]}
           speed={initialSpeed}

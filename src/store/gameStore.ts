@@ -163,7 +163,7 @@ export interface GameState {
   undoSegments: () => void;
   collectRelic: (index: number) => void;
   setPhysics: (
-    key: 'gravity' | 'friction' | 'restitution' | 'initialSpeed',
+    key: 'gravity' | 'restitution' | 'initialSpeed',
     value: number
   ) => void;
   setLaunchAngle: (angle: number) => void;

@@ -16,6 +16,8 @@ const STORAGE_KEY = 'mathrider_tutorial_v1';
 const PRAISE_MS = 900;
 /** Sin tocar durante este tiempo, vuelve la mano. */
 const HAND_RETURN_MS = 3000;
+/** Con el aro recién abierto hay que señalarlo enseguida. */
+const RING_HAND_MS = 400;
 const CAMERA_TURN = 0.15;
 
 interface TutorialState {
@@ -110,7 +112,7 @@ export function trackTutorial(): () => void {
     } else {
       handTimer = setTimeout(
         () => useTutorial.setState({ handHidden: false }),
-        HAND_RETURN_MS
+        useGameStore.getState().physicsOpen ? RING_HAND_MS : HAND_RETURN_MS
       );
     }
   };
@@ -140,7 +142,10 @@ export function trackTutorial(): () => void {
         markSeen(BASIC_LESSONS);
       }
     }
-    if (state.physicsOpen && !prev.physicsOpen) practice(['physics']);
+    if (state.runId === prev.runId) {
+      if (state.gravity !== prev.gravity) practice(['gravity']);
+      if (state.restitution !== prev.restitution) practice(['bounce']);
+    }
 
     const isUndo = state.segmentHistory.length < prev.segmentHistory.length;
     if (

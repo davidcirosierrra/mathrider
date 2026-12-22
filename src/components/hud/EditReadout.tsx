@@ -22,6 +22,21 @@ export function LaunchReadout() {
   );
 }
 
+/** Gravedad o rebote mientras se mueve la pesa o el aro. */
+export function PhysicsReadout() {
+  const physics = useEditFeedback((s) => s.physics);
+  const value = useGameStore((s) => (physics ? s[physics] : 0));
+  if (!physics) return null;
+
+  return (
+    <div className={`${BOX} border-yellow-400/80 text-yellow-300`}>
+      {physics === 'gravity'
+        ? `g = ${value.toFixed(1)}`
+        : `Rebote ${value.toFixed(2)}`}
+    </div>
+  );
+}
+
 /** Rótulo breve con lo que está cambiando el dedo. */
 export function EditReadout() {
   const edit = useEditFeedback((s) => s.edit);

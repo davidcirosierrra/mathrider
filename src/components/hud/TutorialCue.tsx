@@ -14,7 +14,8 @@ const MOTION: Record<LessonId, Motion> = {
   kind: 'double',
   second: 'horizontal',
   width: 'pinch',
-  physics: 'tap',
+  gravity: 'vertical',
+  bounce: 'tap',
 };
 
 const ARROW_ANGLES: Record<Motion, number[]> = {
@@ -33,11 +34,12 @@ const ARROW_ANGLES: Record<Motion, number[]> = {
 export function TutorialCue({
   lesson,
   isTouch,
+  motion = MOTION[lesson],
 }: {
   lesson: LessonId;
   isTouch: boolean;
+  motion?: Motion;
 }) {
-  const motion = MOTION[lesson];
   const isWheel = !isTouch && (lesson === 'shape' || lesson === 'width');
 
   return (

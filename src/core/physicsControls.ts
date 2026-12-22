@@ -66,6 +66,34 @@ export function launchVelocity(
   return [Math.cos(angle) * v, Math.sin(angle) * v, 0];
 }
 
+/** Fase desde la que se pueden tocar la gravedad y el rebote. */
+const PHYSICS_FROM_LEVEL = 5;
+
+export function hasPhysicsControls(level: { number: number }): boolean {
+  return level.number >= PHYSICS_FROM_LEVEL;
+}
+
+export const MAX_RESTITUTION = 0.95;
+/** Altura del bote de Möbius con el rebote al máximo. */
+const MAX_BOUNCE = 1.3;
+
+export function restitutionToBounce(restitution: number): number {
+  return (restitution / MAX_RESTITUTION) * MAX_BOUNCE;
+}
+
+export function bounceToRestitution(height: number): number {
+  const t = Math.max(0, Math.min(1, height / MAX_BOUNCE));
+  return +(t * MAX_RESTITUTION).toFixed(2);
+}
+
+/** Altura en el instante `time` de un bote continuo que llega hasta `height`. */
+export function bounceAt(time: number, height: number, gravity: number): number {
+  if (height < 0.01) return 0;
+  const speed = Math.sqrt(2 * gravity * height);
+  const t = time % ((2 * speed) / gravity);
+  return speed * t - (gravity * t * t) / 2;
+}
+
 export function gravityToWeightDrop(gravity: number): number {
   const t = Math.max(0, Math.min(1, (gravity - MIN_GRAVITY) / (MAX_GRAVITY - MIN_GRAVITY)));
   return WEIGHT_MIN_DROP + t * (WEIGHT_MAX_DROP - WEIGHT_MIN_DROP);

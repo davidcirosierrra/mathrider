@@ -17,7 +17,8 @@ export type LessonId =
   | 'kind'
   | 'second'
   | 'width'
-  | 'physics';
+  | 'gravity'
+  | 'bounce';
 
 /** Los tres pasos de la fase 1; el resto son pistas sueltas. */
 export const BASIC_LESSONS: LessonId[] = ['height', 'shape', 'launch'];
@@ -34,8 +35,12 @@ const LESSONS: { id: LessonId; fromLevel: number }[] = [
   { id: 'kind', fromLevel: 3 },
   { id: 'second', fromLevel: 3 },
   { id: 'width', fromLevel: 3 },
-  { id: 'physics', fromLevel: 5 },
+  { id: 'gravity', fromLevel: 5 },
+  { id: 'bounce', fromLevel: 5 },
 ];
+
+/** Se enseñan sobre el orbe, la pesa o el giroscopio. */
+const WITHOUT_SEGMENT: LessonId[] = ['launch', 'camera', 'gravity', 'bounce'];
 
 export const ALL_LESSONS: LessonId[] = LESSONS.map((lesson) => lesson.id);
 
@@ -96,7 +101,7 @@ export function currentLesson(
   const lesson = LESSONS.find(({ id, fromLevel }) => {
     if (seen.includes(id) || levelNumber < fromLevel) return false;
     if (id === 'retry') return attempts > 0;
-    if (id === 'launch' || id === 'camera' || id === 'physics') return true;
+    if (WITHOUT_SEGMENT.includes(id)) return true;
     return lessonTarget(id, segments, selectedIndex) !== null;
   });
   return lesson?.id ?? null;
@@ -136,7 +141,8 @@ export function practicedLessons(
 export function lessonText(
   id: LessonId,
   isTouch: boolean,
-  secondLabel: string
+  secondLabel: string,
+  isRingOpen: boolean
 ): string {
   switch (id) {
     case 'height':
@@ -169,8 +175,12 @@ export function lessonText(
       return isTouch
         ? 'Pellizca a los lados: cambia el ancho'
         : 'Rueda sobre el puente: cambia el ancho';
-    case 'physics':
-      return 'Toca el orbe: gravedad, rebote y fricción';
+    case 'gravity':
+      return 'Baja la pesa: más gravedad';
+    case 'bounce':
+      return isRingOpen
+        ? 'Sube el aro: más rebote'
+        : 'Toca a Moebius: cambia su rebote';
   }
 }
 

@@ -52,9 +52,11 @@ describe('tutorial', () => {
     expect(lessonAt(2, seen)).toBe('edge');
     expect(lessonAt(2, [...seen, 'edge'])).toBe('camera');
     expect(lessonAt(2, [...seen, 'edge', 'camera'])).toBeNull();
-    const beforePhysics = ALL_LESSONS.filter((id) => id !== 'physics');
+    const beforePhysics = ALL_LESSONS.filter(
+      (id) => id !== 'gravity' && id !== 'bounce'
+    );
     expect(lessonAt(4, beforePhysics)).toBeNull();
-    expect(lessonAt(5, beforePhysics)).toBe('physics');
+    expect(lessonAt(5, beforePhysics)).toBe('gravity');
   });
 
   it('teaches shape on a curve and skips lessons without a segment for them', () => {

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  bounceAt,
+  bounceToRestitution,
   gravityToWeightDrop,
   launchArrows,
   launchVelocity,
@@ -8,6 +10,7 @@ import {
   MAX_SPEED,
   MIN_SPEED,
   pullToLaunch,
+  restitutionToBounce,
   weightDropToGravity,
 } from './physicsControls';
 
@@ -44,6 +47,19 @@ describe('physicsControls', () => {
     const [vx, vy] = launchVelocity(3.2, 0);
     expect(vx).toBeCloseTo(4.6, 2);
     expect(vy).toBeCloseTo(0.25, 2);
+  });
+
+  it('round-trips the bounce ring and hops faster with more gravity', () => {
+    const height = restitutionToBounce(0.6);
+    expect(bounceToRestitution(height)).toBeCloseTo(0.6, 2);
+    expect(bounceToRestitution(-1)).toBe(0);
+    expect(bounceToRestitution(9)).toBe(0.95);
+
+    const apex = (g: number) => Math.sqrt((2 * height) / g);
+    expect(bounceAt(apex(9.8), height, 9.8)).toBeCloseTo(height, 5);
+    expect(bounceAt(apex(20), height, 20)).toBeCloseTo(height, 5);
+    expect(apex(20)).toBeLessThan(apex(9.8));
+    expect(bounceAt(3, 0, 9.8)).toBe(0);
   });
 
   it('round-trips gravity and hanging weight drop', () => {

@@ -17,12 +17,19 @@ import {
   type Point,
   type TwoFingerMode,
 } from '../../core/gestures';
-import { getLaunchX } from '../../core/launchPad';
+import {
+  getLaunchX,
+  getRingBase,
+  getWeightAnchor,
+} from '../../core/launchPad';
 import { getLevelByIndex } from '../../core/levels';
 import {
+  bounceToRestitution,
   gravityToWeightDrop,
+  hasPhysicsControls,
   MAX_PULL_DIST,
   pullToLaunch,
+  restitutionToBounce,
   weightDropToGravity,
 } from '../../core/physicsControls';
 import {
@@ -37,6 +44,7 @@ import {
 import {
   flashKind,
   setEditFeedback,
+  setPhysicsFeedback,
   setTouching,
 } from '../../store/editFeedback';
 import { useGameStore } from '../../store/gameStore';
@@ -50,6 +58,7 @@ const SELECTED_BIAS = 8;
 const ORB_BIAS = 8;
 const MOBIUS_REACH = 38;
 const WEIGHT_REACH = 34;
+const RING_REACH = 34;
 const DOUBLE_TAP_MS = 320;
 const DOUBLE_TAP_REACH = 32;
 const BRIDGE_EDGES_Z = [-1.25, 0, 1.25];
@@ -73,6 +82,8 @@ type Mode =
   | 'slingshot'
   | 'weight-pending'
   | 'weight'
+  | 'ring-pending'
+  | 'ring'
   | 'done';
 
 interface Gesture {
@@ -105,7 +116,7 @@ export function SegmentGestures() {
     const raycaster = new THREE.Raycaster();
     const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
     let gesture: Gesture | null = null;
-    let lastWeightTap = 0;
+    let lastPhysicsTap = { key: '', at: 0 };
     let lastTap: { index: number; at: number; p: Point } | null = null;
     /** Toque fuera de todo tramo: solo sirve para cerrar la física. */
     let emptyTapAt: Point | null = null;
@@ -207,11 +218,37 @@ export function SegmentGestures() {
 
     const weightDistance = (p: Point): number => {
       const state = store();
+      const level = getLevelByIndex(state.currentLevelIndex);
+      if (!hasPhysicsControls(level)) return Infinity;
+      const anchor = getWeightAnchor(level);
+      const at = toScreen(
+        anchor.x,
+        anchor.y - gravityToWeightDrop(state.gravity)
+      );
+      return Math.hypot(at.x - p.x, at.y - p.y);
+    };
+
+    const ringDistance = (p: Point): number => {
+      const state = store();
       if (!state.physicsOpen) return Infinity;
       const level = getLevelByIndex(state.currentLevelIndex);
-      const drop = gravityToWeightDrop(state.gravity);
-      const at = toScreen(getLaunchX(level), level.startY - 0.28 - drop);
+      const at = toScreen(
+        getLaunchX(level),
+        getRingBase(level) + restitutionToBounce(state.restitution)
+      );
       return Math.hypot(at.x - p.x, at.y - p.y);
+    };
+
+    /** Doble toque en la pesa o el aro: vuelve al valor de la fase. */
+    const tapPhysics = (key: 'gravity' | 'restitution', at: number) => {
+      const isDouble =
+        lastPhysicsTap.key === key && at - lastPhysicsTap.at < DOUBLE_TAP_MS;
+      lastPhysicsTap = isDouble ? { key: '', at: 0 } : { key, at };
+      if (!isDouble) return;
+      const state = store();
+      const level = getLevelByIndex(state.currentLevelIndex);
+      playClickSound(state.audioEnabled);
+      state.setPhysics(key, level.defaultPhysics[key]);
     };
 
     const claim = (event: Event) => {
@@ -297,11 +334,16 @@ export function SegmentGestures() {
           const mDist = mobiusDistance(p);
           const hitDist = pickNear(p, MOBIUS_REACH)?.distance ?? Infinity;
 
-          if (wDist <= WEIGHT_REACH && wDist <= mDist && wDist <= hitDist) {
+          const rDist = ringDistance(p);
+          const isRing = rDist <= RING_REACH && rDist <= Math.min(mDist, wDist);
+          const isWeight =
+            wDist <= WEIGHT_REACH && wDist <= mDist && wDist <= hitDist;
+
+          if (isRing || isWeight) {
             pointers.set(event.pointerId, p);
             element.setPointerCapture(event.pointerId);
             gesture = {
-              mode: 'weight-pending',
+              mode: isRing ? 'ring-pending' : 'weight-pending',
               index: 0,
               lateral: 'xStart',
               segment: store().segments[0]!,
@@ -375,6 +417,7 @@ export function SegmentGestures() {
       if (g.mode === 'mobius-pending') {
         if (Math.hypot(p.x - g.start.x, p.y - g.start.y) >= g.slop) {
           g.mode = 'slingshot';
+          store().setPhysicsOpen(false);
         }
       }
       if (g.mode === 'slingshot') {
@@ -403,8 +446,26 @@ export function SegmentGestures() {
         const to = toWorld(p);
         if (!to) return;
         const level = getLevelByIndex(store().currentLevelIndex);
-        const drop = level.startY - 0.28 - to.y;
+        const drop = getWeightAnchor(level).y - to.y;
+        setPhysicsFeedback('gravity');
         store().setPhysics('gravity', weightDropToGravity(drop));
+        return;
+      }
+
+      if (g.mode === 'ring-pending') {
+        if (Math.hypot(p.x - g.start.x, p.y - g.start.y) >= g.slop) {
+          g.mode = 'ring';
+        }
+      }
+      if (g.mode === 'ring') {
+        const to = toWorld(p);
+        if (!to) return;
+        const level = getLevelByIndex(store().currentLevelIndex);
+        setPhysicsFeedback('restitution');
+        store().setPhysics(
+          'restitution',
+          bounceToRestitution(to.y - getRingBase(level))
+        );
         return;
       }
 
@@ -505,8 +566,11 @@ export function SegmentGestures() {
             }
           } else if (gesture.mode === 'mobius-pending') {
             const state = store();
-            playClickSound(state.audioEnabled);
-            state.setPhysicsOpen(!state.physicsOpen);
+            const level = getLevelByIndex(state.currentLevelIndex);
+            if (hasPhysicsControls(level)) {
+              playClickSound(state.audioEnabled);
+              state.setPhysicsOpen(!state.physicsOpen);
+            }
           } else if (gesture.mode === 'slingshot') {
             const state = store();
             const pull = state.slingshotPull;
@@ -519,21 +583,15 @@ export function SegmentGestures() {
               state.startRun();
             }
           } else if (gesture.mode === 'weight-pending') {
-            const now = event.timeStamp;
-            if (now - lastWeightTap < DOUBLE_TAP_MS) {
-              lastWeightTap = 0;
-              const state = store();
-              const level = getLevelByIndex(state.currentLevelIndex);
-              playClickSound(state.audioEnabled);
-              state.setPhysics('gravity', level.defaultPhysics.gravity);
-            } else {
-              lastWeightTap = now;
-            }
+            tapPhysics('gravity', event.timeStamp);
+          } else if (gesture.mode === 'ring-pending') {
+            tapPhysics('restitution', event.timeStamp);
           }
         } else if (gesture.mode === 'slingshot') {
           store().setSlingshotPull(null);
         }
         gesture.mode = 'done';
+        setPhysicsFeedback(null);
         if (changedKind === null) setEditFeedback(null);
         else flashKind(changedKind);
         if (pointers.size === 0) {
@@ -591,6 +649,7 @@ export function SegmentGestures() {
       element.removeEventListener('wheel', onWheel, capture);
       if (gesture) store().endSegmentGesture();
       setEditFeedback(null);
+      setPhysicsFeedback(null);
       setTouching(false);
     };
   }, [camera, connected, gl]);
