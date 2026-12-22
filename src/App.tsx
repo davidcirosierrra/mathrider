@@ -41,7 +41,7 @@ export function App() {
       {screen === 'splash' && <SplashScreen />}
       {screen === 'home' && <HomeScreen />}
       {screen === 'game' && (
-        <main className="relative h-[100dvh] w-[100dvw] overflow-hidden bg-[#120c08]">
+        <main className="group/game relative h-[100dvh] w-[100dvw] overflow-hidden bg-[#120c08]">
           <Suspense fallback={<TempleBackdrop />}>
             <GameScene />
           </Suspense>

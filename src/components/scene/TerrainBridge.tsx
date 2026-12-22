@@ -7,47 +7,12 @@ import {
   type EvaluatedSegment,
 } from '../../core/piecewise';
 import {
-  clamp,
   createBridgeMeshData,
   sampleTerrainCurve,
 } from '../../core/terrainGeometry';
 import { getLevelByIndex, WORLDS } from '../../core/levels';
 import { useGameStore } from '../../store/gameStore';
 import { createStoneBridgeTexture } from './textures';
-
-function heightAt(item: EvaluatedSegment, x: number): number {
-  return clamp(item.evaluate(x) ?? item.anchorY, -6.5, 7.5);
-}
-
-/** Grip shown on the ends of the selected segment, drawn over the bridge. */
-function EndHandle({
-  position,
-  dir,
-}: {
-  position: [number, number, number];
-  dir: 1 | -1;
-}) {
-  return (
-    <group position={position}>
-      <mesh renderOrder={10}>
-        <sphereGeometry args={[0.24, 20, 20]} />
-        <meshBasicMaterial color="#1c0d04" depthTest={false} transparent />
-      </mesh>
-      <mesh renderOrder={11}>
-        <sphereGeometry args={[0.18, 20, 20]} />
-        <meshBasicMaterial color="#fde047" depthTest={false} transparent />
-      </mesh>
-      <mesh
-        position={[dir * 0.42, 0, 0]}
-        rotation={[0, 0, (-dir * Math.PI) / 2]}
-        renderOrder={11}
-      >
-        <coneGeometry args={[0.14, 0.24, 16]} />
-        <meshBasicMaterial color="#fde047" depthTest={false} transparent />
-      </mesh>
-    </group>
-  );
-}
 
 function BridgeSegmentMesh({
   item,
@@ -109,13 +74,6 @@ function BridgeSegmentMesh({
     };
   }, [geometry]);
 
-  const handles = isSelected && isEditing && (
-    <>
-      <EndHandle position={[segment.xStart, heightAt(item, segment.xStart), 0]} dir={-1} />
-      <EndHandle position={[segment.xEnd, heightAt(item, segment.xEnd), 0]} dir={1} />
-    </>
-  );
-
   if (segment.kind === 'gap') {
     if (!isEditing) return null;
     return (
@@ -128,7 +86,6 @@ function BridgeSegmentMesh({
             depthWrite={false}
           />
         </mesh>
-        {handles}
       </group>
     );
   }
@@ -138,7 +95,6 @@ function BridgeSegmentMesh({
 
   return (
     <group>
-      {handles}
       <RigidBody
         key={colliderKey}
         type="fixed"

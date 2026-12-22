@@ -1,6 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import {
-  Hand,
   Home,
   Layers,
   Maximize2,
@@ -16,7 +15,6 @@ import {
 import { getLevelByIndex } from '../../core/levels';
 import {
   buildEvaluatedSegments,
-  formatSegmentFormula,
   SEGMENT_META,
   type EvaluatedSegment,
 } from '../../core/piecewise';
@@ -24,31 +22,12 @@ import { useFullscreen } from '../../hooks/useFullscreen';
 import { formatRecordTime, useGameStore } from '../../store/gameStore';
 import { getTotalScore } from '../../utils/score';
 import { playClickSound } from '../../utils/sound';
-import { GestureHints } from './GestureHints';
 import {
   CompactSlider,
   CustomExprInput,
   KindButtons,
   SegmentSliders,
 } from './SegmentControls';
-
-const HINTS_KEY = 'mathrider-gestures-seen';
-
-function hintsSeen(): boolean {
-  try {
-    return window.localStorage.getItem(HINTS_KEY) === '1';
-  } catch {
-    return false;
-  }
-}
-
-function markHintsSeen() {
-  try {
-    window.localStorage.setItem(HINTS_KEY, '1');
-  } catch {
-    // Sin almacenamiento (modo privado): se volverán a mostrar
-  }
-}
 
 /** HUD para móvil en horizontal: la escena ocupa todo y el resto flota encima. */
 export function CompactHud() {
@@ -62,7 +41,6 @@ export function CompactHud() {
   const resetRun = useGameStore((s) => s.resetRun);
 
   const [menuOpen, setMenuOpen] = useState(false);
-  const [showHints, setShowHints] = useState(() => !hintsSeen());
 
   const evaluated = useMemo(() => buildEvaluatedSegments(segments), [segments]);
   const active = evaluated[selectedSegmentIndex] ?? evaluated[0];
@@ -86,10 +64,6 @@ export function CompactHud() {
           </button>
           <StageStatus />
         </div>
-
-        {!isRunning && active && (
-          <FormulaReadout items={evaluated} active={active} />
-        )}
 
         {isRunning ? (
           <button
@@ -120,24 +94,7 @@ export function CompactHud() {
 
       {!isRunning && !isPulling && active && <SegmentStrip item={active} />}
 
-      {menuOpen && (
-        <GameMenu
-          onClose={() => setMenuOpen(false)}
-          onShowHints={() => {
-            setMenuOpen(false);
-            setShowHints(true);
-          }}
-        />
-      )}
-
-      {showHints && (
-        <GestureHints
-          onClose={() => {
-            markHintsSeen();
-            setShowHints(false);
-          }}
-        />
-      )}
+      {menuOpen && <GameMenu onClose={() => setMenuOpen(false)} />}
     </>
   );
 }
@@ -166,54 +123,6 @@ function StageStatus() {
   );
 }
 
-/** Fórmula del tramo elegido; al tocarla se despliegan todas. */
-function FormulaReadout({
-  items,
-  active,
-}: {
-  items: EvaluatedSegment[];
-  active: EvaluatedSegment;
-}) {
-  const [expanded, setExpanded] = useState(false);
-  const selectSegment = useGameStore((s) => s.selectSegment);
-  const visible = expanded ? items : [active];
-
-  return (
-    <div
-      className="pointer-events-auto flex min-w-0 flex-col items-stretch border border-amber-700/50 bg-black/45"
-      style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
-    >
-      {visible.map((item) => (
-        <button
-          key={item.segment.id}
-          type="button"
-          aria-expanded={expanded}
-          onClick={() => {
-            selectSegment(item.index);
-            setExpanded((prev) => !prev);
-          }}
-          className={`flex min-h-8 cursor-pointer items-center gap-2 px-2.5 text-left text-sm font-bold italic ${
-            item.index === active.index ? 'text-cyan-200' : 'text-amber-100/75'
-          }`}
-        >
-          <span className="shrink-0 text-xs text-amber-300/80">
-            f<sub>{item.index + 1}</sub>(x) =
-          </span>
-          <span className="truncate">
-            {formatSegmentFormula(item.segment, item.anchorY)}
-          </span>
-          {expanded && (
-            <span className="ml-auto shrink-0 text-[11px] font-normal not-italic opacity-80">
-              x ∈ [{item.segment.xStart.toFixed(1)},{' '}
-              {item.segment.xEnd.toFixed(1)}]
-            </span>
-          )}
-        </button>
-      ))}
-    </div>
-  );
-}
-
 function SegmentStrip({ item }: { item: EvaluatedSegment }) {
   const audioEnabled = useGameStore((s) => s.audioEnabled);
   const equationError = useGameStore((s) => s.equationError);
@@ -234,7 +143,10 @@ function SegmentStrip({ item }: { item: EvaluatedSegment }) {
       )}
 
       {adjustOpen && segment.kind !== 'gap' && (
-        <div className="border-b border-amber-800/70 px-3 pt-1.5 pb-2.5">
+        <div
+          data-adjust-open
+          className="border-b border-amber-800/70 px-3 pt-1.5 pb-2.5"
+        >
           <SegmentSliders item={item} />
         </div>
       )}
@@ -299,13 +211,7 @@ function SegmentStrip({ item }: { item: EvaluatedSegment }) {
   );
 }
 
-function GameMenu({
-  onClose,
-  onShowHints,
-}: {
-  onClose: () => void;
-  onShowHints: () => void;
-}) {
+function GameMenu({ onClose }: { onClose: () => void }) {
   const levels = useGameStore((s) => s.levels);
   const currentLevelIndex = useGameStore((s) => s.currentLevelIndex);
   const attempts = useGameStore((s) => s.attempts);
@@ -391,11 +297,6 @@ function GameMenu({
             label={audioEnabled ? 'Sonido: sí' : 'Sonido: no'}
             onClick={toggleAudio}
           />
-          <MenuButton
-            icon={<Hand className="h-4 w-4" />}
-            label="Gestos"
-            onClick={onShowHints}
-          />
           {fullscreen.available && (
             <MenuButton
               icon={
@@ -405,8 +306,7 @@ function GameMenu({
                   <Maximize2 className="h-4 w-4" />
                 )
               }
-              label={fullscreen.isFullscreen ? 'Ventana' : 'Pantalla completa'}
-              className="col-span-2"
+              label={fullscreen.isFullscreen ? 'Ventana' : 'Pantalla'}
               onClick={() => void fullscreen.toggle()}
             />
           )}

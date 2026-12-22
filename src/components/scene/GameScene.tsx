@@ -5,7 +5,9 @@ import { Physics } from '@react-three/rapier';
 import * as THREE from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { getLevelByIndex } from '../../core/levels';
+import { useShortScreen } from '../../hooks/useShortScreen';
 import { useGameStore } from '../../store/gameStore';
+import { PiecewiseBackdropFormula } from '../hud/PiecewiseBackdropFormula';
 import { Collectibles } from './Collectibles';
 import { FloatingIslands } from './FloatingIslands';
 import { GravityWeight } from './GravityWeight';
@@ -65,10 +67,12 @@ function ResponsiveCameraRig() {
 
 export function GameScene() {
   const gravity = useGameStore((s) => s.gravity);
+  const isShort = useShortScreen();
 
   return (
     <div className="absolute inset-0 isolate h-full w-full">
       <TempleBackdrop />
+      {isShort && <PiecewiseBackdropFormula isShort />}
       <Canvas
         shadows
         dpr={[1, 2]}

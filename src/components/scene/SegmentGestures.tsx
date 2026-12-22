@@ -31,7 +31,9 @@ import { playClickSound, playLaunchSound } from '../../utils/sound';
 
 const TOUCH_REACH = 28;
 const MOUSE_REACH = 12;
-const HANDLE_REACH = 24;
+/** Margen (px) a favor del tramo elegido y del orbe cuando compiten con otro tramo. */
+const SELECTED_BIAS = 8;
+const ORB_BIAS = 8;
 const MOBIUS_REACH = 38;
 const WEIGHT_REACH = 34;
 const DOUBLE_TAP_MS = 320;
@@ -57,7 +59,7 @@ type Mode =
 interface Gesture {
   mode: Mode;
   index: number;
-  /** Segment under the finger, which may differ from the handle being grabbed. */
+  /** Segment under the finger, or -1 when dragging the orb or the weight. */
   tapIndex: number;
   edge: Edge;
   segment: SegmentDef;
@@ -120,6 +122,8 @@ export function SegmentGestures() {
 
     const pick = (p: Point, reach: number) => {
       let best: { index: number; x: number; distance: number } | null = null;
+      let bestScore = Infinity;
+      const selected = store().selectedSegmentIndex;
       for (const item of buildEvaluatedSegments(store().segments)) {
         const { xStart, xEnd } = item.segment;
         for (const z of BRIDGE_EDGES_Z) {
@@ -129,27 +133,14 @@ export function SegmentGestures() {
             return toScreen(x, THREE.MathUtils.clamp(y, -6.5, 7.5), z);
           });
           const { distance, t } = distanceToPolyline(p, line);
-          if (distance <= reach && (!best || distance < best.distance)) {
+          const score = distance - (item.index === selected ? SELECTED_BIAS : 0);
+          if (distance <= reach && score < bestScore) {
+            bestScore = score;
             best = { index: item.index, x: xStart + (xEnd - xStart) * t, distance };
           }
         }
       }
       return best;
-    };
-
-    /** The selected segment's end handles win over whatever lies beneath them. */
-    const pickHandle = (p: Point): { edge: Edge; distance: number } | null => {
-      const { segments, selectedSegmentIndex } = store();
-      const item = buildEvaluatedSegments(segments)[selectedSegmentIndex];
-      if (!item) return null;
-      const [start, end] = (['xStart', 'xEnd'] as const).map((edge) => {
-        const x = item.segment[edge];
-        const at = toScreen(x, item.evaluate(x) ?? item.anchorY);
-        return Math.hypot(at.x - p.x, at.y - p.y);
-      }) as [number, number];
-      const distance = Math.min(start, end);
-      if (distance > HANDLE_REACH) return null;
-      return { edge: start < end ? 'xStart' : 'xEnd', distance };
     };
 
     const mobiusDistance = (p: Point): number => {
@@ -230,10 +221,10 @@ export function SegmentGestures() {
         if (pointers.size === 0) {
           const wDist = weightDistance(p);
           const mDist = mobiusDistance(p);
-          const handle = pickHandle(p);
-          const handleDist = handle?.distance ?? Infinity;
+          const hit = pick(p, reach);
+          const hitDist = hit?.distance ?? Infinity;
 
-          if (wDist <= WEIGHT_REACH && wDist <= mDist && wDist <= handleDist) {
+          if (wDist <= WEIGHT_REACH && wDist <= mDist && wDist <= hitDist) {
             pointers.set(event.pointerId, p);
             claim(event);
             element.setPointerCapture(event.pointerId);
@@ -253,7 +244,7 @@ export function SegmentGestures() {
             return;
           }
 
-          if (mDist <= MOBIUS_REACH && mDist <= handleDist) {
+          if (mDist <= MOBIUS_REACH && mDist <= hitDist + ORB_BIAS) {
             pointers.set(event.pointerId, p);
             claim(event);
             element.setPointerCapture(event.pointerId);
@@ -273,21 +264,18 @@ export function SegmentGestures() {
             return;
           }
 
-          const edge = handle?.edge ?? null;
-          const hit = pick(p, reach);
-          if (edge || hit) {
+          if (hit) {
             if (store().physicsOpen) store().setPhysicsOpen(false);
-            const selected = store().selectedSegmentIndex;
-            const index = edge ? selected : hit!.index;
-            const seg = store().segments[index]!;
-            const half = hit && hit.x > (seg.xStart + seg.xEnd) / 2 ? 'xEnd' : 'xStart';
+            const seg = store().segments[hit.index]!;
+            const nearestEnd =
+              hit.x > (seg.xStart + seg.xEnd) / 2 ? 'xEnd' : 'xStart';
             pointers.set(event.pointerId, p);
             claim(event);
             element.setPointerCapture(event.pointerId);
             startGesture(
-              index,
-              hit?.index ?? index,
-              edge ?? half,
+              hit.index,
+              hit.index,
+              nearestEnd,
               p,
               isTouch ? TOUCH_SLOP : MOUSE_SLOP,
               event.timeStamp
