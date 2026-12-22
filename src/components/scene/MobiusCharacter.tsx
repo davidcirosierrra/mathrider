@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
+import { Html, Line } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import {
   BallCollider,
@@ -8,6 +9,11 @@ import {
 import * as THREE from 'three';
 import { useGameStore } from '../../store/gameStore';
 import { getLevelByIndex } from '../../core/levels';
+import {
+  launchToPull,
+  launchVelocity,
+  pullToLaunch,
+} from '../../core/physicsControls';
 import { playFailSound, playVictorySound } from '../../utils/sound';
 import {
   createEngravedBronzeTexture,
@@ -71,6 +77,9 @@ export function MobiusCharacter() {
   const friction = useGameStore((s) => s.friction);
   const restitution = useGameStore((s) => s.restitution);
   const initialSpeed = useGameStore((s) => s.initialSpeed);
+  const launchAngle = useGameStore((s) => s.launchAngle);
+  const physicsOpen = useGameStore((s) => s.physicsOpen);
+  const slingshotPull = useGameStore((s) => s.slingshotPull);
   const runId = useGameStore((s) => s.runId);
   const audioEnabled = useGameStore((s) => s.audioEnabled);
   const segments = useGameStore((s) => s.segments);
@@ -133,9 +142,15 @@ export function MobiusCharacter() {
     }
 
     if (status === 'idle') {
-      const bob = Math.sin(t * 2.6) * 0.03;
-      vis.position.set(launchX, launchY + bob, 0);
-      vis.rotation.set(0, 0, Math.sin(t * 1.5) * 0.035);
+      const pull = useGameStore.getState().slingshotPull;
+      if (pull) {
+        vis.position.set(launchX + pull.dx, launchY + pull.dy, 0);
+        vis.rotation.set(0, 0, 0);
+      } else {
+        const bob = Math.sin(t * 2.6) * 0.03;
+        vis.position.set(launchX, launchY + bob, 0);
+        vis.rotation.set(0, 0, Math.sin(t * 1.5) * 0.035);
+      }
       if (ring) {
         ring.rotation.z = t * 0.35;
       }
@@ -145,10 +160,10 @@ export function MobiusCharacter() {
     if (!body) return;
 
     if (status === 'running' && !launchedRef.current) {
-      const launchSpeed = initialSpeed + 1.4;
+      const [vx, vy] = launchVelocity(initialSpeed, launchAngle);
       body.wakeUp();
-      body.setLinvel({ x: launchSpeed, y: 0.25, z: 0 }, true);
-      body.setAngvel({ x: 0, y: 0, z: -launchSpeed / RADIUS }, true);
+      body.setLinvel({ x: vx, y: vy, z: 0 }, true);
+      body.setAngvel({ x: 0, y: 0, z: -vx / RADIUS }, true);
       launchedRef.current = true;
     }
 
@@ -196,6 +211,12 @@ export function MobiusCharacter() {
     }
   });
 
+  const [initVx, initVy] = launchVelocity(initialSpeed, launchAngle);
+  const pullLaunch = slingshotPull
+    ? pullToLaunch(slingshotPull.dx, slingshotPull.dy)
+    : null;
+  const lastShot = launchToPull(initialSpeed, launchAngle);
+
   return (
     <>
       <RigidBody
@@ -203,13 +224,9 @@ export function MobiusCharacter() {
         ref={bodyRef}
         type={status === 'running' ? 'dynamic' : 'fixed'}
         position={[launchX, launchY, 0]}
-        linearVelocity={
-          status === 'running' ? [initialSpeed + 1.4, 0.25, 0] : [0, 0, 0]
-        }
+        linearVelocity={status === 'running' ? [initVx, initVy, 0] : [0, 0, 0]}
         angularVelocity={
-          status === 'running'
-            ? [0, 0, -(initialSpeed + 1.4) / RADIUS]
-            : [0, 0, 0]
+          status === 'running' ? [0, 0, -initVx / RADIUS] : [0, 0, 0]
         }
         colliders={false}
         enabledTranslations={[true, true, false]}
@@ -225,6 +242,49 @@ export function MobiusCharacter() {
           density={1.2}
         />
       </RigidBody>
+
+      {/* Last shot ghost mark & active slingshot band */}
+      {status === 'idle' && (physicsOpen || slingshotPull) && (
+        <mesh position={[launchX + lastShot.dx, launchY + lastShot.dy, 0]}>
+          <ringGeometry args={[0.14, 0.22, 20]} />
+          <meshBasicMaterial color="#fde047" transparent opacity={0.5} side={THREE.DoubleSide} />
+        </mesh>
+      )}
+      {status === 'idle' && slingshotPull && (
+        <group>
+          <Line
+            points={[
+              [launchX, launchY, 0.36],
+              [launchX + slingshotPull.dx, launchY + slingshotPull.dy, 0],
+            ]}
+            color={pullLaunch ? '#fbbf24' : '#9ca3af'}
+            lineWidth={3.5}
+          />
+          <Line
+            points={[
+              [launchX, launchY, -0.36],
+              [launchX + slingshotPull.dx, launchY + slingshotPull.dy, 0],
+            ]}
+            color={pullLaunch ? '#fbbf24' : '#9ca3af'}
+            lineWidth={3.5}
+          />
+          <Html
+            position={[launchX + slingshotPull.dx, launchY + slingshotPull.dy + 0.85, 0]}
+            center
+            style={{ pointerEvents: 'none' }}
+          >
+            <div className="whitespace-nowrap border border-amber-400/80 bg-black/80 px-2 py-0.5 font-mono text-[10px] font-bold text-yellow-300 shadow">
+              {pullLaunch
+                ? `${pullLaunch.speed.toFixed(1)} m/s${
+                    Math.abs(pullLaunch.angle) > 0.02
+                      ? ` · ${Math.round((pullLaunch.angle * 180) / Math.PI)}°`
+                      : ''
+                  }`
+                : 'SOLTAR = CANCELAR'}
+            </div>
+          </Html>
+        </group>
+      )}
 
       {/* Ancient Bronze Möbius Relic Visual */}
       <group ref={visualGroupRef} position={[launchX, launchY, 0]}>

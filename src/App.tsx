@@ -2,6 +2,7 @@ import { GameScene } from './components/scene/GameScene';
 import { BottomBar } from './components/hud/BottomBar';
 import { LevelModal } from './components/hud/LevelModal';
 import { OrientationGuard } from './components/hud/OrientationGuard';
+import { PhysicsSliders } from './components/hud/PhysicsSliders';
 import { PiecewiseBackdropFormula } from './components/hud/PiecewiseBackdropFormula';
 import { ResultOverlay } from './components/hud/ResultOverlay';
 import { TopBar } from './components/hud/TopBar';
@@ -22,6 +23,7 @@ export function App() {
         <main className="relative h-[100dvh] w-[100dvw] overflow-hidden bg-[#120c08]">
           <GameScene />
           <PiecewiseBackdropFormula />
+          <PhysicsSliders />
           <TopBar />
           <BottomBar />
           <ResultOverlay />

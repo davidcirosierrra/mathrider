@@ -16,16 +16,24 @@ import {
 } from '../../core/gestures';
 import { getLevelByIndex } from '../../core/levels';
 import {
+  gravityToWeightDrop,
+  MAX_PULL_DIST,
+  pullToLaunch,
+  weightDropToGravity,
+} from '../../core/physicsControls';
+import {
   buildEvaluatedSegments,
   HEIGHT_SLIDER,
   type SegmentDef,
 } from '../../core/piecewise';
 import { useGameStore } from '../../store/gameStore';
-import { playClickSound } from '../../utils/sound';
+import { playClickSound, playLaunchSound } from '../../utils/sound';
 
 const TOUCH_REACH = 28;
 const MOUSE_REACH = 12;
 const HANDLE_REACH = 24;
+const MOBIUS_REACH = 38;
+const WEIGHT_REACH = 34;
 const DOUBLE_TAP_MS = 320;
 const DOUBLE_TAP_DISTANCE = 40;
 /** A second finger this soon after the first still turns a drag into a pinch. */
@@ -40,6 +48,10 @@ type Mode =
   | 'two-pending'
   | 'pinch'
   | 'rotate'
+  | 'mobius-pending'
+  | 'slingshot'
+  | 'weight-pending'
+  | 'weight'
   | 'done';
 
 interface Gesture {
@@ -76,6 +88,8 @@ export function SegmentGestures() {
     const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
     let gesture: Gesture | null = null;
     let lastTap = { index: -1, at: 0, x: 0, y: 0 };
+    let lastWeightTap = 0;
+    let cameraDownAt: Point | null = null;
 
     const store = () => useGameStore.getState();
     const canEdit = () => {
@@ -124,7 +138,7 @@ export function SegmentGestures() {
     };
 
     /** The selected segment's end handles win over whatever lies beneath them. */
-    const pickHandle = (p: Point): Edge | null => {
+    const pickHandle = (p: Point): { edge: Edge; distance: number } | null => {
       const { segments, selectedSegmentIndex } = store();
       const item = buildEvaluatedSegments(segments)[selectedSegmentIndex];
       if (!item) return null;
@@ -133,8 +147,24 @@ export function SegmentGestures() {
         const at = toScreen(x, item.evaluate(x) ?? item.anchorY);
         return Math.hypot(at.x - p.x, at.y - p.y);
       }) as [number, number];
-      if (Math.min(start, end) > HANDLE_REACH) return null;
-      return start < end ? 'xStart' : 'xEnd';
+      const distance = Math.min(start, end);
+      if (distance > HANDLE_REACH) return null;
+      return { edge: start < end ? 'xStart' : 'xEnd', distance };
+    };
+
+    const mobiusDistance = (p: Point): number => {
+      const level = getLevelByIndex(store().currentLevelIndex);
+      const at = toScreen(level.domain[0] - 0.78, level.startY + 0.65);
+      return Math.hypot(at.x - p.x, at.y - p.y);
+    };
+
+    const weightDistance = (p: Point): number => {
+      const state = store();
+      if (!state.physicsOpen) return Infinity;
+      const level = getLevelByIndex(state.currentLevelIndex);
+      const drop = gravityToWeightDrop(state.gravity);
+      const at = toScreen(level.domain[0] - 0.78, level.startY - 0.28 - drop);
+      return Math.hypot(at.x - p.x, at.y - p.y);
     };
 
     const claim = (event: Event) => {
@@ -196,9 +226,55 @@ export function SegmentGestures() {
 
       if (canEdit()) {
         if (pointers.size === 0) {
-          const edge = pickHandle(p);
+          const wDist = weightDistance(p);
+          const mDist = mobiusDistance(p);
+          const handle = pickHandle(p);
+          const handleDist = handle?.distance ?? Infinity;
+
+          if (wDist <= WEIGHT_REACH && wDist <= mDist && wDist <= handleDist) {
+            pointers.set(event.pointerId, p);
+            claim(event);
+            element.setPointerCapture(event.pointerId);
+            gesture = {
+              mode: 'weight-pending',
+              index: 0,
+              tapIndex: -1,
+              edge: 'xStart',
+              segment: store().segments[0]!,
+              startedAt: event.timeStamp,
+              slop: isTouch ? TOUCH_SLOP : MOUSE_SLOP,
+              start: p,
+              distance: 0,
+              lastAngle: 0,
+              angleDelta: 0,
+            };
+            return;
+          }
+
+          if (mDist <= MOBIUS_REACH && mDist <= handleDist) {
+            pointers.set(event.pointerId, p);
+            claim(event);
+            element.setPointerCapture(event.pointerId);
+            gesture = {
+              mode: 'mobius-pending',
+              index: 0,
+              tapIndex: -1,
+              edge: 'xStart',
+              segment: store().segments[0]!,
+              startedAt: event.timeStamp,
+              slop: isTouch ? TOUCH_SLOP : MOUSE_SLOP,
+              start: p,
+              distance: 0,
+              lastAngle: 0,
+              angleDelta: 0,
+            };
+            return;
+          }
+
+          const edge = handle?.edge ?? null;
           const hit = pick(p, reach);
           if (edge || hit) {
+            if (store().physicsOpen) store().setPhysicsOpen(false);
             const selected = store().selectedSegmentIndex;
             const index = edge ? selected : hit!.index;
             const seg = store().segments[index]!;
@@ -242,6 +318,7 @@ export function SegmentGestures() {
 
       pointers.set(event.pointerId, p);
       cameraPointers.add(event.pointerId);
+      if (cameraPointers.size === 1) cameraDownAt = p;
     };
 
     const onPointerMove = (event: PointerEvent) => {
@@ -253,6 +330,42 @@ export function SegmentGestures() {
 
       const g = gesture;
       if (!canEdit()) g.mode = 'done';
+
+      if (g.mode === 'mobius-pending') {
+        if (Math.hypot(p.x - g.start.x, p.y - g.start.y) >= g.slop) {
+          g.mode = 'slingshot';
+        }
+      }
+      if (g.mode === 'slingshot') {
+        const to = toWorld(p);
+        if (!to) return;
+        const level = getLevelByIndex(store().currentLevelIndex);
+        const launchX = level.domain[0] - 0.78;
+        const launchY = level.startY + 0.65;
+        let dx = Math.min(0.15, to.x - launchX);
+        let dy = to.y - launchY;
+        const len = Math.hypot(dx, dy);
+        if (len > MAX_PULL_DIST) {
+          dx = (dx / len) * MAX_PULL_DIST;
+          dy = (dy / len) * MAX_PULL_DIST;
+        }
+        store().setSlingshotPull({ dx, dy });
+        return;
+      }
+
+      if (g.mode === 'weight-pending') {
+        if (Math.hypot(p.x - g.start.x, p.y - g.start.y) >= g.slop) {
+          g.mode = 'weight';
+        }
+      }
+      if (g.mode === 'weight') {
+        const to = toWorld(p);
+        if (!to) return;
+        const level = getLevelByIndex(store().currentLevelIndex);
+        const drop = level.startY - 0.28 - to.y;
+        store().setPhysics('gravity', weightDropToGravity(drop));
+        return;
+      }
 
       if (g.mode === 'pending') {
         g.mode = lockDrag(p.x - g.start.x, p.y - g.start.y, g.slop) ?? 'pending';
@@ -325,16 +438,57 @@ export function SegmentGestures() {
       const ownedByCamera = cameraPointers.delete(event.pointerId);
       if (gesture) {
         if (!ownedByCamera) claim(event);
-        if (event.type === 'pointerup' && gesture.mode === 'pending' && canEdit()) {
-          onTap(gesture, event.timeStamp);
+        if (event.type === 'pointerup' && canEdit()) {
+          if (gesture.mode === 'pending') {
+            onTap(gesture, event.timeStamp);
+          } else if (gesture.mode === 'mobius-pending') {
+            const state = store();
+            playClickSound(state.audioEnabled);
+            state.setPhysicsOpen(!state.physicsOpen);
+          } else if (gesture.mode === 'slingshot') {
+            const state = store();
+            const pull = state.slingshotPull;
+            state.setSlingshotPull(null);
+            const launch = pull ? pullToLaunch(pull.dx, pull.dy) : null;
+            if (launch) {
+              state.setPhysics('initialSpeed', launch.speed);
+              state.setLaunchAngle(launch.angle);
+              playLaunchSound(state.audioEnabled);
+              state.startRun();
+            }
+          } else if (gesture.mode === 'weight-pending') {
+            const now = event.timeStamp;
+            if (now - lastWeightTap < DOUBLE_TAP_MS) {
+              lastWeightTap = 0;
+              const state = store();
+              const level = getLevelByIndex(state.currentLevelIndex);
+              playClickSound(state.audioEnabled);
+              state.setPhysics('gravity', level.defaultPhysics.gravity);
+            } else {
+              lastWeightTap = now;
+            }
+          }
+        } else if (gesture.mode === 'slingshot') {
+          store().setSlingshotPull(null);
         }
         gesture.mode = 'done';
         if (pointers.size === 0) {
           gesture = null;
           store().endSegmentGesture();
         }
+      } else if (
+        ownedByCamera &&
+        event.type === 'pointerup' &&
+        cameraDownAt &&
+        store().physicsOpen &&
+        Math.hypot(event.clientX - cameraDownAt.x, event.clientY - cameraDownAt.y) < 8
+      ) {
+        store().setPhysicsOpen(false);
       }
-      if (pointers.size === 0 && controls) controls.enabled = true;
+      if (pointers.size === 0) {
+        cameraDownAt = null;
+        if (controls) controls.enabled = true;
+      }
     };
 
     const onWheel = (event: WheelEvent) => {

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { getLevelByIndex } from '../../core/levels';
 import {
   buildEvaluatedSegments,
@@ -10,8 +10,6 @@ import {
 import { useGameStore } from '../../store/gameStore';
 import { playClickSound, playLaunchSound } from '../../utils/sound';
 import { MiniFunctionPlot } from './MiniFunctionPlot';
-
-type DockTab = 'equation' | 'physics';
 
 function CompactSlider({
   label,
@@ -126,10 +124,6 @@ export function BottomBar() {
   const segments = useGameStore((s) => s.segments);
   const selectedSegmentIndex = useGameStore((s) => s.selectedSegmentIndex);
   const equationError = useGameStore((s) => s.equationError);
-  const gravity = useGameStore((s) => s.gravity);
-  const friction = useGameStore((s) => s.friction);
-  const restitution = useGameStore((s) => s.restitution);
-  const initialSpeed = useGameStore((s) => s.initialSpeed);
   const status = useGameStore((s) => s.status);
   const audioEnabled = useGameStore((s) => s.audioEnabled);
   const selectSegment = useGameStore((s) => s.selectSegment);
@@ -139,11 +133,9 @@ export function BottomBar() {
   const setSegmentCustomExpr = useGameStore((s) => s.setSegmentCustomExpr);
   const canUndo = useGameStore((s) => s.segmentHistory.length > 0);
   const undoSegments = useGameStore((s) => s.undoSegments);
-  const setPhysics = useGameStore((s) => s.setPhysics);
   const startRun = useGameStore((s) => s.startRun);
   const resetRun = useGameStore((s) => s.resetRun);
 
-  const [activeTab, setActiveTab] = useState<DockTab>('equation');
   const level = getLevelByIndex(currentLevelIndex);
 
   const evaluated = useMemo(() => buildEvaluatedSegments(segments), [segments]);
@@ -174,60 +166,32 @@ export function BottomBar() {
         {/* Top Dock Strip: Tabs + Segment Selector + Primary Actions */}
         <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-amber-800/70 bg-[#1a110a] px-2 py-1 md:gap-2 md:px-3 md:py-1.5">
           <div className="flex items-center gap-1">
-            <button
-              type="button"
-              onClick={() => {
-                playClickSound(audioEnabled);
-                setActiveTab('equation');
-              }}
-              className={`cursor-pointer border px-2 py-0.5 text-[10px] font-black tracking-wider uppercase transition md:px-3 md:py-1 md:text-[11px] ${
-                activeTab === 'equation'
-                  ? 'border-yellow-400 bg-[#3d2514] text-yellow-300'
-                  : 'border-amber-900/70 bg-[#120c08] text-amber-300/75 hover:border-amber-600'
-              }`}
-            >
+            <span className="border border-yellow-400 bg-[#3d2514] px-2 py-0.5 text-[10px] font-black tracking-wider text-yellow-300 uppercase md:px-3 md:py-1 md:text-[11px]">
               TRAMOS f(x)
-            </button>
+            </span>
 
-            <button
-              type="button"
-              onClick={() => {
-                playClickSound(audioEnabled);
-                setActiveTab('physics');
-              }}
-              className={`cursor-pointer border px-2 py-0.5 text-[10px] font-black tracking-wider uppercase transition md:px-3 md:py-1 md:text-[11px] ${
-                activeTab === 'physics'
-                  ? 'border-yellow-400 bg-[#3d2514] text-yellow-300'
-                  : 'border-amber-900/70 bg-[#120c08] text-amber-300/75 hover:border-amber-600'
-              }`}
-            >
-              FÍSICA
-            </button>
-
-            {activeTab === 'equation' && (
-              <div className="ml-1 flex items-center gap-1 border-l border-amber-800/70 pl-1.5">
-                {segments.map((seg, idx) => (
-                  <button
-                    key={seg.id}
-                    type="button"
-                    onClick={() => {
-                      playClickSound(audioEnabled);
-                      selectSegment(idx);
-                    }}
-                    className={`cursor-pointer border px-2 py-0.5 text-[10px] font-black uppercase transition md:px-2.5 md:py-1 ${
-                      idx === selectedSegmentIndex
-                        ? 'border-yellow-300 bg-amber-600/35 text-yellow-200'
-                        : 'border-amber-900/70 bg-[#120c08] text-amber-400/75 hover:border-amber-600'
-                    }`}
-                  >
-                    T{idx + 1}
-                    <span className="ml-1 hidden text-[9px] font-normal text-amber-200/80 sm:inline">
-                      {SEGMENT_META[seg.kind].shortLabel}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            )}
+            <div className="ml-1 flex items-center gap-1 border-l border-amber-800/70 pl-1.5">
+              {segments.map((seg, idx) => (
+                <button
+                  key={seg.id}
+                  type="button"
+                  onClick={() => {
+                    playClickSound(audioEnabled);
+                    selectSegment(idx);
+                  }}
+                  className={`cursor-pointer border px-2 py-0.5 text-[10px] font-black uppercase transition md:px-2.5 md:py-1 ${
+                    idx === selectedSegmentIndex
+                      ? 'border-yellow-300 bg-amber-600/35 text-yellow-200'
+                      : 'border-amber-900/70 bg-[#120c08] text-amber-400/75 hover:border-amber-600'
+                  }`}
+                >
+                  T{idx + 1}
+                  <span className="ml-1 hidden text-[9px] font-normal text-amber-200/80 sm:inline">
+                    {SEGMENT_META[seg.kind].shortLabel}
+                  </span>
+                </button>
+              ))}
+            </div>
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5 md:gap-2">
@@ -271,7 +235,7 @@ export function BottomBar() {
 
         {/* Active Tab Body */}
         <div className="px-2 py-1.5 md:px-3.5 md:py-2.5">
-          {activeTab === 'equation' && activeSeg && activeEval ? (
+          {activeSeg && activeEval && (
             <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:gap-3">
               <div className="flex-1 space-y-1.5 md:space-y-2">
                 {/* Function Kind Selector + Formula Display/Input */}
@@ -391,46 +355,6 @@ export function BottomBar() {
                   domain={level.domain}
                 />
               </div>
-            </div>
-          ) : (
-            <div className="grid grid-cols-4 gap-2.5 md:gap-4">
-              <CompactSlider
-                label="Impulso"
-                value={initialSpeed}
-                min={1.0}
-                max={9.0}
-                step={0.1}
-                decimals={1}
-                unit=" m/s"
-                onChange={(v) => setPhysics('initialSpeed', v)}
-              />
-              <CompactSlider
-                label="Gravedad"
-                value={gravity}
-                min={2}
-                max={20}
-                step={0.1}
-                decimals={2}
-                onChange={(v) => setPhysics('gravity', v)}
-              />
-              <CompactSlider
-                label="Fricción"
-                value={friction}
-                min={0}
-                max={1.2}
-                step={0.05}
-                decimals={2}
-                onChange={(v) => setPhysics('friction', v)}
-              />
-              <CompactSlider
-                label="Rebote"
-                value={restitution}
-                min={0}
-                max={0.95}
-                step={0.05}
-                decimals={2}
-                onChange={(v) => setPhysics('restitution', v)}
-              />
             </div>
           )}
         </div>

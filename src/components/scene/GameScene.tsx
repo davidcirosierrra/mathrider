@@ -7,6 +7,7 @@ import { getLevelByIndex } from '../../core/levels';
 import { useGameStore } from '../../store/gameStore';
 import { Collectibles } from './Collectibles';
 import { FloatingIslands } from './FloatingIslands';
+import { GravityWeight } from './GravityWeight';
 import { MobiusCharacter } from './MobiusCharacter';
 import { SegmentGestures } from './SegmentGestures';
 import { TempleBackdrop } from './TempleBackdrop';
@@ -80,6 +81,7 @@ export function GameScene() {
         <Suspense fallback={null}>
           <Physics gravity={[0, -gravity, 0]}>
             <FloatingIslands />
+            <GravityWeight />
             <TerrainBridge />
             <Collectibles />
             <MobiusCharacter />

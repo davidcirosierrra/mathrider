@@ -117,6 +117,9 @@ export interface GameState {
   friction: number;
   restitution: number;
   initialSpeed: number;
+  launchAngle: number;
+  physicsOpen: boolean;
+  slingshotPull: { dx: number; dy: number } | null;
   status: GameStatus;
   attempts: number;
   elapsedTime: number;
@@ -153,6 +156,9 @@ export interface GameState {
     key: 'gravity' | 'friction' | 'restitution' | 'initialSpeed',
     value: number
   ) => void;
+  setLaunchAngle: (angle: number) => void;
+  setPhysicsOpen: (open: boolean) => void;
+  setSlingshotPull: (pull: { dx: number; dy: number } | null) => void;
   startRun: () => void;
   resetRun: () => void;
   completeLevel: (timeSeconds?: number) => void;
@@ -185,6 +191,9 @@ export const useGameStore = create<GameState>((set, get) => ({
   friction: initialLevel.defaultPhysics.friction,
   restitution: initialLevel.defaultPhysics.restitution,
   initialSpeed: initialLevel.initialSpeed,
+  launchAngle: 0,
+  physicsOpen: false,
+  slingshotPull: null,
   status: 'idle',
   attempts: 0,
   elapsedTime: 0,
@@ -357,6 +366,18 @@ export const useGameStore = create<GameState>((set, get) => ({
     set({ [key]: value } as Pick<GameState, typeof key>);
   },
 
+  setLaunchAngle: (angle) => {
+    set({ launchAngle: angle });
+  },
+
+  setPhysicsOpen: (open) => {
+    set({ physicsOpen: open });
+  },
+
+  setSlingshotPull: (pull) => {
+    set({ slingshotPull: pull });
+  },
+
   startRun: () => {
     const state = get();
     const segError = getFirstSegmentError(buildEvaluatedSegments(state.segments));
@@ -364,6 +385,8 @@ export const useGameStore = create<GameState>((set, get) => ({
     const level = getLevelByIndex(state.currentLevelIndex);
     set({
       status: 'running',
+      physicsOpen: false,
+      slingshotPull: null,
       attempts: state.attempts + 1,
       elapsedTime: 0,
       lastWinTime: null,
@@ -465,6 +488,9 @@ export const useGameStore = create<GameState>((set, get) => ({
       friction: level.defaultPhysics.friction,
       restitution: level.defaultPhysics.restitution,
       initialSpeed: level.initialSpeed,
+      launchAngle: 0,
+      physicsOpen: false,
+      slingshotPull: null,
       status: 'idle',
       attempts: 0,
       elapsedTime: 0,
