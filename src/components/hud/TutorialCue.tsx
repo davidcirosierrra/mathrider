@@ -1,7 +1,7 @@
 import { Mouse, MousePointer2 } from 'lucide-react';
 import type { LessonId } from '../../core/tutorial';
 
-type Motion = 'vertical' | 'horizontal' | 'pull' | 'tap' | 'pinch';
+type Motion = 'vertical' | 'horizontal' | 'pull' | 'tap' | 'double' | 'pinch';
 
 const MOTION: Record<LessonId, Motion> = {
   height: 'vertical',
@@ -11,6 +11,7 @@ const MOTION: Record<LessonId, Motion> = {
   shift: 'horizontal',
   edge: 'horizontal',
   camera: 'horizontal',
+  kind: 'double',
   second: 'horizontal',
   width: 'pinch',
   physics: 'tap',
@@ -22,6 +23,7 @@ const ARROW_ANGLES: Record<Motion, number[]> = {
   pinch: [180, 0],
   pull: [155],
   tap: [],
+  double: [],
 };
 
 /**

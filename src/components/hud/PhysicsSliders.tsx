@@ -61,7 +61,7 @@ export function PhysicsSliders() {
   const level = getLevelByIndex(currentLevelIndex);
 
   return (
-    <aside className="pointer-events-auto fixed top-14 left-3 z-20 flex gap-2 sm:top-16 sm:left-4 short:top-13 short:right-2 short:left-auto">
+    <aside className="pointer-events-auto fixed top-14 left-3 z-20 flex gap-2 sm:top-16 sm:left-4 short:top-13 short:right-[calc(8px+var(--safe-right))] short:left-auto">
       <VerticalTranslucentSlider
         label="Rebote"
         value={restitution}

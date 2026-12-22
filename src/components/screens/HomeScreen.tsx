@@ -59,7 +59,7 @@ export function HomeScreen() {
       </div>
 
       {/* Classic Arcade Top Score Bar */}
-      <header className="retro-hud-bar relative z-10 flex items-center justify-between px-6 py-2.5 text-xs font-bold tracking-wider uppercase">
+      <header className="retro-hud-bar relative z-10 flex items-center justify-between py-2.5 pr-[calc(24px+var(--safe-right))] pl-[calc(24px+var(--safe-left))] text-xs font-bold tracking-wider uppercase">
         <div className="flex items-center gap-6">
           <div>
             <span className="text-amber-400/80">PUNTUACIÓN </span>
@@ -116,7 +116,7 @@ export function HomeScreen() {
       </main>
 
       {/* Bottom Retro Footer */}
-      <footer className="relative z-10 flex items-center justify-end border-t border-amber-900/50 bg-[#120c08]/70 px-6 py-2.5 text-[11px] font-bold tracking-widest text-amber-300/80 uppercase">
+      <footer className="relative z-10 flex items-center justify-end border-t border-amber-900/50 bg-[#120c08]/70 py-2.5 pr-[calc(24px+var(--safe-right))] pl-[calc(24px+var(--safe-left))] text-[11px] font-bold tracking-widest text-amber-300/80 uppercase">
         <span>5 MUNDOS · 10 FASES</span>
       </footer>
     </div>

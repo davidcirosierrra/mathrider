@@ -3,6 +3,12 @@
 /* Móvil en horizontal: hay ancho de sobra (activa sm:/md:) pero muy poco alto */
 @custom-variant short (@media (max-height: 500px));
 
+/* Con viewport-fit=cover el fondo llega bajo la cámara; los botones, no */
+:root {
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
+
 @layer base {
   html,
   body,
@@ -303,6 +309,12 @@ input[type='range'].mr-dual-slider::-moz-range-thumb {
 .tutorial-vertical { animation: tutorialVertical 2.6s ease-in-out infinite; }
 .tutorial-horizontal { animation: tutorialHorizontal 2.6s ease-in-out infinite; }
 .tutorial-pull { animation: tutorialPull 2.2s ease-in-out infinite; }
+@keyframes tutorialDouble {
+  0%, 30%, 50%, 70%, 100% { transform: translateY(12px); }
+  40%, 60% { transform: translateY(0) scale(0.92); }
+}
+
+.tutorial-double { animation: tutorialDouble 1.6s ease-in-out infinite; }
 .tutorial-tap { animation: tutorialTap 1.5s ease-in-out infinite; }
 
 .tutorial-pinch-left,

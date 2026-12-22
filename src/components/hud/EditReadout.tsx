@@ -34,6 +34,8 @@ export function EditReadout() {
   let text: string;
   if (field === 'y0') {
     text = `Altura ${segment.y0.toFixed(1)}`;
+  } else if (field === 'kind') {
+    text = SEGMENT_META[segment.kind].label;
   } else if (field === 'x0') {
     text = formatShift(segment);
   } else if (field === 'a' || field === 'b') {

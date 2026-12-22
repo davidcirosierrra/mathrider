@@ -123,6 +123,15 @@ export const SEGMENT_META: Record<SegmentKind, SegmentKindMeta> = {
   },
 };
 
+/** Siguiente función al dar un doble toque; Libre queda fuera: hay que escribirla. */
+export function nextKind(
+  allowed: SegmentKind[],
+  current: SegmentKind
+): SegmentKind {
+  const cycle: SegmentKind[] = allowed.filter((kind) => kind !== 'custom');
+  return cycle[(cycle.indexOf(current) + 1) % cycle.length] ?? current;
+}
+
 export const HEIGHT_SLIDER: SliderSpec = {
   key: 'y0',
   label: 'Altura',

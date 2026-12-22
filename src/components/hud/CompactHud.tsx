@@ -51,7 +51,7 @@ export function CompactHud() {
 
   return (
     <>
-      <div className="pointer-events-none fixed inset-x-0 top-0 z-20 flex items-start justify-between gap-2 p-1.5">
+      <div className="pointer-events-none fixed inset-x-0 top-0 z-20 flex items-start justify-between gap-2 p-1.5 pr-[calc(6px+var(--safe-right))] pl-[calc(6px+var(--safe-left))]">
         <div className="flex shrink-0 items-center gap-2">
           <button
             type="button"
@@ -138,7 +138,7 @@ function SegmentStrip({ item }: { item: EvaluatedSegment }) {
   const mainSlider = sliders.find((spec) => spec.key === 'b') ?? sliders[0];
 
   return (
-    <footer className="retro-box fixed inset-x-1.5 bottom-1 z-20">
+    <footer className="retro-box fixed right-[calc(6px+var(--safe-right))] bottom-1 left-[calc(6px+var(--safe-left))] z-20">
       {equationError && (
         <p className="px-2 pt-1 text-[11px] font-bold text-red-400">
           {equationError}
@@ -241,7 +241,7 @@ function GameMenu({ onClose }: { onClose: () => void }) {
         aria-modal="true"
         aria-label="Menú"
         onClick={(e) => e.stopPropagation()}
-        className="retro-box absolute top-1.5 left-1.5 flex max-h-[calc(100dvh-12px)] w-80 max-w-[calc(100vw-12px)] flex-col gap-2 overflow-y-auto p-2.5"
+        className="retro-box absolute top-1.5 left-[calc(6px+var(--safe-left))] flex max-h-[calc(100dvh-12px)] w-80 max-w-[calc(100vw-12px)] flex-col gap-2 overflow-y-auto p-2.5"
       >
         <div className="flex items-center justify-between gap-2">
           <p className="min-w-0 truncate text-xs font-bold text-amber-200 uppercase">

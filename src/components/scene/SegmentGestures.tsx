@@ -30,10 +30,15 @@ import {
   canShift,
   getOrigin,
   HEIGHT_SLIDER,
+  nextKind,
   type EvaluatedSegment,
   type SegmentDef,
 } from '../../core/piecewise';
-import { setEditFeedback, setTouching } from '../../store/editFeedback';
+import {
+  flashKind,
+  setEditFeedback,
+  setTouching,
+} from '../../store/editFeedback';
 import { useGameStore } from '../../store/gameStore';
 import { playClickSound, playLaunchSound } from '../../utils/sound';
 
@@ -46,6 +51,7 @@ const ORB_BIAS = 8;
 const MOBIUS_REACH = 38;
 const WEIGHT_REACH = 34;
 const DOUBLE_TAP_MS = 320;
+const DOUBLE_TAP_REACH = 32;
 const BRIDGE_EDGES_Z = [-1.25, 0, 1.25];
 
 const midpoint = (a: Point, b: Point): Point => ({
@@ -100,6 +106,7 @@ export function SegmentGestures() {
     const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
     let gesture: Gesture | null = null;
     let lastWeightTap = 0;
+    let lastTap: { index: number; at: number; p: Point } | null = null;
     /** Toque fuera de todo tramo: solo sirve para cerrar la física. */
     let emptyTapAt: Point | null = null;
 
@@ -231,6 +238,16 @@ export function SegmentGestures() {
         lastAngle: 0,
         angleDelta: 0,
       };
+    };
+
+    /** Segundo toque seguido en el mismo tramo. */
+    const isDoubleTap = (index: number, at: number, p: Point): boolean => {
+      const isDouble =
+        lastTap?.index === index &&
+        at - lastTap.at < DOUBLE_TAP_MS &&
+        Math.hypot(p.x - lastTap.p.x, p.y - lastTap.p.y) < DOUBLE_TAP_REACH;
+      lastTap = isDouble ? null : { index, at, p };
+      return isDouble;
     };
 
     const startTwoFinger = (g: Gesture) => {
@@ -471,10 +488,21 @@ export function SegmentGestures() {
     const onPointerEnd = (event: PointerEvent) => {
       if (!pointers.delete(event.pointerId)) return;
       claim(event);
+      let changedKind: number | null = null;
       if (gesture) {
+        if (gesture.mode !== 'pending') lastTap = null;
         if (event.type === 'pointerup' && canEdit()) {
           if (gesture.mode === 'pending') {
+            const { index, start } = gesture;
             playClickSound(store().audioEnabled);
+            if (isDoubleTap(index, event.timeStamp, start)) {
+              const { allowedKinds } = getLevelByIndex(
+                store().currentLevelIndex
+              );
+              const { kind } = store().segments[index]!;
+              store().setSegmentKind(index, nextKind(allowedKinds, kind));
+              changedKind = index;
+            }
           } else if (gesture.mode === 'mobius-pending') {
             const state = store();
             playClickSound(state.audioEnabled);
@@ -506,7 +534,8 @@ export function SegmentGestures() {
           store().setSlingshotPull(null);
         }
         gesture.mode = 'done';
-        setEditFeedback(null);
+        if (changedKind === null) setEditFeedback(null);
+        else flashKind(changedKind);
         if (pointers.size === 0) {
           gesture = null;
           store().endSegmentGesture();

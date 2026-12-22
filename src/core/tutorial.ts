@@ -14,6 +14,7 @@ export type LessonId =
   | 'shift'
   | 'edge'
   | 'camera'
+  | 'kind'
   | 'second'
   | 'width'
   | 'physics';
@@ -30,6 +31,7 @@ const LESSONS: { id: LessonId; fromLevel: number }[] = [
   { id: 'shift', fromLevel: 2 },
   { id: 'edge', fromLevel: 2 },
   { id: 'camera', fromLevel: 2 },
+  { id: 'kind', fromLevel: 3 },
   { id: 'second', fromLevel: 3 },
   { id: 'width', fromLevel: 3 },
   { id: 'physics', fromLevel: 5 },
@@ -61,6 +63,8 @@ export function lessonTarget(
   };
 
   switch (id) {
+    case 'kind':
+      return find(() => true);
     case 'height':
     case 'edge':
     case 'width':
@@ -107,8 +111,12 @@ export function practicedLessons(
   const practiced = new Set<LessonId>();
   after.forEach((seg, i) => {
     const old = before[i];
-    // Cambiar de función también cambia a y b, pero no es un gesto
-    if (!old || old === seg || old.kind !== seg.kind) return;
+    if (!old || old === seg) return;
+    if (old.kind !== seg.kind) {
+      // También cambia a y b, pero no porque las haya movido el jugador
+      practiced.add('kind');
+      return;
+    }
     if (old.y0 !== seg.y0) practiced.add('height');
     if (old.a !== seg.a) practiced.add('shape');
     if (getOrigin(old) !== getOrigin(seg)) practiced.add('shift');
@@ -149,6 +157,10 @@ export function lessonText(
       return isTouch
         ? 'Arrastra el giroscopio: gira el escenario'
         : 'Botón derecho y arrastra: gira el escenario';
+    case 'kind':
+      return isTouch
+        ? 'Doble toque en un tramo: cambia de función'
+        : 'Doble clic en un tramo: cambia de función';
     case 'second':
       return isTouch
         ? `Dos dedos a los lados: cambia la ${secondLabel.toLowerCase()}`

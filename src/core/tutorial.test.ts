@@ -67,7 +67,7 @@ describe('tutorial', () => {
     expect(lessonTarget('second', lines, 0)).toBeNull();
   });
 
-  it('recognises what was practiced and ignores a change of function', () => {
+  it('recognises what was practiced, telling apart a change of function', () => {
     const check = (change: Partial<SegmentDef>, field: string | null = null) => {
       const { before, after } = edited(1, change);
       return practicedLessons(before, after, field);
@@ -79,6 +79,6 @@ describe('tutorial', () => {
     expect(check({ xEnd: 4 })).toEqual(['edge']);
     expect(check({ xEnd: 4 }, 'range')).toEqual(['width']);
     expect(check({ xStart: 1, xEnd: 4 })).toEqual(['width']);
-    expect(check({ kind: 'cos', a: 2, b: 2 })).toEqual([]);
+    expect(check({ kind: 'cos', a: 2, b: 2 })).toEqual(['kind']);
   });
 });

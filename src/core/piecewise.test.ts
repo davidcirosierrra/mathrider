@@ -7,6 +7,7 @@ import {
   formatSegmentFormula,
   getFirstSegmentError,
   getOrigin,
+  nextKind,
   withOrigin,
   type SegmentDef,
 } from './piecewise';
@@ -81,6 +82,13 @@ describe('piecewise math engine', () => {
     expect(formatSegmentFormula(withOrigin(free, -1), 0)).toBe(
       'max((x + 1.0), 2(x + 1.0)) + 0.0'
     );
+  });
+
+  it('cycles through the functions, skipping the free one', () => {
+    const allowed = ['line', 'sin', 'gap', 'custom'] as const;
+    expect(nextKind([...allowed], 'line')).toBe('sin');
+    expect(nextKind([...allowed], 'gap')).toBe('line');
+    expect(nextKind([...allowed], 'custom')).toBe('line');
   });
 
   it('only shifts curves that would change', () => {
