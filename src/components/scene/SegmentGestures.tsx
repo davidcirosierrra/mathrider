@@ -9,9 +9,12 @@ import {
   MOUSE_SLOP,
   pinchRange,
   rotateShape,
+  slideParam,
+  stretchShape,
   TOUCH_SLOP,
   wrapAngle,
   type Point,
+  type TwoFingerMode,
 } from '../../core/gestures';
 import { getLevelByIndex } from '../../core/levels';
 import {
@@ -39,8 +42,6 @@ const ORB_BIAS = 8;
 const MOBIUS_REACH = 38;
 const WEIGHT_REACH = 34;
 const DOUBLE_TAP_MS = 320;
-/** A second finger this soon after the first still turns a drag into a pinch. */
-const SECOND_FINGER_GRACE_MS = 200;
 const BRIDGE_EDGES_Z = [-1.25, 0, 1.25];
 
 const midpoint = (a: Point, b: Point): Point => ({
@@ -54,8 +55,7 @@ type Mode =
   | 'height'
   | 'edge'
   | 'two-pending'
-  | 'pinch'
-  | 'rotate'
+  | TwoFingerMode
   | 'mobius-pending'
   | 'slingshot'
   | 'weight-pending'
@@ -67,10 +67,10 @@ interface Gesture {
   index: number;
   edge: Edge;
   segment: SegmentDef;
-  startedAt: number;
   slop: number;
   start: Point;
-  distance: number;
+  /** Posición inicial de los dos dedos. */
+  fingers: [Point, Point];
   lastAngle: number;
   angleDelta: number;
 }
@@ -199,8 +199,7 @@ export function SegmentGestures() {
       index: number,
       edge: Edge,
       p: Point,
-      slop: number,
-      startedAt: number
+      slop: number
     ) => {
       store().selectSegment(index);
       store().beginSegmentGesture();
@@ -209,10 +208,9 @@ export function SegmentGestures() {
         index,
         edge,
         segment: store().segments[index]!,
-        startedAt,
         slop,
         start: p,
-        distance: 0,
+        fingers: [p, p],
         lastAngle: 0,
         angleDelta: 0,
       };
@@ -229,7 +227,7 @@ export function SegmentGestures() {
       g.mode = 'two-pending';
       setEditFeedback(null);
       g.segment = store().segments[g.index]!;
-      g.distance = Math.hypot(b.x - a.x, b.y - a.y);
+      g.fingers = [a, b];
       g.lastAngle = fingerAngle(a, b);
       g.angleDelta = 0;
     };
@@ -245,17 +243,11 @@ export function SegmentGestures() {
 
       if (gesture) {
         pointers.set(event.pointerId, p);
-        const early =
-          event.timeStamp - gesture.startedAt < SECOND_FINGER_GRACE_MS;
         const editing =
           gesture.mode === 'pending' ||
           gesture.mode === 'height' ||
           gesture.mode === 'edge';
-        if (
-          pointers.size === 2 &&
-          editing &&
-          (gesture.mode === 'pending' || early)
-        ) {
+        if (pointers.size === 2 && editing) {
           startTwoFinger(gesture);
         } else if (pointers.size > 2) {
           gesture.mode = 'done';
@@ -277,10 +269,9 @@ export function SegmentGestures() {
               index: 0,
               edge: 'xStart',
               segment: store().segments[0]!,
-              startedAt: event.timeStamp,
               slop: isTouch ? TOUCH_SLOP : MOUSE_SLOP,
               start: p,
-              distance: 0,
+              fingers: [p, p],
               lastAngle: 0,
               angleDelta: 0,
             };
@@ -295,10 +286,9 @@ export function SegmentGestures() {
               index: 0,
               edge: 'xStart',
               segment: store().segments[0]!,
-              startedAt: event.timeStamp,
               slop: isTouch ? TOUCH_SLOP : MOUSE_SLOP,
               start: p,
-              distance: 0,
+              fingers: [p, p],
               lastAngle: 0,
               angleDelta: 0,
             };
@@ -314,8 +304,7 @@ export function SegmentGestures() {
               hit.index,
               hit.nearestEnd,
               p,
-              isTouch ? TOUCH_SLOP : MOUSE_SLOP,
-              event.timeStamp
+              isTouch ? TOUCH_SLOP : MOUSE_SLOP
             );
             return;
           }
@@ -327,13 +316,7 @@ export function SegmentGestures() {
           if (hit) {
             pointers.set(event.pointerId, p);
             element.setPointerCapture(event.pointerId);
-            startGesture(
-              hit.index,
-              hit.nearestEnd,
-              p,
-              TOUCH_SLOP,
-              event.timeStamp
-            );
+            startGesture(hit.index, hit.nearestEnd, p, TOUCH_SLOP);
             startTwoFinger(gesture!);
             return;
           }
@@ -419,14 +402,16 @@ export function SegmentGestures() {
 
       if (pointers.size !== 2) return;
       const [a, b] = [...pointers.values()] as [Point, Point];
-      const distance = Math.hypot(b.x - a.x, b.y - a.y);
+      const [a0, b0] = g.fingers;
+      const spread =
+        Math.hypot(b.x - a.x, b.y - a.y) - Math.hypot(b0.x - a0.x, b0.y - a0.y);
       const angle = fingerAngle(a, b);
       g.angleDelta += wrapAngle(angle - g.lastAngle);
       g.lastAngle = angle;
 
       if (g.mode === 'two-pending') {
         g.mode =
-          lockTwoFinger(g.distance, distance, g.angleDelta) ?? 'two-pending';
+          lockTwoFinger(g.fingers, [a, b], g.angleDelta) ?? 'two-pending';
       }
       if (g.mode === 'pinch') {
         const { xStart, xEnd, y0 } = g.segment;
@@ -437,15 +422,24 @@ export function SegmentGestures() {
         setEditFeedback({ index: g.index, field: 'range' });
         store().setSegmentRange(
           g.index,
-          ...pinchRange(g.segment, (distance - g.distance) / pxPerUnit)
+          ...pinchRange(g.segment, spread / pxPerUnit)
         );
-      } else if (g.mode === 'rotate') {
-        const a = rotateShape(g.segment, g.angleDelta);
-        if (a !== null) {
-          setEditFeedback({ index: g.index, field: 'a' });
-          store().setSegmentParam(g.index, 'a', a);
-        }
+        return;
       }
+
+      const from = midpoint(a0, b0);
+      const to = midpoint(a, b);
+      let value: number | null = null;
+      if (g.mode === 'rotate') value = rotateShape(g.segment, g.angleDelta);
+      else if (g.mode === 'shape')
+        value = slideParam(g.segment, 'a', from.y - to.y);
+      else if (g.mode === 'stretch') value = stretchShape(g.segment, spread);
+      else if (g.mode === 'second')
+        value = slideParam(g.segment, 'b', to.x - from.x);
+      if (value === null) return;
+      const key = g.mode === 'second' ? 'b' : 'a';
+      setEditFeedback({ index: g.index, field: key });
+      store().setSegmentParam(g.index, key, value);
     };
 
     const onPointerEnd = (event: PointerEvent) => {

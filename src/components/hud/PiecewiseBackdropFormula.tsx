@@ -10,6 +10,7 @@ import { useGameStore } from '../../store/gameStore';
 /** Número de la fórmula que corresponde a cada parámetro editable. */
 const FIELD_PATTERN: Partial<Record<EditedField, RegExp>> = {
   a: /^-?\d+\.\d+/,
+  b: /(?<=\()\d+\.\d+(?=·)|[+-] \d+\.\d+(?=·)/,
   y0: /[+-]?\s?\d+\.\d+$/,
 };
 

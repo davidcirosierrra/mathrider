@@ -14,10 +14,12 @@ export function EditReadout() {
   let text: string;
   if (field === 'y0') {
     text = `Altura ${segment.y0.toFixed(1)}`;
-  } else if (field === 'a') {
-    const spec = SEGMENT_META[segment.kind].sliders.find((s) => s.key === 'a');
+  } else if (field === 'a' || field === 'b') {
+    const spec = SEGMENT_META[segment.kind].sliders.find(
+      (s) => s.key === field
+    );
     if (!spec) return null;
-    text = `${spec.label} ${segment.a.toFixed(spec.decimals)}`;
+    text = `${spec.label} ${segment[field].toFixed(spec.decimals)}`;
   } else if (field === 'range') {
     text = `Ancho ${(segment.xEnd - segment.xStart).toFixed(1)}`;
   } else {

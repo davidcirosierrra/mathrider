@@ -12,6 +12,9 @@ export const MOUSE_SLOP = 4;
 /** Finger rotation that sweeps a shape parameter across its whole range. */
 const FULL_SWEEP = (Math.PI * 2) / 3;
 
+/** Finger travel (px) that sweeps a parameter across its whole range. */
+const FULL_TRAVEL = 120;
+
 export function lockDrag(
   dx: number,
   dy: number,
@@ -21,16 +24,62 @@ export function lockDrag(
   return Math.abs(dy) >= Math.abs(dx) ? 'height' : 'edge';
 }
 
-/** Compares how far each finger travelled along the line between them and around it. */
+export type TwoFingerMode = 'shape' | 'second' | 'stretch' | 'pinch' | 'rotate';
+
+/** Un solo dedo que se mueve desplaza el centro tanto como gira: ahí gana el giro. */
+const PAN_DOMINANCE = 1.3;
+
+/**
+ * Decide qué hacen los dos dedos. En vertical cambian la forma (`shape` juntos,
+ * `stretch` al pellizcar) y en horizontal el segundo parámetro o el ancho.
+ */
 export function lockTwoFinger(
-  startDistance: number,
-  distance: number,
+  start: [Point, Point],
+  now: [Point, Point],
   angleDelta: number
-): 'pinch' | 'rotate' | null {
-  const radial = Math.abs(distance - startDistance) / 2;
+): TwoFingerMode | null {
+  const [a0, b0] = start;
+  const [a, b] = now;
+  const startDistance = Math.hypot(b0.x - a0.x, b0.y - a0.y);
+  const panX = (a.x + b.x - a0.x - b0.x) / 2;
+  const panY = (a.y + b.y - a0.y - b0.y) / 2;
+  const pan = Math.hypot(panX, panY);
+  const radial = Math.abs(Math.hypot(b.x - a.x, b.y - a.y) - startDistance) / 2;
   const tangential = (Math.abs(angleDelta) * startDistance) / 2;
-  if (Math.max(radial, tangential) < TOUCH_SLOP) return null;
-  return radial >= tangential ? 'pinch' : 'rotate';
+
+  if (Math.max(pan, radial, tangential) < TOUCH_SLOP) return null;
+  if (pan > PAN_DOMINANCE * Math.max(radial, tangential)) {
+    return Math.abs(panY) >= Math.abs(panX) ? 'shape' : 'second';
+  }
+  if (tangential > radial) return 'rotate';
+  const isVertical = Math.abs(b0.y - a0.y) > Math.abs(b0.x - a0.x);
+  return isVertical ? 'stretch' : 'pinch';
+}
+
+function findSpec(seg: SegmentDef, key: 'a' | 'b') {
+  return SEGMENT_META[seg.kind].sliders.find((spec) => spec.key === key);
+}
+
+/** Parámetro tras recorrer `px` en su sentido positivo, o null si no lo tiene. */
+export function slideParam(
+  seg: SegmentDef,
+  key: 'a' | 'b',
+  px: number
+): number | null {
+  const spec = findSpec(seg, key);
+  if (!spec) return null;
+  const raw = seg[key] + (px / FULL_TRAVEL) * (spec.max - spec.min);
+  return +Math.max(spec.min, Math.min(spec.max, raw)).toFixed(2);
+}
+
+/** Acentúa (px > 0) o aplana la forma sin cambiarle el signo. */
+export function stretchShape(seg: SegmentDef, px: number): number | null {
+  const spec = findSpec(seg, 'a');
+  if (!spec) return null;
+  const sign = seg.a < 0 ? -1 : 1;
+  const limit = Math.abs(sign < 0 ? spec.min : spec.max);
+  const size = Math.abs(seg.a) + (px / FULL_TRAVEL) * limit;
+  return +(sign * Math.max(0, Math.min(limit, size))).toFixed(2);
 }
 
 /** Screen angle between two fingers, counter-clockwise positive. */
@@ -44,7 +93,7 @@ export function wrapAngle(angle: number): number {
 
 /** New primary parameter after rotating, or null if the function has none. */
 export function rotateShape(seg: SegmentDef, angleDelta: number): number | null {
-  const spec = SEGMENT_META[seg.kind].sliders.find((s) => s.key === 'a');
+  const spec = findSpec(seg, 'a');
   if (!spec) return null;
 
   const raw =

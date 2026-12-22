@@ -1,10 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import {
   distanceToPolyline,
+  fingerAngle,
   lockDrag,
   lockTwoFinger,
   pinchRange,
   rotateShape,
+  slideParam,
+  stretchShape,
+  wrapAngle,
+  type Point,
 } from './gestures';
 import { createSegmentsForLevel, type SegmentKind } from './piecewise';
 
@@ -18,10 +23,53 @@ describe('segment gestures', () => {
     expect(lockDrag(-12, 4, 8)).toBe('edge');
   });
 
-  it('tells pinching from rotating', () => {
-    expect(lockTwoFinger(200, 206, 0.02)).toBeNull();
-    expect(lockTwoFinger(200, 240, 0.05)).toBe('pinch');
-    expect(lockTwoFinger(200, 204, 0.3)).toBe('rotate');
+  it('tells the two-finger gestures apart', () => {
+    const side: [Point, Point] = [
+      { x: 0, y: 0 },
+      { x: 80, y: 0 },
+    ];
+    const stacked: [Point, Point] = [
+      { x: 0, y: 0 },
+      { x: 0, y: 80 },
+    ];
+    const move = (
+      [a, b]: [Point, Point],
+      da: [number, number],
+      db: [number, number]
+    ) => {
+      const now: [Point, Point] = [
+        { x: a.x + da[0], y: a.y + da[1] },
+        { x: b.x + db[0], y: b.y + db[1] },
+      ];
+      const turn = wrapAngle(fingerAngle(...now) - fingerAngle(a, b));
+      return lockTwoFinger([a, b], now, turn);
+    };
+
+    expect(move(side, [2, 2], [3, 3])).toBeNull();
+    for (const fingers of [side, stacked]) {
+      expect(move(fingers, [0, -20], [2, -16])).toBe('shape');
+      expect(move(fingers, [20, 0], [16, 2])).toBe('second');
+    }
+    expect(move(side, [-15, 0], [15, 0])).toBe('pinch');
+    expect(move(stacked, [0, -15], [0, 15])).toBe('stretch');
+    expect(move(side, [0, 15], [0, -15])).toBe('rotate');
+    // Un dedo quieto y el otro subiendo es un giro
+    expect(move(side, [0, 0], [0, -30])).toBe('rotate');
+  });
+
+  it('slides parameters across their range and through zero', () => {
+    expect(slideParam(segment('sin', 0.5), 'a', 24)).toBe(1.5);
+    expect(slideParam(segment('sin', 0.5), 'a', -48)).toBe(-1.5);
+    expect(slideParam(segment('line', 0), 'a', 999)).toBe(1.2);
+    expect(slideParam(segment('line', 0), 'b', 40)).toBeNull();
+    expect(slideParam(segment('gap', 0), 'a', 40)).toBeNull();
+  });
+
+  it('stretches the shape without flipping it', () => {
+    expect(stretchShape(segment('sin', 0.5), 48)).toBe(1.5);
+    expect(stretchShape(segment('sin', -0.5), 48)).toBe(-1.5);
+    expect(stretchShape(segment('sin', 0.5), -999)).toBe(0);
+    expect(stretchShape(segment('custom', 0), 48)).toBeNull();
   });
 
   it('follows the finger angle on lines and flips waves through zero', () => {
