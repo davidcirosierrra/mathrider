@@ -6,11 +6,11 @@ const GHOST_OPACITY = 0.2;
 
 function createChevron(): THREE.ShapeGeometry {
   const shape = new THREE.Shape();
-  shape.moveTo(-0.2, 0.36);
-  shape.lineTo(0.02, 0.36);
+  shape.moveTo(-0.2, 0.24);
+  shape.lineTo(0.02, 0.24);
   shape.lineTo(0.28, 0);
-  shape.lineTo(0.02, -0.36);
-  shape.lineTo(-0.2, -0.36);
+  shape.lineTo(0.02, -0.24);
+  shape.lineTo(-0.2, -0.24);
   shape.lineTo(0.06, 0);
   shape.closePath();
   return new THREE.ShapeGeometry(shape);
