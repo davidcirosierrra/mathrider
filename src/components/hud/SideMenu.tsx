@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { SlidersHorizontal, X } from 'lucide-react';
+import { SlidersHorizontal } from 'lucide-react';
 import { getLevelByIndex } from '../../core/levels';
 import { SEGMENT_META, type EvaluatedSegment } from '../../core/piecewise';
 import { flashKind, useEditFeedback } from '../../store/editFeedback';
@@ -8,95 +8,78 @@ import { playClickSound } from '../../utils/sound';
 import { KindIcon } from './KindIcon';
 import { CustomExprInput, SegmentSliders } from './SegmentControls';
 
-type View = 'closed' | 'kinds' | 'sliders';
-
-/** Menú del tramo en móvil: un botón que se abre en funciones y ajustes. */
+/** Menú del tramo en móvil: funciones siempre a la vista y ajustes plegados. */
 export function SideMenu({ item }: { item: EvaluatedSegment }) {
   const currentLevelIndex = useGameStore((s) => s.currentLevelIndex);
   const audioEnabled = useGameStore((s) => s.audioEnabled);
   const equationError = useGameStore((s) => s.equationError);
   const setSegmentKind = useGameStore((s) => s.setSegmentKind);
-  const [view, setView] = useState<View>('closed');
+  const [slidersOpen, setSlidersOpen] = useState(false);
 
-  // Tocar la escena lo cierra: abierto tapa parte del puente
+  // Tocar la escena cierra los sliders: tapan parte del puente
   useEffect(
     () =>
       useEditFeedback.subscribe((state) => {
-        if (state.isTouching) setView('closed');
+        if (state.isTouching) setSlidersOpen(false);
       }),
     []
   );
 
   const { segment, index } = item;
   const { allowedKinds } = getLevelByIndex(currentLevelIndex);
-  const isOpen = view !== 'closed';
   const isCustom = segment.kind === 'custom';
   const hasSliders = segment.kind !== 'gap';
-  const showSliders = view === 'sliders' && hasSliders;
-  const hasPanel = showSliders || (isOpen && isCustom);
+  const showSliders = slidersOpen && hasSliders;
   const error = equationError && (
     <p className="text-[11px] font-bold text-red-400">{equationError}</p>
   );
 
-  const show = (next: View) => {
-    playClickSound(audioEnabled);
-    setView(next);
-  };
-
   return (
     <div className="pointer-events-none fixed bottom-1.5 left-[calc(6px+var(--safe-left))] z-20 flex max-h-[calc(100dvh-58px)] items-end gap-1.5">
-      {isOpen ? (
-        <div
-          className={`retro-box pointer-events-auto grid shrink-0 ${
-            allowedKinds.length > 4 ? 'grid-cols-2' : 'grid-cols-1'
-          }`}
-        >
-          {allowedKinds.map((kind) => (
-            <MenuIcon
-              key={kind}
-              label={SEGMENT_META[kind].label}
-              isActive={segment.kind === kind}
-              onClick={() => {
-                playClickSound(audioEnabled);
-                setSegmentKind(index, kind);
-                flashKind(index);
-              }}
-            >
-              <KindIcon kind={kind} />
-            </MenuIcon>
-          ))}
+      <div
+        className={`pointer-events-auto grid shrink-0 grid-cols-1 ${
+          allowedKinds.length > 5
+            ? '[@media(max-height:380px)]:grid-cols-2'
+            : ''
+        }`}
+      >
+        {allowedKinds.map((kind) => (
           <MenuIcon
-            label="Ajustar con sliders"
-            isActive={showSliders}
-            isDisabled={!hasSliders}
-            onClick={() => show(view === 'sliders' ? 'kinds' : 'sliders')}
+            key={kind}
+            label={SEGMENT_META[kind].label}
+            isActive={segment.kind === kind}
+            onClick={() => {
+              playClickSound(audioEnabled);
+              setSegmentKind(index, kind);
+              flashKind(index);
+              // Libre necesita su campo de texto
+              if (kind === 'custom') setSlidersOpen(true);
+            }}
           >
-            <SlidersHorizontal className="h-5 w-5" />
+            <KindIcon kind={kind} />
           </MenuIcon>
-          <MenuIcon label="Cerrar" onClick={() => show('closed')}>
-            <X className="h-5 w-5" />
-          </MenuIcon>
-        </div>
-      ) : (
-        <button
-          type="button"
-          aria-label={`Función del tramo: ${SEGMENT_META[segment.kind].label}`}
-          aria-expanded={false}
-          onClick={() => show('kinds')}
-          className="retro-btn pointer-events-auto flex h-11 w-11 cursor-pointer items-center justify-center text-yellow-300"
+        ))}
+        <MenuIcon
+          label="Ajustar con sliders"
+          isActive={showSliders}
+          isDisabled={!hasSliders}
+          onClick={() => {
+            playClickSound(audioEnabled);
+            setSlidersOpen((prev) => !prev);
+          }}
         >
-          <KindIcon kind={segment.kind} />
-        </button>
-      )}
+          <SlidersHorizontal className="h-5 w-5" />
+        </MenuIcon>
+      </div>
 
-      {hasPanel && (
+      {showSliders && (
         <div className="retro-box pointer-events-auto flex max-h-full w-60 flex-col gap-2 overflow-y-auto px-3 py-2">
           {isCustom && <CustomExprInput item={item} />}
           {error}
-          {showSliders && <SegmentSliders item={item} isVertical />}
+          <SegmentSliders item={item} isVertical />
         </div>
       )}
-      {!hasPanel && error && (
+      {!showSliders && error && (
         <div className="max-w-60 bg-black/80 px-2 py-1">{error}</div>
       )}
     </div>
@@ -126,8 +109,8 @@ function MenuIcon({
       onClick={onClick}
       className={`flex h-10 w-10 cursor-pointer items-center justify-center disabled:opacity-35 ${
         isActive
-          ? 'bg-[#4a2d16] text-yellow-300 outline-1 -outline-offset-1 outline-yellow-400'
-          : 'text-amber-200/85'
+          ? 'bg-[#4a2d16]/85 text-yellow-300 outline-1 -outline-offset-1 outline-yellow-400'
+          : 'bg-black/30 text-amber-100/75'
       }`}
     >
       {children}

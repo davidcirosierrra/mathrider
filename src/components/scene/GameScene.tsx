@@ -135,7 +135,6 @@ export function GameScene() {
   return (
     <div className="absolute inset-0 isolate h-full w-full">
       <TempleBackdrop />
-      {isShort && <PiecewiseBackdropFormula isShort />}
       <Canvas
         shadows
         dpr={[1, 2]}
@@ -172,6 +171,7 @@ export function GameScene() {
         <SegmentGestures />
         <TutorialHand />
       </Canvas>
+      {isShort && <PiecewiseBackdropFormula isShort />}
     </div>
   );
 }

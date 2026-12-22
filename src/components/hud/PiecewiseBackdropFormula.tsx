@@ -3,7 +3,6 @@ import {
   buildEvaluatedSegments,
   formatSegmentFormula,
 } from '../../core/piecewise';
-import { getLevelByIndex, type LevelDef } from '../../core/levels';
 import { useEditFeedback, type EditedField } from '../../store/editFeedback';
 import { useGameStore } from '../../store/gameStore';
 
@@ -40,16 +39,9 @@ function RangeEnd({ value, active }: { value: number; active: boolean }) {
   return active ? <Highlight>{text}</Highlight> : text;
 }
 
-/** Lado libre de la zona baja: los muros colgantes taparían las ecuaciones. */
-function getFreeSide(level: LevelDef): string {
-  const wall = level.obstacles?.find((item) => item.kind === 'broken-wall');
-  if (!wall) return 'left-1/2 -translate-x-1/2';
-  return wall.x < 0 ? 'left-[45%]' : 'left-[calc(64px+var(--safe-left))]';
-}
-
 /**
- * Función a trozos completa. En móvil (`isShort`) se pinta entre el fondo y la
- * escena 3D, como grabada en la pared.
+ * Función a trozos completa. En móvil (`isShort`) va siempre en el mismo sitio,
+ * junto al menú y por delante de la escena para que ningún muro la tape.
  */
 export function PiecewiseBackdropFormula({
   isShort = false,
@@ -61,9 +53,6 @@ export function PiecewiseBackdropFormula({
   const activeRunSegmentIndex = useGameStore((s) => s.activeRunSegmentIndex);
   const status = useGameStore((s) => s.status);
   const edit = useEditFeedback((s) => s.edit);
-
-  const currentLevelIndex = useGameStore((s) => s.currentLevelIndex);
-  const level = getLevelByIndex(currentLevelIndex);
 
   const evaluated = useMemo(() => buildEvaluatedSegments(segments), [segments]);
 
@@ -77,7 +66,7 @@ export function PiecewiseBackdropFormula({
     <div
       className={`pointer-events-none flex w-max items-center gap-2 select-none md:gap-3 ${
         isShort
-          ? `${getFreeSide(level)} absolute bottom-2`
+          ? 'absolute bottom-2 left-[calc(64px+var(--safe-left))] opacity-90 [@media(max-height:380px)]:left-[calc(104px+var(--safe-left))]'
           : 'fixed top-11 left-1/2 z-10 -translate-x-1/2 md:top-14'
       }`}
       style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
