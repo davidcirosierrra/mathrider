@@ -4,7 +4,39 @@ import {
   formatSegmentFormula,
 } from '../../core/piecewise';
 import { getLevelByIndex, type LevelDef } from '../../core/levels';
+import { useEditFeedback, type EditedField } from '../../store/editFeedback';
 import { useGameStore } from '../../store/gameStore';
+
+/** Número de la fórmula que corresponde a cada parámetro editable. */
+const FIELD_PATTERN: Partial<Record<EditedField, RegExp>> = {
+  a: /^-?\d+\.\d+/,
+  y0: /[+-]?\s?\d+\.\d+$/,
+};
+
+function Highlight({ children }: { children: string }) {
+  return (
+    <mark className="bg-yellow-300/25 text-yellow-200 outline outline-yellow-300/70">
+      {children}
+    </mark>
+  );
+}
+
+function FormulaText({ text, field }: { text: string; field?: EditedField }) {
+  const match = field && FIELD_PATTERN[field]?.exec(text);
+  if (!match) return text;
+  return (
+    <>
+      {text.slice(0, match.index)}
+      <Highlight>{match[0]}</Highlight>
+      {text.slice(match.index + match[0].length)}
+    </>
+  );
+}
+
+function RangeEnd({ value, active }: { value: number; active: boolean }) {
+  const text = value.toFixed(1);
+  return active ? <Highlight>{text}</Highlight> : text;
+}
 
 /** Lado libre de la zona baja: los muros colgantes taparían las ecuaciones. */
 function getFreeSide(level: LevelDef): string {
@@ -26,6 +58,7 @@ export function PiecewiseBackdropFormula({
   const selectedSegmentIndex = useGameStore((s) => s.selectedSegmentIndex);
   const activeRunSegmentIndex = useGameStore((s) => s.activeRunSegmentIndex);
   const status = useGameStore((s) => s.status);
+  const edit = useEditFeedback((s) => s.edit);
 
   const currentLevelIndex = useGameStore((s) => s.currentLevelIndex);
   const level = getLevelByIndex(currentLevelIndex);
@@ -85,6 +118,7 @@ export function PiecewiseBackdropFormula({
           const isRunningHere =
             status === 'running' && activeRunSegmentIndex === item.index;
           const isSelected = item.index === selectedSegmentIndex;
+          const field = edit?.index === item.index ? edit.field : undefined;
 
           const colorClass = isRunningHere
             ? 'text-yellow-200 scale-[1.03]'
@@ -107,11 +141,23 @@ export function PiecewiseBackdropFormula({
               style={{ textShadow: glowStyle }}
             >
               <span className="whitespace-nowrap">
-                {formatSegmentFormula(item.segment, item.anchorY)}
+                <FormulaText
+                  text={formatSegmentFormula(item.segment, item.anchorY)}
+                  field={field}
+                />
               </span>
               <span className="text-[10px] font-normal whitespace-nowrap not-italic opacity-80 md:text-xs">
-                x ∈ [{item.segment.xStart.toFixed(1)},{' '}
-                {item.segment.xEnd.toFixed(1)}]
+                x ∈ [
+                <RangeEnd
+                  value={item.segment.xStart}
+                  active={field === 'xStart' || field === 'range'}
+                />
+                ,{' '}
+                <RangeEnd
+                  value={item.segment.xEnd}
+                  active={field === 'xEnd' || field === 'range'}
+                />
+                ]
               </span>
             </div>
           );

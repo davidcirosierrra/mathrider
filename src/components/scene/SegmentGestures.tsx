@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 import { useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import {
   distanceToPolyline,
   fingerAngle,
@@ -24,23 +23,30 @@ import {
 import {
   buildEvaluatedSegments,
   HEIGHT_SLIDER,
+  type EvaluatedSegment,
   type SegmentDef,
 } from '../../core/piecewise';
+import { setEditFeedback } from '../../store/editFeedback';
 import { useGameStore } from '../../store/gameStore';
 import { playClickSound, playLaunchSound } from '../../utils/sound';
 
-const TOUCH_REACH = 28;
+/** Px a los lados del puente que aún cuentan como su tramo extremo. */
+const COLUMN_REACH = 28;
 const MOUSE_REACH = 12;
-/** Margen (px) a favor del tramo elegido y del orbe cuando compiten con otro tramo. */
+/** Margen (px) a favor del tramo elegido junto a una unión, y del orbe junto al puente. */
 const SELECTED_BIAS = 8;
 const ORB_BIAS = 8;
 const MOBIUS_REACH = 38;
 const WEIGHT_REACH = 34;
 const DOUBLE_TAP_MS = 320;
-const DOUBLE_TAP_DISTANCE = 40;
 /** A second finger this soon after the first still turns a drag into a pinch. */
 const SECOND_FINGER_GRACE_MS = 200;
 const BRIDGE_EDGES_Z = [-1.25, 0, 1.25];
+
+const midpoint = (a: Point, b: Point): Point => ({
+  x: (a.x + b.x) / 2,
+  y: (a.y + b.y) / 2,
+});
 
 type Edge = 'xStart' | 'xEnd';
 type Mode =
@@ -59,8 +65,6 @@ type Mode =
 interface Gesture {
   mode: Mode;
   index: number;
-  /** Segment under the finger, or -1 when dragging the orb or the weight. */
-  tapIndex: number;
   edge: Edge;
   segment: SegmentDef;
   startedAt: number;
@@ -72,26 +76,25 @@ interface Gesture {
 }
 
 /**
- * Edits bridge segments by touch. Listens in the capture phase so a gesture
- * that starts on a segment never reaches OrbitControls.
+ * El dedo (o el botón izquierdo) solo edita: cada tramo responde en toda su
+ * franja vertical de pantalla. Escucha en fase de captura para que nada llegue
+ * a OrbitControls; la cámara se mueve con el giroscopio o el botón derecho.
  */
 export function SegmentGestures() {
   const camera = useThree((s) => s.camera);
   const gl = useThree((s) => s.gl);
-  const connected = useThree((s) => s.events.connected) as HTMLElement | undefined;
-  const controls = useThree((s) => s.controls) as OrbitControlsImpl | null;
+  const connected = useThree((s) => s.events.connected) as
+    HTMLElement | undefined;
 
   useEffect(() => {
     const element = connected ?? gl.domElement;
     const pointers = new Map<number, Point>();
-    /** Pointers OrbitControls saw go down and must also see go up. */
-    const cameraPointers = new Set<number>();
     const raycaster = new THREE.Raycaster();
     const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
     let gesture: Gesture | null = null;
-    let lastTap = { index: -1, at: 0, x: 0, y: 0 };
     let lastWeightTap = 0;
-    let cameraDownAt: Point | null = null;
+    /** Toque fuera de todo tramo: solo sirve para cerrar la física. */
+    let emptyTapAt: Point | null = null;
 
     const store = () => useGameStore.getState();
     const canEdit = () => {
@@ -120,27 +123,56 @@ export function SegmentGestures() {
       return raycaster.ray.intersectPlane(plane, new THREE.Vector3());
     };
 
-    const pick = (p: Point, reach: number) => {
-      let best: { index: number; x: number; distance: number } | null = null;
-      let bestScore = Infinity;
-      const selected = store().selectedSegmentIndex;
+    const screenCurve = (item: EvaluatedSegment, z: number): Point[] => {
+      const { xStart, xEnd } = item.segment;
+      return Array.from({ length: 25 }, (_, i) => {
+        const x = xStart + ((xEnd - xStart) * i) / 24;
+        const y = item.evaluate(x) ?? item.anchorY;
+        return toScreen(x, THREE.MathUtils.clamp(y, -6.5, 7.5), z);
+      });
+    };
+
+    /** Tramo sobre el que está el puntero, con precisión de `reach` px. */
+    const pickNear = (p: Point, reach: number) => {
+      let best: { index: number; distance: number } | null = null;
       for (const item of buildEvaluatedSegments(store().segments)) {
-        const { xStart, xEnd } = item.segment;
         for (const z of BRIDGE_EDGES_Z) {
-          const line = Array.from({ length: 25 }, (_, i) => {
-            const x = xStart + ((xEnd - xStart) * i) / 24;
-            const y = item.evaluate(x) ?? item.anchorY;
-            return toScreen(x, THREE.MathUtils.clamp(y, -6.5, 7.5), z);
-          });
-          const { distance, t } = distanceToPolyline(p, line);
-          const score = distance - (item.index === selected ? SELECTED_BIAS : 0);
-          if (distance <= reach && score < bestScore) {
-            bestScore = score;
-            best = { index: item.index, x: xStart + (xEnd - xStart) * t, distance };
+          const { distance } = distanceToPolyline(p, screenCurve(item, z));
+          if (distance <= reach && (!best || distance < best.distance)) {
+            best = { index: item.index, distance };
           }
         }
       }
       return best;
+    };
+
+    /** Tramo cuya franja vertical contiene el punto; en un hueco, el más cercano. */
+    const pickColumn = (p: Point) => {
+      const selected = store().selectedSegmentIndex;
+      let best: { index: number; nearestEnd: Edge } | null = null;
+      let bestScore = Infinity;
+      let left = Infinity;
+      let right = -Infinity;
+      for (const item of buildEvaluatedSegments(store().segments)) {
+        const xs = screenCurve(item, 0).map((point) => point.x);
+        const from = Math.min(...xs);
+        const to = Math.max(...xs);
+        left = Math.min(left, from);
+        right = Math.max(right, to);
+        const score =
+          Math.max(from - p.x, p.x - to, 0) -
+          (item.index === selected ? SELECTED_BIAS : 0);
+        if (score < bestScore) {
+          bestScore = score;
+          best = {
+            index: item.index,
+            nearestEnd: p.x > (from + to) / 2 ? 'xEnd' : 'xStart',
+          };
+        }
+      }
+      return p.x < left - COLUMN_REACH || p.x > right + COLUMN_REACH
+        ? null
+        : best;
     };
 
     const mobiusDistance = (p: Point): number => {
@@ -165,7 +197,6 @@ export function SegmentGestures() {
 
     const startGesture = (
       index: number,
-      tapIndex: number,
       edge: Edge,
       p: Point,
       slop: number,
@@ -176,7 +207,6 @@ export function SegmentGestures() {
       gesture = {
         mode: 'pending',
         index,
-        tapIndex,
         edge,
         segment: store().segments[index]!,
         startedAt,
@@ -190,7 +220,14 @@ export function SegmentGestures() {
 
     const startTwoFinger = (g: Gesture) => {
       const [a, b] = [...pointers.values()] as [Point, Point];
+      // Con dos dedos manda el tramo que queda entre ellos
+      const hit = g.mode === 'pending' ? pickColumn(midpoint(a, b)) : null;
+      if (hit) {
+        g.index = hit.index;
+        store().selectSegment(hit.index);
+      }
       g.mode = 'two-pending';
+      setEditFeedback(null);
       g.segment = store().segments[g.index]!;
       g.distance = Math.hypot(b.x - a.x, b.y - a.y);
       g.lastAngle = fingerAngle(a, b);
@@ -200,16 +237,25 @@ export function SegmentGestures() {
     const onPointerDown = (event: PointerEvent) => {
       if (event.pointerType === 'mouse' && event.button !== 0) return;
       // Botones HTML dentro de la escena (repetir tiro)
-      if (event.target instanceof Element && event.target.closest('button')) return;
+      if (event.target instanceof Element && event.target.closest('button'))
+        return;
       const p = { x: event.clientX, y: event.clientY };
       const isTouch = event.pointerType !== 'mouse';
-      const reach = isTouch ? TOUCH_REACH : MOUSE_REACH;
+      claim(event);
 
       if (gesture) {
         pointers.set(event.pointerId, p);
-        claim(event);
-        const early = event.timeStamp - gesture.startedAt < SECOND_FINGER_GRACE_MS;
-        if (pointers.size === 2 && (gesture.mode === 'pending' || early)) {
+        const early =
+          event.timeStamp - gesture.startedAt < SECOND_FINGER_GRACE_MS;
+        const editing =
+          gesture.mode === 'pending' ||
+          gesture.mode === 'height' ||
+          gesture.mode === 'edge';
+        if (
+          pointers.size === 2 &&
+          editing &&
+          (gesture.mode === 'pending' || early)
+        ) {
           startTwoFinger(gesture);
         } else if (pointers.size > 2) {
           gesture.mode = 'done';
@@ -221,17 +267,14 @@ export function SegmentGestures() {
         if (pointers.size === 0) {
           const wDist = weightDistance(p);
           const mDist = mobiusDistance(p);
-          const hit = pick(p, reach);
-          const hitDist = hit?.distance ?? Infinity;
+          const hitDist = pickNear(p, MOBIUS_REACH)?.distance ?? Infinity;
 
           if (wDist <= WEIGHT_REACH && wDist <= mDist && wDist <= hitDist) {
             pointers.set(event.pointerId, p);
-            claim(event);
             element.setPointerCapture(event.pointerId);
             gesture = {
               mode: 'weight-pending',
               index: 0,
-              tapIndex: -1,
               edge: 'xStart',
               segment: store().segments[0]!,
               startedAt: event.timeStamp,
@@ -246,12 +289,10 @@ export function SegmentGestures() {
 
           if (mDist <= MOBIUS_REACH && mDist <= hitDist + ORB_BIAS) {
             pointers.set(event.pointerId, p);
-            claim(event);
             element.setPointerCapture(event.pointerId);
             gesture = {
               mode: 'mobius-pending',
               index: 0,
-              tapIndex: -1,
               edge: 'xStart',
               segment: store().segments[0]!,
               startedAt: event.timeStamp,
@@ -264,38 +305,31 @@ export function SegmentGestures() {
             return;
           }
 
+          const hit = pickColumn(p);
           if (hit) {
             if (store().physicsOpen) store().setPhysicsOpen(false);
-            const seg = store().segments[hit.index]!;
-            const nearestEnd =
-              hit.x > (seg.xStart + seg.xEnd) / 2 ? 'xEnd' : 'xStart';
             pointers.set(event.pointerId, p);
-            claim(event);
             element.setPointerCapture(event.pointerId);
             startGesture(
               hit.index,
-              hit.index,
-              nearestEnd,
+              hit.nearestEnd,
               p,
               isTouch ? TOUCH_SLOP : MOUSE_SLOP,
               event.timeStamp
             );
             return;
           }
+          emptyTapAt = p;
         } else if (pointers.size === 1) {
-          // Fingers rarely land exactly on a thin bridge: a pinch around it counts too.
+          // El primer dedo cayó fuera del puente: cuenta el punto medio
           const [first] = [...pointers.values()] as [Point];
-          const middle = { x: (first.x + p.x) / 2, y: (first.y + p.y) / 2 };
-          const hit = pick(p, reach) ?? pick(middle, reach);
+          const hit = pickColumn(midpoint(first, p));
           if (hit) {
             pointers.set(event.pointerId, p);
-            claim(event);
             element.setPointerCapture(event.pointerId);
-            if (controls) controls.enabled = false;
             startGesture(
               hit.index,
-              hit.index,
-              'xStart',
+              hit.nearestEnd,
               p,
               TOUCH_SLOP,
               event.timeStamp
@@ -307,8 +341,6 @@ export function SegmentGestures() {
       }
 
       pointers.set(event.pointerId, p);
-      cameraPointers.add(event.pointerId);
-      if (cameraPointers.size === 1) cameraDownAt = p;
     };
 
     const onPointerMove = (event: PointerEvent) => {
@@ -358,7 +390,8 @@ export function SegmentGestures() {
       }
 
       if (g.mode === 'pending') {
-        g.mode = lockDrag(p.x - g.start.x, p.y - g.start.y, g.slop) ?? 'pending';
+        g.mode =
+          lockDrag(p.x - g.start.x, p.y - g.start.y, g.slop) ?? 'pending';
       }
 
       if (g.mode === 'height' || g.mode === 'edge') {
@@ -371,9 +404,15 @@ export function SegmentGestures() {
             HEIGHT_SLIDER.min,
             HEIGHT_SLIDER.max
           );
+          setEditFeedback({ index: g.index, field: 'y0' });
           store().setSegmentParam(g.index, 'y0', +y0.toFixed(2));
         } else {
-          store().setSegmentBounds(g.index, g.edge, g.segment[g.edge] + to.x - from.x);
+          setEditFeedback({ index: g.index, field: g.edge });
+          store().setSegmentBounds(
+            g.index,
+            g.edge,
+            g.segment[g.edge] + to.x - from.x
+          );
         }
         return;
       }
@@ -386,7 +425,8 @@ export function SegmentGestures() {
       g.lastAngle = angle;
 
       if (g.mode === 'two-pending') {
-        g.mode = lockTwoFinger(g.distance, distance, g.angleDelta) ?? 'two-pending';
+        g.mode =
+          lockTwoFinger(g.distance, distance, g.angleDelta) ?? 'two-pending';
       }
       if (g.mode === 'pinch') {
         const { xStart, xEnd, y0 } = g.segment;
@@ -394,43 +434,27 @@ export function SegmentGestures() {
         const left = toScreen(centre - 0.5, y0);
         const right = toScreen(centre + 0.5, y0);
         const pxPerUnit = Math.hypot(right.x - left.x, right.y - left.y);
+        setEditFeedback({ index: g.index, field: 'range' });
         store().setSegmentRange(
           g.index,
           ...pinchRange(g.segment, (distance - g.distance) / pxPerUnit)
         );
       } else if (g.mode === 'rotate') {
         const a = rotateShape(g.segment, g.angleDelta);
-        if (a !== null) store().setSegmentParam(g.index, 'a', a);
+        if (a !== null) {
+          setEditFeedback({ index: g.index, field: 'a' });
+          store().setSegmentParam(g.index, 'a', a);
+        }
       }
-    };
-
-    // Event timestamps keep double taps reliable when slow frames delay handlers.
-    const onTap = (g: Gesture, now: number) => {
-      const isDouble =
-        lastTap.index === g.tapIndex &&
-        now - lastTap.at < DOUBLE_TAP_MS &&
-        Math.hypot(g.start.x - lastTap.x, g.start.y - lastTap.y) < DOUBLE_TAP_DISTANCE;
-      const state = store();
-      playClickSound(state.audioEnabled);
-      state.selectSegment(g.tapIndex);
-      if (!isDouble) {
-        lastTap = { index: g.tapIndex, at: now, ...g.start };
-        return;
-      }
-      lastTap = { index: -1, at: 0, x: 0, y: 0 };
-      const kinds = getLevelByIndex(state.currentLevelIndex).allowedKinds;
-      const current = kinds.indexOf(state.segments[g.tapIndex]!.kind);
-      state.setSegmentKind(g.tapIndex, kinds[(current + 1) % kinds.length]!);
     };
 
     const onPointerEnd = (event: PointerEvent) => {
       if (!pointers.delete(event.pointerId)) return;
-      const ownedByCamera = cameraPointers.delete(event.pointerId);
+      claim(event);
       if (gesture) {
-        if (!ownedByCamera) claim(event);
         if (event.type === 'pointerup' && canEdit()) {
           if (gesture.mode === 'pending') {
-            onTap(gesture, event.timeStamp);
+            playClickSound(store().audioEnabled);
           } else if (gesture.mode === 'mobius-pending') {
             const state = store();
             playClickSound(state.audioEnabled);
@@ -462,28 +486,28 @@ export function SegmentGestures() {
           store().setSlingshotPull(null);
         }
         gesture.mode = 'done';
+        setEditFeedback(null);
         if (pointers.size === 0) {
           gesture = null;
           store().endSegmentGesture();
         }
       } else if (
-        ownedByCamera &&
         event.type === 'pointerup' &&
-        cameraDownAt &&
+        emptyTapAt &&
         store().physicsOpen &&
-        Math.hypot(event.clientX - cameraDownAt.x, event.clientY - cameraDownAt.y) < 8
+        Math.hypot(event.clientX - emptyTapAt.x, event.clientY - emptyTapAt.y) <
+          8
       ) {
         store().setPhysicsOpen(false);
       }
       if (pointers.size === 0) {
-        cameraDownAt = null;
-        if (controls) controls.enabled = true;
+        emptyTapAt = null;
       }
     };
 
     const onWheel = (event: WheelEvent) => {
       if (gesture || !canEdit()) return;
-      const hit = pick({ x: event.clientX, y: event.clientY }, MOUSE_REACH);
+      const hit = pickNear({ x: event.clientX, y: event.clientY }, MOUSE_REACH);
       if (!hit) return;
       claim(event);
       const state = store();
@@ -502,10 +526,13 @@ export function SegmentGestures() {
     const capture = { capture: true };
     element.addEventListener('pointerdown', onPointerDown, capture);
     element.addEventListener('pointermove', onPointerMove, capture);
-    // Camera drags can be released over the HUD, so ends are watched globally.
+    // Drags can be released over the HUD, so ends are watched globally.
     window.addEventListener('pointerup', onPointerEnd, capture);
     window.addEventListener('pointercancel', onPointerEnd, capture);
-    element.addEventListener('wheel', onWheel, { capture: true, passive: false });
+    element.addEventListener('wheel', onWheel, {
+      capture: true,
+      passive: false,
+    });
     return () => {
       element.removeEventListener('pointerdown', onPointerDown, capture);
       element.removeEventListener('pointermove', onPointerMove, capture);
@@ -513,9 +540,9 @@ export function SegmentGestures() {
       window.removeEventListener('pointercancel', onPointerEnd, capture);
       element.removeEventListener('wheel', onWheel, capture);
       if (gesture) store().endSegmentGesture();
-      if (controls) controls.enabled = true;
+      setEditFeedback(null);
     };
-  }, [camera, connected, controls, gl]);
+  }, [camera, connected, gl]);
 
   return null;
 }

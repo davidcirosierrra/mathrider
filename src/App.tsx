@@ -1,7 +1,9 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { TempleBackdrop } from './components/scene/TempleBackdrop';
 import { BottomBar } from './components/hud/BottomBar';
+import { CameraDial } from './components/hud/CameraDial';
 import { CompactHud } from './components/hud/CompactHud';
+import { EditReadout } from './components/hud/EditReadout';
 import { LevelModal } from './components/hud/LevelModal';
 import { OrientationGuard } from './components/hud/OrientationGuard';
 import { PhysicsSliders } from './components/hud/PhysicsSliders';
@@ -46,6 +48,8 @@ export function App() {
             <GameScene />
           </Suspense>
           <PhysicsSliders />
+          <CameraDial />
+          <EditReadout />
           {isShort ? (
             <CompactHud />
           ) : (

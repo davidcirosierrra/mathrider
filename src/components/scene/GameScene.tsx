@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { getLevelByIndex } from '../../core/levels';
 import { useShortScreen } from '../../hooks/useShortScreen';
+import { useCameraView } from '../../store/cameraView';
 import { useGameStore } from '../../store/gameStore';
 import { PiecewiseBackdropFormula } from '../hud/PiecewiseBackdropFormula';
 import { Collectibles } from './Collectibles';
@@ -15,6 +16,10 @@ import { MobiusCharacter } from './MobiusCharacter';
 import { SegmentGestures } from './SegmentGestures';
 import { TempleBackdrop } from './TempleBackdrop';
 import { TerrainBridge } from './TerrainBridge';
+
+const MIN_POLAR = Math.PI * 0.25;
+const MAX_POLAR = Math.PI * 0.56;
+const MAX_AZIMUTH = Math.PI * 0.28;
 
 function ResponsiveCameraRig() {
   const { camera, size } = useThree();
@@ -47,6 +52,60 @@ function ResponsiveCameraRig() {
     camera.position.set(centerX, targetY, targetZ);
     controlsRef.current?.target.set(centerX, lookY, 0);
     controlsRef.current?.update();
+
+    const home = new THREE.Spherical().setFromVector3(
+      new THREE.Vector3(0, targetY - lookY, targetZ)
+    );
+    const target = new THREE.Vector3(centerX, lookY, 0);
+    const readSpherical = () =>
+      new THREE.Spherical().setFromVector3(camera.position.clone().sub(target));
+    const place = (spherical: THREE.Spherical) => {
+      camera.position.setFromSpherical(spherical).add(target);
+      controlsRef.current?.update();
+    };
+    // De lado, el extremo cercano crece: se aleja lo justo para que no se salga
+    const halfWidth =
+      Math.tan(THREE.MathUtils.degToRad(20)) * (size.width / size.height);
+    const fitFactor = (theta: number) =>
+      Math.cos(theta) + halfWidth * Math.sin(Math.abs(theta));
+    const syncView = () => {
+      const { theta, phi } = readSpherical();
+      useCameraView.setState({
+        azimuth: theta - home.theta,
+        polar: phi - home.phi,
+      });
+    };
+
+    const controls = controlsRef.current;
+    controls?.addEventListener('change', syncView);
+    useCameraView.setState({
+      azimuth: 0,
+      polar: 0,
+      rig: {
+        rotate: (deltaAzimuth, deltaPolar) => {
+          const next = readSpherical();
+          const baseRadius = next.radius / fitFactor(next.theta);
+          next.theta = THREE.MathUtils.clamp(
+            next.theta + deltaAzimuth,
+            -MAX_AZIMUTH,
+            MAX_AZIMUTH
+          );
+          next.phi = THREE.MathUtils.clamp(
+            next.phi + deltaPolar,
+            MIN_POLAR,
+            MAX_POLAR
+          );
+          next.radius = baseRadius * fitFactor(next.theta);
+          place(next);
+        },
+        center: () => place(home),
+      },
+    });
+
+    return () => {
+      controls?.removeEventListener('change', syncView);
+      useCameraView.setState({ rig: null });
+    };
   }, [camera, size.height, size.width, level.domain]);
 
   return (
@@ -57,10 +116,13 @@ function ResponsiveCameraRig() {
       enablePan={false}
       minDistance={12}
       maxDistance={42}
-      minPolarAngle={Math.PI * 0.25}
-      maxPolarAngle={Math.PI * 0.56}
-      minAzimuthAngle={-Math.PI * 0.28}
-      maxAzimuthAngle={Math.PI * 0.28}
+      minPolarAngle={MIN_POLAR}
+      maxPolarAngle={MAX_POLAR}
+      minAzimuthAngle={-MAX_AZIMUTH}
+      maxAzimuthAngle={MAX_AZIMUTH}
+      // El dedo y el botón izquierdo solo editan (SegmentGestures)
+      mouseButtons={{ RIGHT: THREE.MOUSE.ROTATE }}
+      touches={{}}
     />
   );
 }
