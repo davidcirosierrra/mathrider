@@ -91,6 +91,16 @@ describe('gameStore', () => {
     expect(second).toMatchObject({ xStart: 1, xEnd: 5.5 });
   });
 
+  it('shifts a curve inside its segment without moving the ends', () => {
+    const store = useGameStore.getState();
+    const before = store.segments[1]!;
+    store.setSegmentOrigin(1, 1.5);
+    const after = useGameStore.getState().segments[1]!;
+    expect(after).toEqual({ ...before, x0: 1.5 });
+    store.setSegmentOrigin(1, 99);
+    expect(useGameStore.getState().segments[1]!.x0).toBe(9.5);
+  });
+
   it('remembers the shape of each function when cycling through kinds', () => {
     const store = useGameStore.getState();
     store.setSegmentParam(0, 'a', 0.7);

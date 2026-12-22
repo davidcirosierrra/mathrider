@@ -1,10 +1,17 @@
-import { SEGMENT_META, type SegmentDef } from './piecewise';
+import {
+  buildEvaluatedSegments,
+  canShift,
+  getOrigin,
+  SEGMENT_META,
+  type SegmentDef,
+} from './piecewise';
 
 export type LessonId =
   | 'height'
   | 'shape'
   | 'launch'
   | 'retry'
+  | 'shift'
   | 'edge'
   | 'camera'
   | 'second'
@@ -20,6 +27,7 @@ const LESSONS: { id: LessonId; fromLevel: number }[] = [
   { id: 'shape', fromLevel: 1 },
   { id: 'launch', fromLevel: 1 },
   { id: 'retry', fromLevel: 1 },
+  { id: 'shift', fromLevel: 2 },
   { id: 'edge', fromLevel: 2 },
   { id: 'camera', fromLevel: 2 },
   { id: 'second', fromLevel: 3 },
@@ -63,6 +71,13 @@ export function lessonTarget(
         find((seg) => seg.kind !== 'line' && hasParam(seg, 'a')) ??
         find((seg) => hasParam(seg, 'a'))
       );
+    case 'shift': {
+      const shiftable = buildEvaluatedSegments(segments)
+        .filter(canShift)
+        .map((item) => item.segment);
+      // En una recta no se distingue de cambiar la altura
+      return find((seg) => seg.kind !== 'line' && shiftable.includes(seg));
+    }
     case 'second':
       return find((seg) => hasParam(seg, 'b'));
     default:
@@ -96,6 +111,7 @@ export function practicedLessons(
     if (!old || old === seg || old.kind !== seg.kind) return;
     if (old.y0 !== seg.y0) practiced.add('height');
     if (old.a !== seg.a) practiced.add('shape');
+    if (getOrigin(old) !== getOrigin(seg)) practiced.add('shift');
     if (old.b !== seg.b) practiced.add('second');
     const startMoved = old.xStart !== seg.xStart;
     const endMoved = old.xEnd !== seg.xEnd;
@@ -126,7 +142,9 @@ export function lessonText(
     case 'retry':
       return 'Toca ↻ para repetir el mismo tiro';
     case 'edge':
-      return 'Arrastra a los lados: mueve el extremo';
+      return 'Arrastra un extremo a los lados: muévelo';
+    case 'shift':
+      return 'Arrastra el centro a los lados: desplaza la curva';
     case 'camera':
       return isTouch
         ? 'Arrastra el giroscopio: gira el escenario'

@@ -47,6 +47,8 @@ describe('tutorial', () => {
   it('offers retry only after a shot, and the other hints from their level', () => {
     expect(lessonAt(1, BASIC_LESSONS, 1)).toBe('retry');
     const seen: LessonId[] = [...BASIC_LESSONS, 'retry'];
+    expect(lessonAt(2, seen)).toBe('shift');
+    seen.push('shift');
     expect(lessonAt(2, seen)).toBe('edge');
     expect(lessonAt(2, [...seen, 'edge'])).toBe('camera');
     expect(lessonAt(2, [...seen, 'edge', 'camera'])).toBeNull();
@@ -73,6 +75,7 @@ describe('tutorial', () => {
     expect(check({ y0: 3 })).toEqual(['height']);
     expect(check({ a: 2 })).toEqual(['shape']);
     expect(check({ b: 2 })).toEqual(['second']);
+    expect(check({ x0: 1 })).toEqual(['shift']);
     expect(check({ xEnd: 4 })).toEqual(['edge']);
     expect(check({ xEnd: 4 }, 'range')).toEqual(['width']);
     expect(check({ xStart: 1, xEnd: 4 })).toEqual(['width']);

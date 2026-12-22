@@ -6,6 +6,7 @@ import {
   lockTwoFinger,
   pinchRange,
   rotateShape,
+  segmentZone,
   slideParam,
   stretchShape,
   wrapAngle,
@@ -21,6 +22,15 @@ describe('segment gestures', () => {
     expect(lockDrag(3, 3, 8)).toBeNull();
     expect(lockDrag(4, -12, 8)).toBe('height');
     expect(lockDrag(-12, 4, 8)).toBe('edge');
+  });
+
+  it('keeps a grabbable zone at each end and shifts from the centre', () => {
+    expect(segmentZone(50, 0, 240)).toBe('xStart');
+    expect(segmentZone(120, 0, 240)).toBe('centre');
+    expect(segmentZone(190, 0, 240)).toBe('xEnd');
+    // Tramo corto: el extremo no baja de 28 px
+    expect(segmentZone(27, 0, 90)).toBe('xStart');
+    expect(segmentZone(45, 0, 90)).toBe('centre');
   });
 
   it('tells the two-finger gestures apart', () => {

@@ -1,6 +1,9 @@
 import { getLevelByIndex } from '../../core/levels';
 import {
+  canShift,
   fmtSigned,
+  getOrigin,
+  getShiftLimit,
   HEIGHT_SLIDER,
   SEGMENT_META,
   type EvaluatedSegment,
@@ -28,7 +31,7 @@ export function CompactSlider({
   onChange: (val: number) => void;
 }) {
   return (
-    <div className="min-w-[90px] flex-1 space-y-0.5 md:min-w-[120px] md:space-y-1">
+    <div className="min-w-[90px] flex-1 space-y-0.5 md:min-w-[120px] md:space-y-1 short:min-w-0">
       <div className="flex items-center justify-between text-[9px] font-bold uppercase md:text-[10px]">
         <span className="truncate text-amber-200/90">{label}</span>
         <span className="ml-1 shrink-0 text-yellow-300">
@@ -73,7 +76,7 @@ export function DualRangeSlider({
   const rightPct = Math.max(0, Math.min(100, ((end - min) / span) * 100));
 
   return (
-    <div className="min-w-[140px] flex-[1.3] space-y-0.5 md:min-w-[180px] md:space-y-1">
+    <div className="min-w-[140px] flex-[1.3] space-y-0.5 md:min-w-[180px] md:space-y-1 short:min-w-0">
       <div className="flex items-center justify-between text-[9px] font-bold uppercase md:text-[10px]">
         <span className="truncate text-amber-200/90">{label}</span>
         <span className="ml-1 shrink-0 font-mono text-yellow-300">
@@ -196,15 +199,18 @@ export function SegmentSliders({ item }: { item: EvaluatedSegment }) {
   const segments = useGameStore((s) => s.segments);
   const setSegmentParam = useGameStore((s) => s.setSegmentParam);
   const setSegmentBounds = useGameStore((s) => s.setSegmentBounds);
+  const setSegmentOrigin = useGameStore((s) => s.setSegmentOrigin);
 
   const { segment, index } = item;
-  const [domainMin, domainMax] = getLevelByIndex(currentLevelIndex).domain;
+  const { domain } = getLevelByIndex(currentLevelIndex);
+  const [domainMin, domainMax] = domain;
+  const shiftLimit = getShiftLimit(domain);
   const sliders = item.needsAnchorSlider
     ? [HEIGHT_SLIDER, ...SEGMENT_META[segment.kind].sliders]
     : SEGMENT_META[segment.kind].sliders;
 
   return (
-    <div className="flex flex-wrap items-center gap-2.5 md:gap-4">
+    <div className="flex flex-wrap items-center gap-2.5 md:gap-4 short:flex-nowrap short:gap-2.5">
       {sliders.map((spec) => (
         <CompactSlider
           key={spec.key}
@@ -217,6 +223,17 @@ export function SegmentSliders({ item }: { item: EvaluatedSegment }) {
           onChange={(v) => setSegmentParam(index, spec.key, v)}
         />
       ))}
+      {canShift(item) && (
+        <CompactSlider
+          label="Desplazar"
+          value={-getOrigin(segment)}
+          min={-shiftLimit}
+          max={shiftLimit}
+          step={0.1}
+          decimals={1}
+          onChange={(n) => setSegmentOrigin(index, -n)}
+        />
+      )}
       {segment.kind !== 'gap' && (
         <DualRangeSlider
           label="Tramo X"

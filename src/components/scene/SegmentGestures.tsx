@@ -9,6 +9,7 @@ import {
   MOUSE_SLOP,
   pinchRange,
   rotateShape,
+  segmentZone,
   slideParam,
   stretchShape,
   TOUCH_SLOP,
@@ -25,6 +26,8 @@ import {
 } from '../../core/physicsControls';
 import {
   buildEvaluatedSegments,
+  canShift,
+  getOrigin,
   HEIGHT_SLIDER,
   type EvaluatedSegment,
   type SegmentDef,
@@ -50,10 +53,13 @@ const midpoint = (a: Point, b: Point): Point => ({
 });
 
 type Edge = 'xStart' | 'xEnd';
+/** Qué mueve el dedo al ir de lado: un extremo o la curva entera. */
+type Lateral = Edge | 'x0';
 type Mode =
   | 'pending'
   | 'height'
   | 'edge'
+  | 'shift'
   | 'two-pending'
   | TwoFingerMode
   | 'mobius-pending'
@@ -65,7 +71,7 @@ type Mode =
 interface Gesture {
   mode: Mode;
   index: number;
-  edge: Edge;
+  lateral: Lateral;
   segment: SegmentDef;
   slop: number;
   start: Point;
@@ -149,7 +155,7 @@ export function SegmentGestures() {
     /** Tramo cuya franja vertical contiene el punto; en un hueco, el más cercano. */
     const pickColumn = (p: Point) => {
       const selected = store().selectedSegmentIndex;
-      let best: { index: number; nearestEnd: Edge } | null = null;
+      let best: { index: number; lateral: Lateral } | null = null;
       let bestScore = Infinity;
       let left = Infinity;
       let right = -Infinity;
@@ -164,9 +170,12 @@ export function SegmentGestures() {
           (item.index === selected ? SELECTED_BIAS : 0);
         if (score < bestScore) {
           bestScore = score;
+          const zone = segmentZone(p.x, from, to);
+          const nearestEnd = p.x > (from + to) / 2 ? 'xEnd' : 'xStart';
           best = {
             index: item.index,
-            nearestEnd: p.x > (from + to) / 2 ? 'xEnd' : 'xStart',
+            lateral:
+              zone !== 'centre' ? zone : canShift(item) ? 'x0' : nearestEnd,
           };
         }
       }
@@ -197,7 +206,7 @@ export function SegmentGestures() {
 
     const startGesture = (
       index: number,
-      edge: Edge,
+      lateral: Lateral,
       p: Point,
       slop: number
     ) => {
@@ -206,7 +215,7 @@ export function SegmentGestures() {
       gesture = {
         mode: 'pending',
         index,
-        edge,
+        lateral,
         segment: store().segments[index]!,
         slop,
         start: p,
@@ -247,7 +256,8 @@ export function SegmentGestures() {
         const editing =
           gesture.mode === 'pending' ||
           gesture.mode === 'height' ||
-          gesture.mode === 'edge';
+          gesture.mode === 'edge' ||
+          gesture.mode === 'shift';
         if (pointers.size === 2 && editing) {
           startTwoFinger(gesture);
         } else if (pointers.size > 2) {
@@ -268,7 +278,7 @@ export function SegmentGestures() {
             gesture = {
               mode: 'weight-pending',
               index: 0,
-              edge: 'xStart',
+              lateral: 'xStart',
               segment: store().segments[0]!,
               slop: isTouch ? TOUCH_SLOP : MOUSE_SLOP,
               start: p,
@@ -285,7 +295,7 @@ export function SegmentGestures() {
             gesture = {
               mode: 'mobius-pending',
               index: 0,
-              edge: 'xStart',
+              lateral: 'xStart',
               segment: store().segments[0]!,
               slop: isTouch ? TOUCH_SLOP : MOUSE_SLOP,
               start: p,
@@ -303,7 +313,7 @@ export function SegmentGestures() {
             element.setPointerCapture(event.pointerId);
             startGesture(
               hit.index,
-              hit.nearestEnd,
+              hit.lateral,
               p,
               isTouch ? TOUCH_SLOP : MOUSE_SLOP
             );
@@ -317,7 +327,7 @@ export function SegmentGestures() {
           if (hit) {
             pointers.set(event.pointerId, p);
             element.setPointerCapture(event.pointerId);
-            startGesture(hit.index, hit.nearestEnd, p, TOUCH_SLOP);
+            startGesture(hit.index, hit.lateral, p, TOUCH_SLOP);
             startTwoFinger(gesture!);
             return;
           }
@@ -374,11 +384,12 @@ export function SegmentGestures() {
       }
 
       if (g.mode === 'pending') {
+        const axis = lockDrag(p.x - g.start.x, p.y - g.start.y, g.slop);
         g.mode =
-          lockDrag(p.x - g.start.x, p.y - g.start.y, g.slop) ?? 'pending';
+          axis === 'edge' && g.lateral === 'x0' ? 'shift' : (axis ?? 'pending');
       }
 
-      if (g.mode === 'height' || g.mode === 'edge') {
+      if (g.mode === 'height' || g.mode === 'edge' || g.mode === 'shift') {
         const from = toWorld(g.start);
         const to = toWorld(p);
         if (!from || !to) return;
@@ -390,12 +401,18 @@ export function SegmentGestures() {
           );
           setEditFeedback({ index: g.index, field: 'y0' });
           store().setSegmentParam(g.index, 'y0', +y0.toFixed(2));
+        } else if (g.lateral === 'x0') {
+          setEditFeedback({ index: g.index, field: 'x0' });
+          store().setSegmentOrigin(
+            g.index,
+            getOrigin(g.segment) + to.x - from.x
+          );
         } else {
-          setEditFeedback({ index: g.index, field: g.edge });
+          setEditFeedback({ index: g.index, field: g.lateral });
           store().setSegmentBounds(
             g.index,
-            g.edge,
-            g.segment[g.edge] + to.x - from.x
+            g.lateral,
+            g.segment[g.lateral] + to.x - from.x
           );
         }
         return;

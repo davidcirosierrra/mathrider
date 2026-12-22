@@ -59,10 +59,10 @@ describe('tutorial store', () => {
   it('shows a loose hint only until the next launch', () => {
     skipLesson('height');
     useGameStore.getState().selectLevel(1);
-    expect(lesson()).toBe('edge');
+    expect(lesson()).toBe('shift');
     useGameStore.getState().startRun();
-    expect(useTutorial.getState().seen).toContain('edge');
-    expect(useTutorial.getState().seen).not.toContain('camera');
+    expect(useTutorial.getState().seen).toContain('shift');
+    expect(useTutorial.getState().seen).not.toContain('edge');
   });
 
   it('does not count undo or a new level as practice', () => {

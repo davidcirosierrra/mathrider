@@ -8,6 +8,7 @@ const MOTION: Record<LessonId, Motion> = {
   shape: 'vertical',
   launch: 'pull',
   retry: 'tap',
+  shift: 'horizontal',
   edge: 'horizontal',
   camera: 'horizontal',
   second: 'horizontal',

@@ -8,10 +8,12 @@ import {
   buildEvaluatedSegments,
   createSegmentsForLevel,
   getFirstSegmentError,
+  getShiftLimit,
   MIN_SEGMENT_WIDTH,
   SEGMENT_META,
   type SegmentDef,
   type SegmentKind,
+  withOrigin,
 } from '../core/piecewise';
 import { getLevelByIndex, LEVELS, type LevelDef } from '../core/levels';
 
@@ -144,6 +146,8 @@ export interface GameState {
   setActiveRunSegmentIndex: (index: number | null) => void;
   setSegmentKind: (index: number, kind: SegmentKind) => void;
   setSegmentParam: (index: number, key: 'a' | 'b' | 'y0', value: number) => void;
+  /** Desplaza la curva en x sin mover los extremos del tramo. */
+  setSegmentOrigin: (index: number, origin: number) => void;
   setSegmentBounds: (index: number, edge: 'xStart' | 'xEnd', value: number) => void;
   setSegmentRange: (index: number, xStart: number, xEnd: number) => void;
   setSegmentCustomExpr: (index: number, expr: string) => void;
@@ -282,6 +286,19 @@ export const useGameStore = create<GameState>((set, get) => ({
         i === index ? { ...seg, [key]: value } : seg
       );
       return commitSegments(state, next, `${key}-${index}`);
+    });
+  },
+
+  setSegmentOrigin: (index, origin) => {
+    set((state) => {
+      const limit = getShiftLimit(
+        getLevelByIndex(state.currentLevelIndex).domain
+      );
+      const clamped = +Math.max(-limit, Math.min(limit, origin)).toFixed(2);
+      const next = state.segments.map((seg, i) =>
+        i === index ? withOrigin(seg, clamped) : seg
+      );
+      return commitSegments(state, next, `x0-${index}`);
     });
   },
 

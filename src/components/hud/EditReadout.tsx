@@ -1,5 +1,5 @@
 import { pullToLaunch } from '../../core/physicsControls';
-import { SEGMENT_META } from '../../core/piecewise';
+import { formatShift, SEGMENT_META } from '../../core/piecewise';
 import { useEditFeedback } from '../../store/editFeedback';
 import { useGameStore } from '../../store/gameStore';
 
@@ -34,6 +34,8 @@ export function EditReadout() {
   let text: string;
   if (field === 'y0') {
     text = `Altura ${segment.y0.toFixed(1)}`;
+  } else if (field === 'x0') {
+    text = formatShift(segment);
   } else if (field === 'a' || field === 'b') {
     const spec = SEGMENT_META[segment.kind].sliders.find(
       (s) => s.key === field

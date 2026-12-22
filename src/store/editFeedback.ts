@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 
 /** Qué parte del tramo está cambiando el gesto en curso. */
-export type EditedField = 'y0' | 'a' | 'b' | 'xStart' | 'xEnd' | 'range';
+export type EditedField = 'y0' | 'x0' | 'a' | 'b' | 'xStart' | 'xEnd' | 'range';
 
 interface EditFeedback {
   edit: { index: number; field: EditedField } | null;

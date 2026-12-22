@@ -4,6 +4,7 @@ import { RigidBody, TrimeshCollider } from '@react-three/rapier';
 import * as THREE from 'three';
 import {
   buildEvaluatedSegments,
+  getOrigin,
   type EvaluatedSegment,
 } from '../../core/piecewise';
 import {
@@ -90,7 +91,7 @@ function BridgeSegmentMesh({
     );
   }
 
-  const colliderKey = `${levelId}-${segment.id}-${segment.kind}-${segment.xStart}-${segment.xEnd}-${segment.a}-${segment.b}-${item.anchorY.toFixed(3)}-${segment.customExpr}-${friction}-${restitution}`;
+  const colliderKey = `${levelId}-${segment.id}-${segment.kind}-${segment.xStart}-${segment.xEnd}-${getOrigin(segment)}-${segment.a}-${segment.b}-${item.anchorY.toFixed(3)}-${segment.customExpr}-${friction}-${restitution}`;
   const railColor = isSelected ? '#fde047' : worldGlow;
 
   return (

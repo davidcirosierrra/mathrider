@@ -28,6 +28,8 @@ export interface SegmentDef {
   y0: number;
   /** Free-form expression used only when kind === 'custom'. */
   customExpr: string;
+  /** Origin of the free-form expression: f(x - exprX0). */
+  exprX0: number;
 }
 
 export interface SliderSpec {
@@ -188,7 +190,7 @@ export function buildEvaluatedSegments(
         : null;
       const evalFn = (x: number): number | null => {
         if (!fn) return anchorY;
-        const val = fn(x);
+        const val = fn(x - seg.exprX0);
         return Number.isFinite(val) ? val + anchorY : null;
       };
       const endVal = evalFn(seg.xEnd);
@@ -255,22 +257,55 @@ export function fmtSigned(n: number, decimals = 1): string {
   return n >= 0 ? `+ ${fixed}` : `- ${fixed}`;
 }
 
+/** Origen en x de la curva; la función Libre lleva el suyo, que empieza en 0. */
+export function getOrigin(seg: SegmentDef): number {
+  return seg.kind === 'custom' ? seg.exprX0 : seg.x0;
+}
+
+export function withOrigin(seg: SegmentDef, origin: number): SegmentDef {
+  return seg.kind === 'custom'
+    ? { ...seg, exprX0: origin }
+    : { ...seg, x0: origin };
+}
+
+/** Margen para desplazar una curva fuera del dominio de la fase. */
+const SHIFT_MARGIN = 4;
+
+export function getShiftLimit([min, max]: [number, number]): number {
+  return Math.max(Math.abs(min), Math.abs(max)) + SHIFT_MARGIN;
+}
+
+/** Desplazarla en x cambia algo: no es un hueco ni es plana. */
+export function canShift(item: EvaluatedSegment): boolean {
+  if (item.segment.kind === 'gap') return false;
+  const { xStart, xEnd } = item.segment;
+  const heights = Array.from({ length: 13 }, (_, i) =>
+    item.evaluate(xStart + ((xEnd - xStart) * i) / 12)
+  ).filter((y) => y !== null);
+  return Math.max(...heights) - Math.min(...heights) > 0.01;
+}
+
+/** La variable x suelta, con o sin paréntesis, en una expresión libre. */
+const FREE_X = /\(\s*x\s*\)|(?<![a-z_])x(?![a-z_\d(])/gi;
+
+/** `x`, `x + 3.2` o `x - 1.0`. */
+export function formatShift(seg: SegmentDef): string {
+  const origin = getOrigin(seg);
+  return Math.abs(origin) < 0.05 ? 'x' : `x ${fmtSigned(-origin)}`;
+}
+
 export function formatSegmentFormula(
   seg: SegmentDef,
   anchorY: number
 ): string {
-  const uLabel =
-    Math.abs(seg.x0) < 0.05
-      ? 'x'
-      : seg.x0 > 0
-        ? `(x - ${seg.x0.toFixed(1)})`
-        : `(x + ${Math.abs(seg.x0).toFixed(1)})`;
+  const shift = formatShift(seg);
+  const uLabel = shift === 'x' ? 'x' : `(${shift})`;
 
   switch (seg.kind) {
     case 'gap':
       return 'Hueco (sin puente · salto libre)';
     case 'custom':
-      return `${seg.customExpr || '0'} ${fmtSigned(anchorY)}`;
+      return `${(seg.customExpr || '0').replace(FREE_X, uLabel)} ${fmtSigned(anchorY)}`;
     case 'line':
       if (Math.abs(seg.a) < 0.005) return `${anchorY.toFixed(1)}`;
       return `${seg.a.toFixed(2)}·${uLabel} ${fmtSigned(anchorY)}`;
@@ -312,6 +347,7 @@ export function createSegmentsForLevel(
       b: preset?.b ?? meta.defaultB,
       y0: preset?.y0 ?? +(defaultStartY - 0.35).toFixed(1),
       customExpr: preset?.customExpr ?? '0',
+      exprX0: 0,
     });
   }
 

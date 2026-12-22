@@ -56,6 +56,21 @@ export function lockTwoFinger(
   return isVertical ? 'stretch' : 'pinch';
 }
 
+/** Mínimo (px) para agarrar un extremo, salvo que el tramo sea muy corto. */
+const MIN_EDGE_ZONE = 28;
+
+/** Parte del tramo que se toca: un cuarto por extremo y la mitad central. */
+export function segmentZone(
+  px: number,
+  from: number,
+  to: number
+): 'xStart' | 'centre' | 'xEnd' {
+  const width = to - from;
+  const edge = Math.max(width / 4, Math.min(MIN_EDGE_ZONE, width / 3));
+  if (px < from + edge) return 'xStart';
+  return px > to - edge ? 'xEnd' : 'centre';
+}
+
 function findSpec(seg: SegmentDef, key: 'a' | 'b') {
   return SEGMENT_META[seg.kind].sliders.find((spec) => spec.key === key);
 }

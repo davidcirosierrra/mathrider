@@ -11,6 +11,7 @@ import { useGameStore } from '../../store/gameStore';
 const FIELD_PATTERN: Partial<Record<EditedField, RegExp>> = {
   a: /^-?\d+\.\d+/,
   b: /(?<=\()\d+\.\d+(?=·)|[+-] \d+\.\d+(?=·)/,
+  x0: /(?<![a-z])x(?: [+-] \d+\.\d+)?/,
   y0: /[+-]?\s?\d+\.\d+$/,
 };
 

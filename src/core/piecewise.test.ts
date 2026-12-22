@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildEvaluatedSegments,
+  canShift,
   createSegmentsForLevel,
   evaluatePiecewiseAt,
+  formatSegmentFormula,
   getFirstSegmentError,
+  getOrigin,
+  withOrigin,
+  type SegmentDef,
 } from './piecewise';
 
 describe('piecewise math engine', () => {
@@ -52,5 +57,42 @@ describe('piecewise math engine', () => {
     const before = evaluatePiecewiseAt(buildEvaluatedSegments(segs), -2);
     segs[0]!.xStart = -3;
     expect(evaluatePiecewiseAt(buildEvaluatedSegments(segs), -2)).toBe(before);
+  });
+
+  it('shifts every kind of curve, starting the free one at x', () => {
+    const make = (preset: Partial<SegmentDef>) =>
+      createSegmentsForLevel([-4, 4], 1, 2, [{ y0: 0, ...preset }])[0]!;
+    const at = (seg: SegmentDef, x: number) =>
+      buildEvaluatedSegments([seg])[0]!.evaluate(x)!;
+
+    for (const preset of [
+      { kind: 'sin', a: 1, b: 1 },
+      { kind: 'parabola', a: 0.1, b: 0.3 },
+      { kind: 'custom', customExpr: 'sin(x)' },
+    ] as Partial<SegmentDef>[]) {
+      const seg = make(preset);
+      const moved = withOrigin(seg, getOrigin(seg) + 1.5);
+      expect(at(moved, 1.5)).toBeCloseTo(at(seg, 0), 5);
+      expect(moved).toMatchObject({ xStart: -4, xEnd: 4 });
+    }
+
+    const free = make({ kind: 'custom', customExpr: 'max(x, 2x)' });
+    expect(formatSegmentFormula(free, 0)).toBe('max(x, 2x) + 0.0');
+    expect(formatSegmentFormula(withOrigin(free, -1), 0)).toBe(
+      'max((x + 1.0), 2(x + 1.0)) + 0.0'
+    );
+  });
+
+  it('only shifts curves that would change', () => {
+    const canShiftIt = (preset: Partial<SegmentDef>) =>
+      canShift(
+        buildEvaluatedSegments(
+          createSegmentsForLevel([-4, 4], 1, 2, [preset])
+        )[0]!
+      );
+    expect(canShiftIt({ kind: 'line', a: 0 })).toBe(false);
+    expect(canShiftIt({ kind: 'gap' })).toBe(false);
+    expect(canShiftIt({ kind: 'line', a: 0.3 })).toBe(true);
+    expect(canShiftIt({ kind: 'sin', a: 1, b: 1 })).toBe(true);
   });
 });
