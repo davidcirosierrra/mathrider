@@ -92,6 +92,7 @@ export function MobiusCharacter() {
   const coreRef = useRef<THREE.Group | null>(null);
   const astrolabeRef = useRef<THREE.Mesh | null>(null);
   const launchedRef = useRef(false);
+  const stuckTimeRef = useRef(0);
 
   const mobiusGeo = useMemo(() => createMobiusBandGeometry(), []);
   const bronzeTex = useMemo(() => createEngravedBronzeTexture(), []);
@@ -107,6 +108,7 @@ export function MobiusCharacter() {
 
   useEffect(() => {
     launchedRef.current = false;
+    stuckTimeRef.current = 0;
   }, [status, runId, level.id]);
 
   useFrame((state, delta) => {
@@ -180,6 +182,14 @@ export function MobiusCharacter() {
       }
 
       if (pos.y < -9.5 || pos.x > goalX + 5.5 || pos.x < launchX - 5.5) {
+        failRun();
+        playFailSound(audioEnabled);
+        return;
+      }
+
+      const speed = Math.hypot(vel.x, vel.y);
+      stuckTimeRef.current = speed < 0.08 ? stuckTimeRef.current + dt : 0;
+      if (stuckTimeRef.current >= 1.2) {
         failRun();
         playFailSound(audioEnabled);
       }

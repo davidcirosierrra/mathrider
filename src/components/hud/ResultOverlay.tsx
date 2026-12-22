@@ -1,5 +1,10 @@
+import { useEffect, useMemo } from 'react';
 import { Star } from 'lucide-react';
 import { getLevelByIndex } from '../../core/levels';
+import {
+  buildEvaluatedSegments,
+  formatSegmentFormula,
+} from '../../core/piecewise';
 import { formatRecordTime, useGameStore } from '../../store/gameStore';
 import { playClickSound } from '../../utils/sound';
 
@@ -7,6 +12,11 @@ export function ResultOverlay() {
   const status = useGameStore((s) => s.status);
   const currentLevelIndex = useGameStore((s) => s.currentLevelIndex);
   const levels = useGameStore((s) => s.levels);
+  const segments = useGameStore((s) => s.segments);
+  const activeRunSegmentIndex = useGameStore((s) => s.activeRunSegmentIndex);
+  const attempts = useGameStore((s) => s.attempts);
+  const elapsedTime = useGameStore((s) => s.elapsedTime);
+  const collectedRelics = useGameStore((s) => s.collectedRelics);
   const lastWinTime = useGameStore((s) => s.lastWinTime);
   const lastWinScore = useGameStore((s) => s.lastWinScore);
   const lastWinStars = useGameStore((s) => s.lastWinStars);
@@ -17,29 +27,145 @@ export function ResultOverlay() {
   const resetRun = useGameStore((s) => s.resetRun);
   const setLevelSelectorOpen = useGameStore((s) => s.setLevelSelectorOpen);
 
+  useEffect(() => {
+    if (status === 'failed' && typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+      try {
+        navigator.vibrate([80, 40, 120]);
+      } catch {
+        // Ignore browsers that block vibration without a direct gesture
+      }
+    }
+  }, [status]);
+
+  const evaluatedSegments = useMemo(
+    () => buildEvaluatedSegments(segments),
+    [segments]
+  );
+
   if (status !== 'won' && status !== 'failed') return null;
 
   const level = getLevelByIndex(currentLevelIndex);
   const isLastLevel = currentLevelIndex === levels.length - 1;
 
   if (status === 'failed') {
+    const relicsCount = collectedRelics.filter(Boolean).length;
+
     return (
-      <div className="pointer-events-auto fixed top-16 left-1/2 z-30 -translate-x-1/2">
-        <div className="retro-box flex items-center gap-4 px-5 py-3">
-          <div className="text-xs font-bold uppercase text-amber-100">
-            <span className="text-red-400">¡CAÍDA! </span>
-            Ajusta <span className="text-yellow-300">f(x)</span> y vuelve a intentarlo.
+      <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/75 p-2 sm:p-4">
+        <div className="retro-box defeat-shake max-h-[94dvh] w-full max-w-md overflow-y-auto border-red-500/80 p-3.5 text-center sm:p-6">
+          <p className="text-[10px] font-bold tracking-[0.26em] text-red-400 uppercase sm:text-xs">
+            ¡CAMINO FALLIDO!
+          </p>
+          <h2 className="defeat-title mt-0.5 text-3xl font-black uppercase italic sm:mt-1 sm:text-4xl">
+            ¡DERROTA!
+          </h2>
+          <p className="mt-0.5 text-[10px] font-bold tracking-wider text-amber-300 uppercase sm:mt-1 sm:text-xs">
+            FASE {String(level.number).padStart(2, '0')} · {level.name}
+          </p>
+
+          {/* Crossed-out equation used in this attempt */}
+          <div className="relative my-2.5 border border-red-900/80 bg-[#120908] px-3 py-2 text-left sm:my-4 sm:py-3">
+            <div className="mb-1 text-center text-[9px] font-bold tracking-[0.2em] text-red-400/90 uppercase sm:text-[10px]">
+              ECUACIÓN DESCARTADA
+            </div>
+            <div
+              className="flex items-center justify-center gap-2"
+              style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
+            >
+              <span className="shrink-0 text-xs font-bold italic text-red-300/75 sm:text-sm">
+                f(x) =
+              </span>
+              <svg
+                viewBox="0 0 18 100"
+                preserveAspectRatio="none"
+                className="h-full w-3 shrink-0 self-stretch text-red-400/65"
+              >
+                <path
+                  d="M 16 2 C 8 2, 8 12, 8 26 L 8 40 C 8 47, 5 50, 2 50 C 5 50, 8 53, 8 60 L 8 74 C 8 88, 8 98, 16 98"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                />
+              </svg>
+              <div className="flex min-w-0 flex-col gap-0.5">
+                {evaluatedSegments.map((item) => {
+                  const failedHere = activeRunSegmentIndex === item.index;
+                  return (
+                    <div
+                      key={item.segment.id}
+                      className={`flex flex-wrap items-baseline gap-x-2 text-[11px] font-bold italic line-through decoration-red-500 decoration-2 sm:text-xs ${
+                        failedHere ? 'text-red-300' : 'text-amber-100/65'
+                      }`}
+                    >
+                      <span className="whitespace-nowrap">
+                        {formatSegmentFormula(item.segment, item.anchorY)}
+                      </span>
+                      <span className="text-[9px] font-normal not-italic opacity-75 sm:text-[10px]">
+                        x ∈ [{item.segment.xStart.toFixed(1)}, {item.segment.xEnd.toFixed(1)}]
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
           </div>
-          <button
-            type="button"
-            onClick={() => {
-              playClickSound(audioEnabled);
-              resetRun();
-            }}
-            className="retro-btn-primary cursor-pointer px-3 py-1.5 text-xs font-black uppercase"
-          >
-            ↺ REINICIAR
-          </button>
+
+          {/* Attempt breakdown */}
+          <div className="grid grid-cols-3 gap-2 border-y border-amber-800/70 py-2 sm:py-3.5">
+            <div className="border border-amber-800/60 bg-[#120c08] p-1.5 sm:p-2.5">
+              <div className="text-[9px] font-bold tracking-wider text-amber-400/80 uppercase sm:text-[10px]">
+                INTENTOS
+              </div>
+              <div className="arcade-score mt-0.5 text-lg sm:text-2xl">
+                {attempts}
+              </div>
+            </div>
+
+            <div className="border border-amber-800/60 bg-[#120c08] p-1.5 sm:p-2.5">
+              <div className="text-[9px] font-bold tracking-wider text-amber-400/80 uppercase sm:text-[10px]">
+                RELIQUIAS
+              </div>
+              <div className="arcade-score mt-0.5 text-lg sm:text-2xl">
+                {relicsCount}/{level.collectibles.length}
+              </div>
+            </div>
+
+            <div className="border border-amber-800/60 bg-[#120c08] p-1.5 sm:p-2.5">
+              <div className="text-[9px] font-bold tracking-wider text-amber-400/80 uppercase sm:text-[10px]">
+                TIEMPO
+              </div>
+              <div className="arcade-score mt-0.5 text-lg sm:text-2xl">
+                {formatRecordTime(elapsedTime)}
+              </div>
+            </div>
+          </div>
+
+          {/* Actions */}
+          <div className="mt-3 flex justify-center gap-2.5 sm:mt-5">
+            <button
+              type="button"
+              onClick={() => {
+                playClickSound(audioEnabled);
+                resetRun();
+                setLevelSelectorOpen(true);
+              }}
+              className="retro-btn cursor-pointer px-4 py-2 text-xs font-bold tracking-wider uppercase sm:py-2.5"
+            >
+              FASES
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                playClickSound(audioEnabled);
+                resetRun();
+              }}
+              className="retro-btn-primary cursor-pointer px-5 py-2 text-xs font-black tracking-wider uppercase sm:py-2.5"
+            >
+              ↺ REINTENTAR
+            </button>
+          </div>
         </div>
       </div>
     );
