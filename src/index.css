@@ -9,7 +9,19 @@
   --safe-right: env(safe-area-inset-right, 0px);
 }
 
+/* Letras propias: Android no trae Impact, Courier New ni Georgia */
+@theme {
+  --font-mono: 'Courier Prime', 'Courier New', monospace;
+  --font-title: 'Anton', 'Impact', sans-serif;
+  --font-math: 'STIX Two Text', Georgia, serif;
+}
+
 @layer base {
+  /* Mismo trazo que los dibujos de las funciones */
+  .lucide {
+    stroke-width: 2.5;
+  }
+
   html,
   body,
   #root {
@@ -18,7 +30,7 @@
     margin: 0;
     padding: 0;
     overflow: hidden;
-    font-family: 'Courier New', 'Consolas', monospace;
+    font-family: var(--font-mono);
     color: #f5e6c8;
     background-color: #120c08;
     -webkit-font-smoothing: antialiased;
@@ -30,7 +42,8 @@
   display: inline-block;
   padding-left: 0.06em;
   padding-right: 0.18em;
-  font-family: 'Impact', 'Arial Black', 'Trebuchet MS', sans-serif;
+  font-family: var(--font-title);
+  font-weight: 400;
   background: linear-gradient(180deg, #fff59d 0%, #fbbf24 40%, #ea580c 85%, #9a3412 100%);
   -webkit-background-clip: text;
   background-clip: text;
@@ -41,7 +54,8 @@
 
 /* Arcade numeric readout (yellow-orange gradient like 16-bit HUD) */
 .arcade-score {
-  font-family: 'Impact', 'Arial Black', monospace;
+  font-family: var(--font-title);
+  font-weight: 400;
   background: linear-gradient(180deg, #fef08a 0%, #f59e0b 55%, #dc2626 100%);
   -webkit-background-clip: text;
   background-clip: text;
@@ -50,9 +64,24 @@
   letter-spacing: 0.06em;
 }
 
-/* Classic stone/leather bevel frame — no SaaS rounded cards */
+/*
+ * Tres niveles de fondo y ninguno más:
+ *   retro-box / retro-hud-bar  paneles opacos (diálogos, menús, barras)
+ *   hud-surface / is-floating  lo que flota sobre la escena
+ *   veil                       oscurece la escena detrás de un diálogo
+ */
+.veil {
+  background: rgba(0, 0, 0, 0.72);
+}
+
+.hud-surface {
+  background: rgba(40, 26, 15, 0.84);
+  border: 2px solid #c98f3a;
+  box-shadow: 3px 3px 0 #000000;
+}
+
 .retro-box {
-  background: rgba(22, 15, 10, 0.92);
+  background: #160f0a;
   border: 2px solid #b88232;
   box-shadow:
     inset 0 0 0 2px #3b2412,
@@ -60,7 +89,7 @@
 }
 
 .retro-hud-bar {
-  background: linear-gradient(180deg, rgba(28, 19, 12, 0.96) 0%, rgba(15, 10, 7, 0.94) 100%);
+  background: linear-gradient(180deg, #1c130c 0%, #0f0a07 100%);
   border-bottom: 2px solid #b88232;
   box-shadow: 0 3px 0 #000000;
 }
@@ -75,12 +104,26 @@
   transition: transform 0.08s ease, background 0.08s ease;
 }
 
-.retro-btn:hover:not(:disabled) {
-  background: linear-gradient(180deg, #6b4323 0%, #3f2612 100%);
-  transform: translate(-1px, -1px);
-  box-shadow:
-    inset 1px 1px 0 rgba(255, 232, 170, 0.35),
-    4px 4px 0 #000000;
+.retro-btn.is-floating {
+  background: rgba(40, 26, 15, 0.84);
+}
+
+/* Elegido: siempre amarillo */
+.retro-btn[aria-pressed='true'] {
+  background: #5a3818;
+  border-color: #fde047;
+  color: #fde047;
+}
+
+/* Con el dedo, el estado hover se quedaría pegado */
+@media (hover: hover) {
+  .retro-btn:hover:not(:disabled) {
+    background: linear-gradient(180deg, #6b4323 0%, #3f2612 100%);
+    transform: translate(-1px, -1px);
+    box-shadow:
+      inset 1px 1px 0 rgba(255, 232, 170, 0.35),
+      4px 4px 0 #000000;
+  }
 }
 
 .retro-btn:active:not(:disabled) {
@@ -98,10 +141,13 @@
   transition: transform 0.08s ease, filter 0.08s ease;
 }
 
-.retro-btn-primary:hover:not(:disabled) {
-  filter: brightness(1.1);
-  transform: translate(-1px, -1px);
-  box-shadow: 4px 4px 0 #000000;
+/* Con el dedo, el estado hover se quedaría pegado */
+@media (hover: hover) {
+  .retro-btn-primary:hover:not(:disabled) {
+    filter: brightness(1.1);
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 #000000;
+  }
 }
 
 .retro-btn-primary:active:not(:disabled) {
@@ -210,7 +256,8 @@ input[type='range'].mr-dual-slider::-moz-range-thumb {
   display: inline-block;
   padding-left: 0.06em;
   padding-right: 0.18em;
-  font-family: 'Impact', 'Arial Black', 'Trebuchet MS', sans-serif;
+  font-family: var(--font-title);
+  font-weight: 400;
   background: linear-gradient(180deg, #fecaca 0%, #ef4444 45%, #b91c1c 85%, #7f1d1d 100%);
   -webkit-background-clip: text;
   background-clip: text;

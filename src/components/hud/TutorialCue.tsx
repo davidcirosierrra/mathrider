@@ -50,15 +50,20 @@ export function TutorialCue({
     >
       {!isWheel &&
         ARROW_ANGLES[motion].map((angle) => (
-          <span
+          <svg
             key={angle}
-            className="absolute text-3xl leading-none font-black text-yellow-300 [text-shadow:0_0_4px_#000,0_0_2px_#000]"
+            viewBox="0 0 24 24"
+            className="absolute h-7 w-7 overflow-visible fill-yellow-300 stroke-black"
+            strokeWidth="2.5"
+            strokeLinejoin="round"
             style={{
-              transform: `translate(-50%, -50%) rotate(${angle}deg) translateX(52px)`,
+              top: -14,
+              left: -14,
+              transform: `rotate(${angle}deg) translateX(52px)`,
             }}
           >
-            ➤
-          </span>
+            <path d="M5 4 20 12 5 20 9 12Z" />
+          </svg>
         ))}
 
       {isWheel ? (

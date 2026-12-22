@@ -75,7 +75,7 @@ export function CameraDial() {
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
       onKeyDown={onKeyDown}
-      className="fixed top-16 right-4 z-21 h-15 w-15 cursor-grab touch-none rounded-full border-2 border-amber-600/80 bg-black/55 p-2 select-none active:cursor-grabbing active:border-yellow-300 short:top-auto short:right-[calc(28px+var(--safe-right))] short:bottom-4"
+      className="hud-surface fixed top-16 right-4 z-21 h-15 w-15 cursor-grab touch-none rounded-full p-2 select-none active:cursor-grabbing short:top-auto short:right-[calc(28px+var(--safe-right))] short:bottom-4"
     >
       <span
         aria-hidden="true"

@@ -11,6 +11,9 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@fontsource/anton": "^5.3.1",
+    "@fontsource/courier-prime": "^5.3.1",
+    "@fontsource/stix-two-text": "^5.3.1",
     "@react-three/drei": "^10.0.4",
     "@react-three/fiber": "^9.1.0",
     "@react-three/rapier": "^2.1.0",

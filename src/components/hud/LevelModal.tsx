@@ -1,7 +1,8 @@
-import { Check, Play, Star, X } from 'lucide-react';
 import { WORLD_ORDER, WORLDS, type WorldId } from '../../core/levels';
 import { formatRecordTime, useGameStore } from '../../store/gameStore';
 import { playClickSound } from '../../utils/sound';
+import { Button } from '../ui/Button';
+import { CloseIcon, DoneIcon, EnterIcon, StarIcon } from '../ui/icons';
 
 const WORLD_IMAGES: Record<WorldId, string> = {
   'sine-temple': '/backgrounds/bg-sine-temple.webp',
@@ -24,31 +25,22 @@ export function LevelModal() {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-40 flex flex-col bg-[#0e0906]/95 backdrop-blur-sm">
+    <div className="fixed inset-0 z-40 flex flex-col bg-[#0e0906]">
       {/* Top Header */}
-      <header className="retro-hud-bar flex shrink-0 items-center justify-between px-6 py-3 short:px-4 short:py-1.5">
+      <header className="retro-hud-bar flex shrink-0 items-center justify-between px-6 py-3 short:pr-[calc(16px+var(--safe-right))] short:pl-[calc(16px+var(--safe-left))] short:py-1.5">
         <div>
           <h2 className="indy-title text-2xl font-black uppercase italic sm:text-3xl short:text-xl">
             MAPA DE EXPEDICIÓN
           </h2>
         </div>
 
-        <button
-          type="button"
-          onClick={() => {
-            playClickSound(audioEnabled);
-            setLevelSelectorOpen(false);
-          }}
-          className="retro-btn flex cursor-pointer items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold tracking-wider uppercase"
-          aria-label="Cerrar mapa de expedición"
-        >
-          <X className="h-4 w-4" />
-          <span>VOLVER</span>
-        </button>
+        <Button icon={CloseIcon} onClick={() => setLevelSelectorOpen(false)}>
+          Cerrar
+        </Button>
       </header>
 
       {/* Visual Temple Worlds Grid */}
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-6 short:px-4 short:py-3">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-6 short:pr-[calc(16px+var(--safe-right))] short:pl-[calc(16px+var(--safe-left))] short:py-3">
         <div className="mx-auto grid max-w-6xl grid-cols-1 gap-5 md:grid-cols-2 short:grid-cols-2 short:gap-3 lg:grid-cols-3">
           {WORLD_ORDER.map((worldId, wIdx) => {
             const world = WORLDS[worldId];
@@ -60,7 +52,7 @@ export function LevelModal() {
             return (
               <section
                 key={worldId}
-                className="group relative flex flex-col justify-between overflow-hidden border-2 border-[#b88232]/80 bg-[#18100a] shadow-[0_12px_30px_rgba(0,0,0,0.65)]"
+                className="group relative flex flex-col justify-between overflow-hidden retro-box"
               >
                 {/* Illustrated Temple Header Banner */}
                 <div className="relative h-36 w-full overflow-hidden short:h-20">
@@ -95,11 +87,8 @@ export function LevelModal() {
                           playClickSound(audioEnabled);
                           selectLevel(idx);
                         }}
-                        className={`flex cursor-pointer items-center justify-between border px-3.5 py-2.5 text-left transition short:px-2.5 short:py-1.5 ${
-                          isCurrent
-                            ? 'border-yellow-400 bg-[#3a2312] text-yellow-100'
-                            : 'border-amber-900/70 bg-[#22160d]/90 text-amber-100 hover:border-amber-400 hover:bg-[#311f11]'
-                        }`}
+                        aria-pressed={isCurrent}
+                        className="retro-btn flex cursor-pointer items-center justify-between px-3.5 py-2 text-left short:px-2.5 short:py-1"
                       >
                         <div className="flex items-center gap-3">
                           <span
@@ -112,7 +101,7 @@ export function LevelModal() {
                             }`}
                           >
                             {isCompleted ? (
-                              <Check className="h-4 w-4 stroke-[3]" />
+                              <DoneIcon className="h-4 w-4 stroke-[3]" />
                             ) : (
                               String(lvl.number).padStart(2, '0')
                             )}
@@ -123,7 +112,7 @@ export function LevelModal() {
                               {lvl.name}
                             </div>
                             <div className="mt-0.5 flex items-center gap-1 text-[11px] text-amber-300/80">
-                              <Star
+                              <StarIcon
                                 className={`h-3 w-3 ${
                                   record !== undefined
                                     ? 'fill-amber-400 text-amber-400'
@@ -135,7 +124,7 @@ export function LevelModal() {
                           </div>
                         </div>
 
-                        <Play className="h-4 w-4 shrink-0 fill-amber-400 text-amber-400 opacity-80" />
+                        <EnterIcon className="h-5 w-5 shrink-0" />
                       </button>
                     );
                   })}

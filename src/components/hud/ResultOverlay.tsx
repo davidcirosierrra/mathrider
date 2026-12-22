@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
-import { Star } from 'lucide-react';
 import { getLevelByIndex } from '../../core/levels';
 import { formatRecordTime, useGameStore } from '../../store/gameStore';
-import { playClickSound } from '../../utils/sound';
+import { Button } from '../ui/Button';
+import { LevelsIcon, NextIcon, RetryIcon, StarIcon } from '../ui/icons';
 import { EquationBlock } from './EquationBlock';
 
 export function ResultOverlay() {
@@ -17,7 +17,6 @@ export function ResultOverlay() {
   const lastWinStars = useGameStore((s) => s.lastWinStars);
   const lastWinRelics = useGameStore((s) => s.lastWinRelics);
   const isNewRecord = useGameStore((s) => s.isNewRecord);
-  const audioEnabled = useGameStore((s) => s.audioEnabled);
   const nextLevel = useGameStore((s) => s.nextLevel);
   const resetRun = useGameStore((s) => s.resetRun);
   const setLevelSelectorOpen = useGameStore((s) => s.setLevelSelectorOpen);
@@ -45,8 +44,8 @@ export function ResultOverlay() {
     const relicsCount = collectedRelics.filter(Boolean).length;
 
     return (
-      <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/75 p-2 sm:p-4 short:p-2">
-        <div className="retro-box defeat-shake flex max-h-full w-full max-w-md flex-col border-red-500/80 p-3.5 text-center sm:p-6 short:max-w-lg short:p-3">
+      <div className="fixed inset-0 z-40 flex items-center veil justify-center p-2 sm:p-4 short:p-2">
+        <div className="retro-box defeat-shake flex max-h-full w-full max-w-md flex-col p-3.5 text-center sm:p-6 short:max-w-lg short:p-3">
           <div className="min-h-0 flex-1 overflow-y-auto">
             <p className="text-[10px] font-bold tracking-[0.26em] text-red-400 uppercase sm:text-xs [@media(max-height:340px)]:hidden">
               ¡CAMINO FALLIDO!
@@ -93,28 +92,18 @@ export function ResultOverlay() {
 
           {/* Actions: fuera del scroll para que siempre se vean */}
           <div className="mt-3 flex shrink-0 justify-center gap-2.5 sm:mt-5 short:mt-2.5">
-            <button
-              type="button"
+            <Button
+              icon={LevelsIcon}
               onClick={() => {
-                playClickSound(audioEnabled);
                 resetRun();
                 setLevelSelectorOpen(true);
               }}
-              className="retro-btn cursor-pointer px-4 py-2 text-xs font-bold tracking-wider uppercase sm:py-2.5"
             >
-              FASES
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                playClickSound(audioEnabled);
-                resetRun();
-              }}
-              className="retro-btn-primary cursor-pointer px-5 py-2 text-xs font-black tracking-wider uppercase sm:py-2.5"
-            >
-              ↺ REINTENTAR
-            </button>
+              Fases
+            </Button>
+            <Button icon={RetryIcon} isPrimary onClick={resetRun}>
+              Reintentar
+            </Button>
           </div>
         </div>
       </div>
@@ -122,8 +111,8 @@ export function ResultOverlay() {
   }
 
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/75 p-4 short:p-2">
-      <div className="retro-box flex max-h-full w-full max-w-md flex-col p-6 text-center short:max-w-lg short:p-3">
+    <div className="fixed inset-0 z-40 flex items-center veil justify-center p-4 short:p-2">
+      <div className="retro-box flex max-h-full w-full max-w-lg flex-col p-6 text-center short:max-w-lg short:p-3">
         <div className="min-h-0 flex-1 overflow-y-auto">
           {/* En móvil, título y estrellas van en la misma fila */}
           <div className="short:flex short:items-center short:justify-between short:gap-4 short:px-1">
@@ -156,7 +145,7 @@ export function ResultOverlay() {
                         : 'border-amber-900/60 bg-[#120c08] opacity-40'
                     }`}
                   >
-                    <Star
+                    <StarIcon
                       className={`${starIdx === 2 ? 'h-9 w-9 short:h-6 short:w-6' : 'h-7 w-7 short:h-5 short:w-5'} ${
                         earned
                           ? 'fill-yellow-400 text-yellow-300'
@@ -171,7 +160,7 @@ export function ResultOverlay() {
 
           {isNewRecord && (
             <div className="inline-block short:hidden bg-yellow-400 px-3 py-0.5 text-xs font-black tracking-widest text-[#120c08] uppercase">
-              ★ ¡NUEVO RÉCORD DE TIEMPO! ★
+              ¡NUEVO RÉCORD DE TIEMPO!
             </div>
           )}
 
@@ -214,40 +203,22 @@ export function ResultOverlay() {
         </div>
 
         {/* Actions: fuera del scroll para que siempre se vean */}
-        <div className="mt-5 flex shrink-0 flex-col gap-2.5 sm:flex-row sm:justify-center short:mt-2.5 short:flex-row short:justify-center">
-          <button
-            type="button"
+        <div className="mt-5 flex shrink-0 justify-center gap-2.5 short:mt-2.5">
+          <Button icon={RetryIcon} onClick={resetRun}>
+            Repetir
+          </Button>
+          <Button
+            icon={LevelsIcon}
             onClick={() => {
-              playClickSound(audioEnabled);
-              resetRun();
-            }}
-            className="retro-btn cursor-pointer px-4 py-2.5 text-xs short:py-2 font-bold tracking-wider uppercase"
-          >
-            ↺ REPETIR
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              playClickSound(audioEnabled);
               resetRun();
               setLevelSelectorOpen(true);
             }}
-            className="retro-btn cursor-pointer px-4 py-2.5 text-xs short:py-2 font-bold tracking-wider uppercase"
           >
-            FASES
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              playClickSound(audioEnabled);
-              nextLevel();
-            }}
-            className="retro-btn-primary cursor-pointer px-5 py-2.5 text-xs short:py-2 font-black tracking-wider uppercase"
-          >
-            {isLastLevel ? 'FASE 01 ▶' : 'SIGUIENTE ▶'}
-          </button>
+            Fases
+          </Button>
+          <Button icon={NextIcon} isPrimary isForward onClick={nextLevel}>
+            {isLastLevel ? 'Fase 01' : 'Siguiente'}
+          </Button>
         </div>
       </div>
     </div>

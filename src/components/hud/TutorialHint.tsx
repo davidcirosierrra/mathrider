@@ -1,16 +1,13 @@
 import { useEffect } from 'react';
 import { SEGMENT_META } from '../../core/piecewise';
-import {
-  lessonTarget,
-  lessonText,
-  TUTORIAL_LABELS,
-} from '../../core/tutorial';
+import { lessonTarget, lessonText, TUTORIAL_LABELS } from '../../core/tutorial';
 import { useCoarsePointer } from '../../hooks/useCoarsePointer';
 import { useLesson } from '../../hooks/useLesson';
 import { useEditFeedback } from '../../store/editFeedback';
 import { useGameStore } from '../../store/gameStore';
 import { skipLesson, trackTutorial, useTutorial } from '../../store/tutorial';
 import { playClickSound } from '../../utils/sound';
+import { DoneIcon } from '../ui/icons';
 
 /** Frase del tutorial. Cede el sitio a EditReadout mientras se edita. */
 export function TutorialHint() {
@@ -19,10 +16,10 @@ export function TutorialHint() {
   const lesson = useLesson();
   const isTouch = useCoarsePointer();
   const isDone = useTutorial(
-    (s) => lesson !== null && s.practiced.includes(lesson)
+    (s) => lesson !== null && s.practiced.includes(lesson),
   );
   const isEditing = useEditFeedback(
-    (s) => s.edit !== null || s.physics !== null
+    (s) => s.edit !== null || s.physics !== null,
   );
   const isPulling = useGameStore((s) => s.slingshotPull !== null);
   const isRingOpen = useGameStore((s) => s.physicsOpen);
@@ -40,11 +37,11 @@ export function TutorialHint() {
   return (
     <div
       role="status"
-      className="pointer-events-none fixed top-36 left-1/2 z-20 flex w-max max-w-[calc(100vw-13rem)] -translate-x-1/2 items-center gap-2 border-2 border-yellow-400/80 bg-black/85 py-1 pr-1 pl-3 text-sm font-bold text-yellow-300 short:top-1.5 short:ml-12 short:max-w-[calc(100vw-14.5rem)] short:text-xs"
+      className="hud-surface pointer-events-none fixed top-36 left-1/2 z-20 flex w-max max-w-[calc(100vw-13rem)] -translate-x-1/2 items-center gap-2 py-1 pr-1 pl-3 text-sm font-bold text-yellow-300 short:top-1.5 short:ml-12 short:max-w-[calc(100vw-14.5rem)] short:text-xs"
     >
       {isDone ? (
-        <span className="py-1.5 pr-2 text-emerald-300">
-          ✓ {TUTORIAL_LABELS.done}
+        <span className="flex items-center gap-1.5 py-1.5 pr-2 text-emerald-400">
+          <DoneIcon className="h-4 w-4" /> {TUTORIAL_LABELS.done}
         </span>
       ) : (
         <>

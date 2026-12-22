@@ -11,6 +11,7 @@ import {
 } from '../../core/piecewise';
 import { useGameStore } from '../../store/gameStore';
 import { playClickSound } from '../../utils/sound';
+import { KindIcon } from './KindIcon';
 
 export function CompactSlider({
   label,
@@ -124,11 +125,9 @@ export function DualRangeSlider({
 export function KindButtons({
   item,
   className = '',
-  buttonClassName = '',
 }: {
   item: EvaluatedSegment;
   className?: string;
-  buttonClassName?: string;
 }) {
   const currentLevelIndex = useGameStore((s) => s.currentLevelIndex);
   const audioEnabled = useGameStore((s) => s.audioEnabled);
@@ -136,7 +135,7 @@ export function KindButtons({
   const level = getLevelByIndex(currentLevelIndex);
 
   return (
-    <div className={`flex items-center gap-1 ${className}`}>
+    <div className={`flex items-center gap-1.5 ${className}`}>
       {level.allowedKinds.map((kind) => {
         const active = item.segment.kind === kind;
         return (
@@ -148,12 +147,9 @@ export function KindButtons({
               playClickSound(audioEnabled);
               setSegmentKind(item.index, kind);
             }}
-            className={`shrink-0 cursor-pointer border text-[10px] font-bold uppercase transition ${buttonClassName} ${
-              active
-                ? 'border-yellow-400 bg-[#4a2d16] text-yellow-300'
-                : 'border-amber-900/70 bg-[#120c08] text-amber-300/75 hover:border-amber-600'
-            }`}
+            className="retro-btn flex h-8 shrink-0 cursor-pointer items-center gap-1.5 px-2 text-[11px] font-bold uppercase [&>svg]:h-4 [&>svg]:w-4"
           >
+            <KindIcon kind={kind} />
             {SEGMENT_META[kind].label}
           </button>
         );

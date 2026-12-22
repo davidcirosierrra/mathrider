@@ -42,7 +42,7 @@ export function EquationBlock({ result }: { result: 'won' | 'failed' }) {
       </div>
       <div
         className="flex items-center justify-center gap-2"
-        style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
+        style={{ fontFamily: 'var(--font-math)' }}
       >
         <span
           className={`shrink-0 text-xs font-bold italic sm:text-sm ${tone.heading}`}

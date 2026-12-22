@@ -1,17 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react';
-import {
-  CircleHelp,
-  Home,
-  Layers,
-  Maximize2,
-  Menu,
-  Minimize2,
-  RotateCcw,
-  Undo2,
-  Volume2,
-  VolumeX,
-  X,
-} from 'lucide-react';
+import { useMemo, useState } from 'react';
 import { getLevelByIndex } from '../../core/levels';
 import { buildEvaluatedSegments } from '../../core/piecewise';
 import { TUTORIAL_LABELS } from '../../core/tutorial';
@@ -19,14 +6,27 @@ import { useFullscreen } from '../../hooks/useFullscreen';
 import { formatRecordTime, useGameStore } from '../../store/gameStore';
 import { restartTutorial } from '../../store/tutorial';
 import { getTotalScore } from '../../utils/score';
-import { playClickSound } from '../../utils/sound';
+import { Button, IconButton } from '../ui/Button';
+import {
+  CloseIcon,
+  FullscreenIcon,
+  HelpIcon,
+  HomeIcon,
+  LevelsIcon,
+  MenuIcon,
+  SoundOffIcon,
+  SoundOnIcon,
+  StarIcon,
+  StopIcon,
+  UndoIcon,
+  WindowIcon,
+} from '../ui/icons';
 import { SideMenu } from './SideMenu';
 
 /** HUD para móvil en horizontal: la escena ocupa todo y el resto flota encima. */
 export function CompactHud() {
   const status = useGameStore((s) => s.status);
   const isPulling = useGameStore((s) => s.slingshotPull !== null);
-  const audioEnabled = useGameStore((s) => s.audioEnabled);
   const segments = useGameStore((s) => s.segments);
   const selectedSegmentIndex = useGameStore((s) => s.selectedSegmentIndex);
   const canUndo = useGameStore((s) => s.segmentHistory.length > 0);
@@ -43,45 +43,30 @@ export function CompactHud() {
     <>
       <div className="pointer-events-none fixed inset-x-0 top-0 z-20 flex items-start justify-between gap-2 p-1.5 pr-[calc(6px+var(--safe-right))] pl-[calc(6px+var(--safe-left))]">
         <div className="flex shrink-0 items-center gap-2">
-          <button
-            type="button"
-            aria-label="Menú"
-            aria-expanded={menuOpen}
-            onClick={() => {
-              playClickSound(audioEnabled);
-              setMenuOpen(true);
-            }}
-            className="retro-btn pointer-events-auto flex h-10 w-10 cursor-pointer items-center justify-center"
-          >
-            <Menu className="h-5 w-5" />
-          </button>
+          <IconButton label="Menú" isFloating onClick={() => setMenuOpen(true)}>
+            <MenuIcon />
+          </IconButton>
           <StageStatus />
         </div>
 
         {isRunning ? (
-          <button
-            type="button"
-            onClick={() => {
-              playClickSound(audioEnabled);
-              resetRun();
-            }}
-            className="retro-btn-primary pointer-events-auto flex h-10 shrink-0 cursor-pointer items-center gap-1.5 px-3 text-xs font-black tracking-wider uppercase"
+          <Button
+            icon={StopIcon}
+            isPrimary
+            className="pointer-events-auto"
+            onClick={resetRun}
           >
-            <RotateCcw className="h-4 w-4" /> PARAR
-          </button>
+            Parar
+          </Button>
         ) : (
-          <button
-            type="button"
-            aria-label="Deshacer"
-            disabled={!canUndo}
-            onClick={() => {
-              playClickSound(audioEnabled);
-              undoSegments();
-            }}
-            className="retro-btn pointer-events-auto flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center disabled:opacity-40"
+          <IconButton
+            label="Deshacer"
+            isFloating
+            isDisabled={!canUndo}
+            onClick={undoSegments}
           >
-            <Undo2 className="h-5 w-5" />
-          </button>
+            <UndoIcon />
+          </IconButton>
         )}
       </div>
 
@@ -104,14 +89,15 @@ function StageStatus() {
   if (isRingOpen) return null;
 
   return (
-    <div className="flex items-baseline gap-2 text-base">
+    <div className="flex items-center gap-2 text-base">
       {!isRunning && (
         <span className="font-bold text-amber-200 [text-shadow:0_1px_3px_#000]">
           {String(level.number).padStart(2, '0')}
         </span>
       )}
+      <StarIcon className="h-4 w-4 fill-yellow-400 text-yellow-400" />
       <span className="arcade-score">
-        ★ {collectedRelics.filter(Boolean).length}/{level.collectibles.length}
+        {collectedRelics.filter(Boolean).length}/{level.collectibles.length}
       </span>
       {isRunning && (
         <span className="arcade-score">{elapsedTime.toFixed(1)}s</span>
@@ -141,7 +127,7 @@ function GameMenu({ onClose }: { onClose: () => void }) {
   ];
 
   return (
-    <div className="fixed inset-0 z-30 bg-black/50" onClick={onClose}>
+    <div className="fixed inset-0 veil z-30" onClick={onClose}>
       <div
         role="dialog"
         aria-modal="true"
@@ -154,14 +140,9 @@ function GameMenu({ onClose }: { onClose: () => void }) {
             FASE {String(level.number).padStart(2, '0')}/{levels.length} ·{' '}
             <span className="text-amber-400">{level.name}</span>
           </p>
-          <button
-            type="button"
-            aria-label="Cerrar menú"
-            onClick={onClose}
-            className="retro-btn flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center"
-          >
-            <X className="h-4 w-4" />
-          </button>
+          <IconButton label="Cerrar menú" onClick={onClose}>
+            <CloseIcon />
+          </IconButton>
         </div>
 
         <div className="grid grid-cols-3 gap-1.5 text-center">
@@ -178,80 +159,50 @@ function GameMenu({ onClose }: { onClose: () => void }) {
           ))}
         </div>
 
-        <div className="grid grid-cols-2 gap-2">
-          <MenuButton
-            icon={<Layers className="h-4 w-4" />}
-            label="Fases"
+        <div className="grid grid-cols-2 gap-2 [&>button]:px-2">
+          <Button
+            icon={LevelsIcon}
             onClick={() => {
               onClose();
               setLevelSelectorOpen(true);
             }}
-          />
-          <MenuButton
-            icon={<Home className="h-4 w-4" />}
-            label="Inicio"
+          >
+            Fases
+          </Button>
+          <Button
+            icon={HomeIcon}
             onClick={() => {
               resetRun();
               setScreen('home');
             }}
-          />
-          <MenuButton
-            icon={
-              audioEnabled ? (
-                <Volume2 className="h-4 w-4" />
-              ) : (
-                <VolumeX className="h-4 w-4" />
-              )
-            }
-            label={audioEnabled ? 'Sonido: sí' : 'Sonido: no'}
+          >
+            Inicio
+          </Button>
+          <Button
+            icon={audioEnabled ? SoundOnIcon : SoundOffIcon}
             onClick={toggleAudio}
-          />
-          <MenuButton
-            icon={<CircleHelp className="h-4 w-4" />}
-            label={TUTORIAL_LABELS.replay}
+          >
+            {audioEnabled ? 'Sonido: sí' : 'Sonido: no'}
+          </Button>
+          <Button
+            icon={HelpIcon}
             onClick={() => {
               onClose();
               restartTutorial();
             }}
-          />
+          >
+            {TUTORIAL_LABELS.replay}
+          </Button>
           {fullscreen.available && (
-            <MenuButton
-              icon={
-                fullscreen.isFullscreen ? (
-                  <Minimize2 className="h-4 w-4" />
-                ) : (
-                  <Maximize2 className="h-4 w-4" />
-                )
-              }
-              label={fullscreen.isFullscreen ? 'Ventana' : 'Pantalla'}
+            <Button
+              icon={fullscreen.isFullscreen ? WindowIcon : FullscreenIcon}
               onClick={() => void fullscreen.toggle()}
-            />
+            >
+              {fullscreen.isFullscreen ? 'Ventana' : 'Pantalla'}
+            </Button>
           )}
         </div>
       </div>
     </div>
-  );
-}
-
-function MenuButton({
-  icon,
-  label,
-  className = '',
-  onClick,
-}: {
-  icon: ReactNode;
-  label: string;
-  className?: string;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`retro-btn flex h-10 cursor-pointer items-center justify-center gap-2 px-2 text-[11px] font-bold uppercase ${className}`}
-    >
-      {icon}
-      {label}
-    </button>
   );
 }

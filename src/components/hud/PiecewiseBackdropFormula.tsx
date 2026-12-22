@@ -66,10 +66,10 @@ export function PiecewiseBackdropFormula({
     <div
       className={`pointer-events-none flex w-max items-center gap-2 select-none md:gap-3 ${
         isShort
-          ? 'absolute bottom-2 left-[calc(64px+var(--safe-left))] opacity-90 [@media(max-height:380px)]:left-[calc(104px+var(--safe-left))]'
+          ? 'absolute bottom-2 left-[calc(64px+var(--safe-left))] opacity-90 [@media(max-height:393px)]:left-[calc(104px+var(--safe-left))]'
           : 'fixed top-11 left-1/2 z-10 -translate-x-1/2 md:top-14'
       }`}
-      style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
+      style={{ fontFamily: 'var(--font-math)' }}
     >
       {/* Left "f(x) =" */}
       <div

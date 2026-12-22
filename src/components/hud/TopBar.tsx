@@ -1,18 +1,20 @@
-import {
-  CircleHelp,
-  Home,
-  Layers,
-  Maximize2,
-  Minimize2,
-  Volume2,
-  VolumeX,
-} from 'lucide-react';
 import { getLevelByIndex } from '../../core/levels';
 import { TUTORIAL_LABELS } from '../../core/tutorial';
 import { useFullscreen } from '../../hooks/useFullscreen';
 import { formatRecordTime, useGameStore } from '../../store/gameStore';
 import { restartTutorial } from '../../store/tutorial';
 import { getTotalScore } from '../../utils/score';
+import { Button, IconButton } from '../ui/Button';
+import {
+  FullscreenIcon,
+  HelpIcon,
+  HomeIcon,
+  LevelsIcon,
+  SoundOffIcon,
+  SoundOnIcon,
+  StarIcon,
+  WindowIcon,
+} from '../ui/icons';
 
 export function TopBar() {
   const levels = useGameStore((s) => s.levels);
@@ -36,7 +38,7 @@ export function TopBar() {
   const totalScore = getTotalScore(levels, completedLevels, bestRecords);
 
   return (
-    <header className="retro-hud-bar pointer-events-auto fixed inset-x-0 top-0 z-20 flex h-10 items-center justify-between gap-3 px-2.5 text-xs uppercase md:h-12 md:px-4">
+    <header className="retro-hud-bar pointer-events-auto fixed inset-x-0 top-0 z-20 flex h-12 items-center justify-between gap-3 px-2.5 text-xs uppercase md:px-4">
       {/* Left: Title + Stage */}
       <div className="flex min-w-0 items-center gap-2.5 md:gap-4">
         <span className="indy-title text-base font-black italic md:text-xl">
@@ -51,7 +53,7 @@ export function TopBar() {
       {/* Center: Classic Arcade Numeric Counters */}
       <div className="flex shrink-0 items-center gap-3 md:gap-5">
         <div className="flex items-baseline gap-1">
-          <span className="text-[10px] font-bold text-yellow-400">★</span>
+          <StarIcon className="h-3.5 w-3.5 self-center fill-yellow-400 text-yellow-400" />
           <span className="arcade-score text-sm md:text-lg">
             {collectedRelics.filter(Boolean).length}/{level.collectibles.length}
           </span>
@@ -85,68 +87,49 @@ export function TopBar() {
 
       {/* Right: Compact Retro Icon Buttons */}
       <div className="flex shrink-0 items-center gap-1 md:gap-1.5">
-        <button
-          type="button"
+        <Button
+          icon={LevelsIcon}
+          size="sm"
           onClick={() => setLevelSelectorOpen(true)}
-          title="Seleccionar fase"
-          className="retro-btn flex h-7 cursor-pointer items-center gap-1 px-2 text-[10px] font-bold md:h-8 md:gap-1.5 md:px-2.5 md:text-[11px]"
         >
-          <Layers className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline">FASES</span>
-        </button>
-
-        <button
-          type="button"
+          Fases
+        </Button>
+        <IconButton
+          label="Volver al inicio"
+          size="sm"
           onClick={() => {
             resetRun();
             setScreen('home');
           }}
-          title="Volver al inicio"
-          className="retro-btn flex h-7 w-7 cursor-pointer items-center justify-center md:h-8 md:w-8"
         >
-          <Home className="h-3.5 w-3.5" />
-        </button>
-
-        <button
-          type="button"
+          <HomeIcon />
+        </IconButton>
+        <IconButton
+          label={TUTORIAL_LABELS.replay}
+          size="sm"
           onClick={restartTutorial}
-          title={TUTORIAL_LABELS.replay}
-          aria-label={TUTORIAL_LABELS.replay}
-          className="retro-btn flex h-7 w-7 cursor-pointer items-center justify-center md:h-8 md:w-8"
         >
-          <CircleHelp className="h-3.5 w-3.5" />
-        </button>
-
-        <button
-          type="button"
+          <HelpIcon />
+        </IconButton>
+        <IconButton
+          label={audioEnabled ? 'Silenciar audio' : 'Activar audio'}
+          size="sm"
           onClick={toggleAudio}
-          title={audioEnabled ? 'Silenciar audio' : 'Activar audio'}
-          className="retro-btn flex h-7 w-7 cursor-pointer items-center justify-center md:h-8 md:w-8"
         >
-          {audioEnabled ? (
-            <Volume2 className="h-3.5 w-3.5" />
-          ) : (
-            <VolumeX className="h-3.5 w-3.5" />
-          )}
-        </button>
-
+          {audioEnabled ? <SoundOnIcon /> : <SoundOffIcon />}
+        </IconButton>
         {fullscreen.available && (
-          <button
-            type="button"
-            onClick={() => void fullscreen.toggle()}
-            title={
+          <IconButton
+            label={
               fullscreen.isFullscreen
                 ? 'Salir de pantalla completa'
                 : 'Pantalla completa'
             }
-            className="retro-btn flex h-7 w-7 cursor-pointer items-center justify-center md:h-8 md:w-8"
+            size="sm"
+            onClick={() => void fullscreen.toggle()}
           >
-            {fullscreen.isFullscreen ? (
-              <Minimize2 className="h-3.5 w-3.5" />
-            ) : (
-              <Maximize2 className="h-3.5 w-3.5" />
-            )}
-          </button>
+            {fullscreen.isFullscreen ? <WindowIcon /> : <FullscreenIcon />}
+          </IconButton>
         )}
       </div>
     </header>

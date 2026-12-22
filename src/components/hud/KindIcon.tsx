@@ -12,7 +12,7 @@ const PATHS: Record<Exclude<SegmentKind, 'custom'>, string> = {
 /** Dibujo de cada función para los botones pequeños. */
 export function KindIcon({ kind }: { kind: SegmentKind }) {
   if (kind === 'custom') {
-    return <span className="font-serif text-xs font-bold italic">f(x)</span>;
+    return <span className="font-math text-sm font-bold italic">f(x)</span>;
   }
   return (
     <svg

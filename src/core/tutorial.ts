@@ -154,7 +154,7 @@ export function lessonText(
     case 'launch':
       return 'Tira del orbe y suelta';
     case 'retry':
-      return 'Toca ↻ para repetir el mismo tiro';
+      return 'Toca el botón para repetir el mismo tiro';
     case 'edge':
       return 'Arrastra un extremo a los lados: muévelo';
     case 'shift':

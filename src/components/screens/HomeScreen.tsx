@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useGameStore, formatRecordTime } from '../../store/gameStore';
 import { getTotalScore } from '../../utils/score';
-import { playClickSound } from '../../utils/sound';
+import { Button } from '../ui/Button';
+import { LevelsIcon, StartIcon } from '../ui/icons';
 
 const HOME_BACKGROUNDS = [
   '/backgrounds/bg-sine-temple.webp',
@@ -15,7 +16,6 @@ export function HomeScreen() {
   const levels = useGameStore((s) => s.levels);
   const completedLevels = useGameStore((s) => s.completedLevels);
   const bestRecords = useGameStore((s) => s.bestRecords);
-  const audioEnabled = useGameStore((s) => s.audioEnabled);
   const setScreen = useGameStore((s) => s.setScreen);
   const setLevelSelectorOpen = useGameStore((s) => s.setLevelSelectorOpen);
 
@@ -90,33 +90,29 @@ export function HomeScreen() {
 
         {/* Arcade Menu Buttons */}
         <div className="mt-10 flex flex-col gap-3 sm:flex-row short:mt-5 short:flex-row">
-          <button
-            type="button"
-            onClick={() => {
-              playClickSound(audioEnabled);
-              setScreen('game');
-            }}
-            className="retro-btn-primary cursor-pointer px-8 py-3 text-sm short:px-5 font-black tracking-[0.18em] uppercase"
+          <Button
+            icon={StartIcon}
+            size="lg"
+            isPrimary
+            onClick={() => setScreen('game')}
           >
-            ▶ COMENZAR EXPEDICIÓN
-          </button>
-
-          <button
-            type="button"
+            Comenzar expedición
+          </Button>
+          <Button
+            icon={LevelsIcon}
+            size="lg"
             onClick={() => {
-              playClickSound(audioEnabled);
               setScreen('game');
               setLevelSelectorOpen(true);
             }}
-            className="retro-btn cursor-pointer px-6 py-3 text-sm short:px-5 font-bold tracking-[0.14em] uppercase"
           >
-            SELECCIONAR FASE
-          </button>
+            Seleccionar fase
+          </Button>
         </div>
       </main>
 
       {/* Bottom Retro Footer */}
-      <footer className="relative z-10 flex items-center justify-end border-t border-amber-900/50 bg-[#120c08]/70 py-2.5 pr-[calc(24px+var(--safe-right))] pl-[calc(24px+var(--safe-left))] text-[11px] font-bold tracking-widest text-amber-300/80 uppercase">
+      <footer className="relative z-10 flex items-center justify-end border-t-2 border-[#b88232] bg-[#120c08] py-2.5 pr-[calc(24px+var(--safe-right))] pl-[calc(24px+var(--safe-left))] text-[11px] font-bold tracking-widest text-amber-300/80 uppercase">
         <span>5 MUNDOS · 10 FASES</span>
       </footer>
     </div>

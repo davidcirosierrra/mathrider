@@ -6,7 +6,6 @@ import {
   RigidBody,
   type RapierRigidBody,
 } from '@react-three/rapier';
-import { RotateCw } from 'lucide-react';
 import * as THREE from 'three';
 import { useGameStore } from '../../store/gameStore';
 import { getLaunchX, MOBIUS_RADIUS } from '../../core/launchPad';
@@ -18,6 +17,7 @@ import {
   restitutionToBounce,
 } from '../../core/physicsControls';
 import { playFailSound, playLaunchSound, playVictorySound } from '../../utils/sound';
+import { RetryIcon } from '../ui/icons';
 import { LaunchArrows } from './LaunchArrows';
 import {
   createEngravedBronzeTexture,
@@ -287,9 +287,9 @@ export function MobiusCharacter() {
                 playLaunchSound(audioEnabled);
                 startRun();
               }}
-              className="retro-btn flex h-9 w-9 cursor-pointer items-center justify-center"
+              className="retro-btn is-floating flex h-10 w-10 cursor-pointer items-center justify-center"
             >
-              <RotateCw className="h-4 w-4" />
+              <RetryIcon className="h-5 w-5" />
             </button>
           </Html>
         )}
