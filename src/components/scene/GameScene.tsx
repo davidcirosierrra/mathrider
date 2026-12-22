@@ -54,7 +54,7 @@ export function GameScene() {
   const gravity = useGameStore((s) => s.gravity);
 
   return (
-    <div className="absolute inset-0 h-full w-full">
+    <div className="absolute inset-0 isolate h-full w-full">
       <TempleBackdrop />
       <Canvas
         shadows

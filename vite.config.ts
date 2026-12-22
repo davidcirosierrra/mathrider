@@ -9,8 +9,10 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icon.svg', 'icon-192.png', 'icon-512.png'],
       manifest: {
+        id: '/',
+        lang: 'es',
+        categories: ['games', 'education'],
         name: 'MathRider',
         short_name: 'MathRider',
         description:
@@ -20,6 +22,7 @@ export default defineConfig({
         display: 'standalone',
         orientation: 'landscape',
         start_url: '/',
+        scope: '/',
         icons: [
           {
             src: 'icon-192.png',
@@ -32,19 +35,65 @@ export default defineConfig({
             type: 'image/png',
           },
           {
-            src: 'icon-512.png',
+            src: 'icon-maskable-512.png',
             sizes: '512x512',
             type: 'image/png',
-            purpose: 'any maskable',
+            purpose: 'maskable',
+          },
+        ],
+        // Ficha de instalación: 'wide' en escritorio, 'narrow' en móvil
+        screenshots: [
+          {
+            src: 'screenshots/juego.jpg',
+            sizes: '1280x720',
+            type: 'image/jpeg',
+            form_factor: 'wide',
+            label: 'Construye el puente con funciones',
+          },
+          {
+            src: 'screenshots/portada.jpg',
+            sizes: '1280x720',
+            type: 'image/jpeg',
+            form_factor: 'wide',
+            label: 'Portada de MathRider',
+          },
+          {
+            src: 'screenshots/juego.jpg',
+            sizes: '1280x720',
+            type: 'image/jpeg',
+            form_factor: 'narrow',
+            label: 'Construye el puente con funciones',
+          },
+          {
+            src: 'screenshots/portada.jpg',
+            sizes: '1280x720',
+            type: 'image/jpeg',
+            form_factor: 'narrow',
+            label: 'Portada de MathRider',
           },
         ],
       },
       workbox: {
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
-        globPatterns: ['**/*.{js,css,html,svg,png,jpg,wasm}'],
+        cleanupOutdatedCaches: true,
+        globPatterns: ['**/*.{js,css,html,svg,png,webp,wasm}'],
       },
     }),
   ],
+  build: {
+    // Rapier incrusta su wasm en base64 (~2 MB): no se puede trocear más
+    chunkSizeWarningLimit: 2500,
+    rollupOptions: {
+      output: {
+        // Librerías en chunks propios: al publicar cambios del juego no se vuelven a descargar
+        manualChunks(id) {
+          if (id.includes('@dimforge/rapier')) return 'rapier';
+          if (id.includes('/node_modules/three/')) return 'three';
+          if (id.includes('/node_modules/mathjs/')) return 'mathjs';
+        },
+      },
+    },
+  },
   test: {
     environment: 'node',
     include: ['src/**/*.test.ts'],

@@ -42,37 +42,37 @@ export function TopBar() {
   };
 
   return (
-    <header className="retro-hud-bar pointer-events-auto fixed inset-x-0 top-0 z-20 flex h-10 items-center justify-between px-2.5 text-xs uppercase md:h-12 md:px-4">
+    <header className="retro-hud-bar pointer-events-auto fixed inset-x-0 top-0 z-20 flex h-10 items-center justify-between gap-3 px-2.5 text-xs uppercase md:h-12 md:px-4 short:h-10">
       {/* Left: Title + Stage */}
-      <div className="flex items-center gap-2.5 md:gap-4">
-        <span className="indy-title text-base font-black italic md:text-xl">
+      <div className="flex min-w-0 items-center gap-2.5 md:gap-4 short:gap-2.5">
+        <span className="indy-title text-base font-black italic md:text-xl short:text-base">
           MATHRIDER
         </span>
-        <span className="hidden border-l border-amber-800/70 pl-2.5 font-bold tracking-wider text-amber-200 sm:inline md:pl-3">
+        <span className="hidden truncate border-l border-amber-800/70 pl-2.5 font-bold tracking-wider text-amber-200 sm:inline md:pl-3">
           FASE {String(level.number).padStart(2, '0')}/{levels.length} ·{' '}
           <span className="text-amber-400">{level.name}</span>
         </span>
       </div>
 
       {/* Center: Classic Arcade Numeric Counters */}
-      <div className="flex items-center gap-3 md:gap-5">
+      <div className="flex shrink-0 items-center gap-3 md:gap-5 short:gap-3">
         <div className="flex items-baseline gap-1">
           <span className="text-[10px] font-bold text-yellow-400">★</span>
-          <span className="arcade-score text-sm md:text-lg">
+          <span className="arcade-score text-sm md:text-lg short:text-sm">
             {collectedRelics.filter(Boolean).length}/{level.collectibles.length}
           </span>
         </div>
 
         <div className="flex items-baseline gap-1">
           <span className="text-[10px] font-bold text-amber-400/80">PTS</span>
-          <span className="arcade-score text-sm md:text-lg">
+          <span className="arcade-score text-sm md:text-lg short:text-sm">
             {String(totalScore).padStart(6, '0')}
           </span>
         </div>
 
         <div className="hidden items-baseline gap-1 md:flex">
           <span className="text-[10px] font-bold text-amber-400/80">INT</span>
-          <span className="arcade-score text-sm md:text-lg">
+          <span className="arcade-score text-sm md:text-lg short:text-sm">
             {String(attempts).padStart(2, '0')}
           </span>
         </div>
@@ -81,7 +81,7 @@ export function TopBar() {
           <span className="text-[10px] font-bold text-amber-400/80">
             {status === 'running' ? 'TIEMPO' : 'RÉCORD'}
           </span>
-          <span className="arcade-score text-sm md:text-lg">
+          <span className="arcade-score text-sm md:text-lg short:text-sm">
             {status === 'running'
               ? `${elapsedTime.toFixed(1)}s`
               : formatRecordTime(bestTime)}
@@ -90,7 +90,7 @@ export function TopBar() {
       </div>
 
       {/* Right: Compact Retro Icon Buttons */}
-      <div className="flex items-center gap-1 md:gap-1.5">
+      <div className="flex shrink-0 items-center gap-1 md:gap-1.5">
         <button
           type="button"
           onClick={() => setLevelSelectorOpen(true)}

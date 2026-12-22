@@ -8,7 +8,7 @@ export function OrientationGuard() {
       aria-modal="true"
       aria-label="Gira tu dispositivo a horizontal"
     >
-      <div className="retro-box flex w-full max-w-sm flex-col items-center px-6 py-8 text-center">
+      <div className="retro-box flex max-h-full w-full max-w-sm flex-col items-center overflow-y-auto px-6 py-8 text-center">
         <div className="relative mb-5 flex h-20 w-20 items-center justify-center border-2 border-amber-600/80 bg-[#1a110a] shadow-[3px_3px_0_#000]">
           <Smartphone className="phone-rotate-icon h-11 w-11 text-yellow-400" />
           <RotateCw className="absolute -right-2 -bottom-2 h-6 w-6 border border-amber-500 bg-[#3d2514] p-1 text-amber-200" />

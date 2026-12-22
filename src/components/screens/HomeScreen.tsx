@@ -3,11 +3,11 @@ import { useGameStore, formatRecordTime } from '../../store/gameStore';
 import { playClickSound } from '../../utils/sound';
 
 const HOME_BACKGROUNDS = [
-  '/backgrounds/bg-sine-temple.jpg',
-  '/backgrounds/bg-fractal-jungle.jpg',
-  '/backgrounds/bg-gravity-chamber.jpg',
-  '/backgrounds/bg-infinite-bridge.jpg',
-  '/backgrounds/bg-chaos-ruins.jpg',
+  '/backgrounds/bg-sine-temple.webp',
+  '/backgrounds/bg-fractal-jungle.webp',
+  '/backgrounds/bg-gravity-chamber.webp',
+  '/backgrounds/bg-infinite-bridge.webp',
+  '/backgrounds/bg-chaos-ruins.webp',
 ];
 
 export function HomeScreen() {
@@ -40,7 +40,7 @@ export function HomeScreen() {
   }, 0);
 
   return (
-    <div className="relative flex h-screen w-screen flex-col justify-between overflow-hidden bg-[#120c08] text-[#f5e6c8]">
+    <div className="relative flex h-dvh w-full flex-col justify-between overflow-hidden bg-[#120c08] text-[#f5e6c8]">
       {/* Animated Temple Backgrounds Carousel */}
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
         {HOME_BACKGROUNDS.map((src, idx) => (
@@ -88,19 +88,19 @@ export function HomeScreen() {
 
       {/* Center Title Screen */}
       <main className="relative z-10 mx-auto flex w-full max-w-2xl flex-col items-center px-6 text-center">
-        <h1 className="indy-title text-6xl font-black uppercase italic sm:text-8xl">
+        <h1 className="indy-title text-6xl font-black uppercase italic sm:text-8xl short:text-6xl">
           MATHRIDER
         </h1>
 
         {/* Arcade Menu Buttons */}
-        <div className="mt-10 flex flex-col gap-3 sm:flex-row">
+        <div className="mt-10 flex flex-col gap-3 sm:flex-row short:mt-5 short:flex-row">
           <button
             type="button"
             onClick={() => {
               playClickSound(audioEnabled);
               setScreen('game');
             }}
-            className="retro-btn-primary cursor-pointer px-8 py-3 text-sm font-black tracking-[0.18em] uppercase"
+            className="retro-btn-primary cursor-pointer px-8 py-3 text-sm short:px-5 font-black tracking-[0.18em] uppercase"
           >
             ▶ COMENZAR EXPEDICIÓN
           </button>
@@ -112,7 +112,7 @@ export function HomeScreen() {
               setScreen('game');
               setLevelSelectorOpen(true);
             }}
-            className="retro-btn cursor-pointer px-6 py-3 text-sm font-bold tracking-[0.14em] uppercase"
+            className="retro-btn cursor-pointer px-6 py-3 text-sm short:px-5 font-bold tracking-[0.14em] uppercase"
           >
             SELECCIONAR FASE
           </button>

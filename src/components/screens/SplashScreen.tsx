@@ -19,7 +19,7 @@ export function SplashScreen() {
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') setScreen('home');
       }}
-      className="flex h-screen w-screen cursor-pointer flex-col items-center justify-center bg-[#120c08] p-6 text-center"
+      className="flex h-dvh w-full cursor-pointer flex-col items-center justify-center bg-[#120c08] p-6 text-center"
       style={{
         backgroundImage:
           'radial-gradient(circle at 50% 45%, #3a2312 0%, #160d07 65%, #090503 100%)',
@@ -30,12 +30,12 @@ export function SplashScreen() {
           — UNA AVENTURA MATEMÁTICA —
         </p>
 
-        <h1 className="indy-title text-6xl font-black uppercase italic sm:text-8xl">
+        <h1 className="indy-title text-6xl font-black uppercase italic sm:text-8xl short:text-6xl">
           MATHRIDER
         </h1>
 
         {/* Retro loading bar */}
-        <div className="mt-10 h-3 w-64 border-2 border-[#c98f3a] bg-[#0a0604] p-0.5 shadow-[3px_3px_0_#000]">
+        <div className="mt-10 h-3 shrink-0 short:mt-6 w-64 border-2 border-[#c98f3a] bg-[#0a0604] p-0.5 shadow-[3px_3px_0_#000]">
           <div className="h-full w-full animate-pulse bg-gradient-to-r from-amber-600 via-yellow-400 to-orange-500" />
         </div>
 

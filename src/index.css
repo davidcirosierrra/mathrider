@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Móvil en horizontal: hay ancho de sobra (activa sm:/md:) pero muy poco alto */
+@custom-variant short (@media (max-height: 500px));
+
 @layer base {
   html,
   body,

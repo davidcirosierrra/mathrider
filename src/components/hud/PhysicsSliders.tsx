@@ -22,13 +22,13 @@ function VerticalTranslucentSlider({
   return (
     <div
       onDoubleClick={onReset}
-      className="flex flex-col items-center gap-1.5 border border-amber-500/45 bg-black/45 px-2 py-2 backdrop-blur-[2px] select-none"
+      className="flex flex-col items-center gap-1.5 border border-amber-500/45 bg-black/45 px-2 py-2 short:gap-1 short:py-1 backdrop-blur-[2px] select-none"
       title="Doble toque para restaurar"
     >
       <span className="text-[9px] font-black tracking-wider text-amber-200/90 uppercase">
         {label}
       </span>
-      <div className="relative flex h-28 w-6 items-center justify-center sm:h-36">
+      <div className="relative flex h-28 w-6 items-center justify-center sm:h-36 short:h-24">
         <input
           aria-label={label}
           type="range"
@@ -37,7 +37,7 @@ function VerticalTranslucentSlider({
           step={step}
           value={value}
           onChange={(e) => onChange(parseFloat(e.target.value))}
-          className="mr-slider w-28 -rotate-90 sm:w-36"
+          className="mr-slider w-28! shrink-0 -rotate-90 sm:w-36! short:w-24!"
         />
       </div>
       <span className="font-mono text-[10px] font-bold text-yellow-300">
@@ -61,7 +61,7 @@ export function PhysicsSliders() {
   const level = getLevelByIndex(currentLevelIndex);
 
   return (
-    <aside className="pointer-events-auto fixed top-14 left-3 z-20 flex gap-2 sm:top-16 sm:left-4">
+    <aside className="pointer-events-auto fixed top-14 left-3 z-20 flex gap-2 sm:top-16 sm:left-4 short:top-12">
       <VerticalTranslucentSlider
         label="Rebote"
         value={restitution}

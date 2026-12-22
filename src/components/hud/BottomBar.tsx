@@ -161,10 +161,10 @@ export function BottomBar() {
   }, [activeEval, activeMeta]);
 
   return (
-    <footer className="pointer-events-none fixed inset-x-0 bottom-0 z-20 flex justify-center px-1.5 pb-1 md:px-3 md:pb-3">
+    <footer className="pointer-events-none fixed inset-x-0 bottom-0 z-20 flex justify-center px-1.5 pb-1 md:px-3 md:pb-3 short:pb-1">
       <div className="retro-box pointer-events-auto w-full max-w-4xl">
         {/* Top Dock Strip: Tabs + Segment Selector + Primary Actions */}
-        <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-amber-800/70 bg-[#1a110a] px-2 py-1 md:gap-2 md:px-3 md:py-1.5">
+        <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-amber-800/70 bg-[#1a110a] px-2 py-1 md:gap-2 md:px-3 md:py-1.5 short:py-1">
           <div className="flex items-center gap-1">
             <span className="border border-yellow-400 bg-[#3d2514] px-2 py-0.5 text-[10px] font-black tracking-wider text-yellow-300 uppercase md:px-3 md:py-1 md:text-[11px]">
               TRAMOS f(x)
@@ -234,10 +234,10 @@ export function BottomBar() {
         </div>
 
         {/* Active Tab Body */}
-        <div className="px-2 py-1.5 md:px-3.5 md:py-2.5">
+        <div className="px-2 py-1.5 md:px-3.5 md:py-2.5 short:py-1.5">
           {activeSeg && activeEval && (
             <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:gap-3">
-              <div className="flex-1 space-y-1.5 md:space-y-2">
+              <div className="flex-1 space-y-1.5 md:space-y-2 short:space-y-1">
                 {/* Function Kind Selector + Formula Display/Input */}
                 <div className="flex flex-wrap items-center gap-1.5">
                   <div className="flex flex-wrap items-center gap-1">
