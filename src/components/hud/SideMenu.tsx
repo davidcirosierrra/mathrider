@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
-import { getLevelByIndex } from '../../core/levels';
 import { SEGMENT_META, type EvaluatedSegment } from '../../core/piecewise';
 import { flashKind, useEditFeedback } from '../../store/editFeedback';
-import { useGameStore } from '../../store/gameStore';
+import { useCurrentLevel, useGameStore } from '../../store/gameStore';
 import { IconButton } from '../ui/Button';
 import { SlidersIcon } from '../ui/icons';
 import { KindIcon } from './KindIcon';
@@ -10,7 +9,6 @@ import { CustomExprInput, SegmentSliders } from './SegmentControls';
 
 /** Menú del tramo en móvil: funciones siempre a la vista y ajustes plegados. */
 export function SideMenu({ item }: { item: EvaluatedSegment }) {
-  const currentLevelIndex = useGameStore((s) => s.currentLevelIndex);
   const equationError = useGameStore((s) => s.equationError);
   const setSegmentKind = useGameStore((s) => s.setSegmentKind);
   const [slidersOpen, setSlidersOpen] = useState(false);
@@ -25,7 +23,7 @@ export function SideMenu({ item }: { item: EvaluatedSegment }) {
   );
 
   const { segment, index } = item;
-  const { allowedKinds } = getLevelByIndex(currentLevelIndex);
+  const { allowedKinds } = useCurrentLevel();
   const isCustom = segment.kind === 'custom';
   const hasSliders = segment.kind !== 'gap';
   const showSliders = slidersOpen && hasSliders;

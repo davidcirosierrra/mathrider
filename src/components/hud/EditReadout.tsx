@@ -1,4 +1,4 @@
-import { pullToLaunch } from '../../core/physicsControls';
+import { LAUNCH_BOOST, pullToLaunch } from '../../core/physicsControls';
 import { formatShift, SEGMENT_META } from '../../core/piecewise';
 import { useEditFeedback } from '../../store/editFeedback';
 import { useGameStore } from '../../store/gameStore';
@@ -16,7 +16,7 @@ export function LaunchReadout() {
   return (
     <div className={`${BOX} text-cyan-200`}>
       {launch
-        ? `${launch.speed.toFixed(1)} m/s${degrees ? ` · ${degrees}°` : ''}`
+        ? `${(launch.speed + LAUNCH_BOOST).toFixed(1)} m/s${degrees ? ` · ${degrees}°` : ''}`
         : 'Soltar = cancelar'}
     </div>
   );

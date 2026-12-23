@@ -1,9 +1,6 @@
-import { useMemo } from 'react';
-import {
-  buildEvaluatedSegments,
-  formatSegmentFormula,
-} from '../../core/piecewise';
+import { evaluateSegments, formatSegmentFormula } from '../../core/piecewise';
 import { useGameStore } from '../../store/gameStore';
+import { CurlyBrace } from '../ui/CurlyBrace';
 
 const TONES = {
   won: {
@@ -28,7 +25,7 @@ const TONES = {
 export function EquationBlock({ result }: { result: 'won' | 'failed' }) {
   const segments = useGameStore((s) => s.segments);
   const activeRunSegmentIndex = useGameStore((s) => s.activeRunSegmentIndex);
-  const evaluated = useMemo(() => buildEvaluatedSegments(segments), [segments]);
+  const evaluated = evaluateSegments(segments);
   const tone = TONES[result];
 
   return (
@@ -50,19 +47,7 @@ export function EquationBlock({ result }: { result: 'won' | 'failed' }) {
           f(x) =
         </span>
         <div className={`relative w-3 shrink-0 self-stretch ${tone.brace}`}>
-          <svg
-            viewBox="0 0 18 100"
-            preserveAspectRatio="none"
-            className="absolute inset-0 h-full w-full"
-          >
-            <path
-              d="M 16 2 C 8 2, 8 12, 8 26 L 8 40 C 8 47, 5 50, 2 50 C 5 50, 8 53, 8 60 L 8 74 C 8 88, 8 98, 16 98"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.4"
-              strokeLinecap="round"
-            />
-          </svg>
+          <CurlyBrace />
         </div>
         <div className="flex min-w-0 flex-col gap-0.5">
           {evaluated.map((item) => (

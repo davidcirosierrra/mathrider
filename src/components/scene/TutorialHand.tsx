@@ -5,8 +5,7 @@ import {
   getRingBase,
   getWeightAnchor,
 } from '../../core/launchPad';
-import { getLevelByIndex } from '../../core/levels';
-import { buildEvaluatedSegments } from '../../core/piecewise';
+import { evaluateSegments } from '../../core/piecewise';
 import {
   gravityToWeightDrop,
   restitutionToBounce,
@@ -14,7 +13,7 @@ import {
 import { lessonTarget } from '../../core/tutorial';
 import { useCoarsePointer } from '../../hooks/useCoarsePointer';
 import { useHandLesson } from '../../hooks/useLesson';
-import { useGameStore } from '../../store/gameStore';
+import { useCurrentLevel, useGameStore } from '../../store/gameStore';
 import { TutorialCue } from '../hud/TutorialCue';
 
 /** Mano del tutorial sobre el tramo o el orbe; la del giroscopio va en su botón. */
@@ -26,7 +25,7 @@ export function TutorialHand() {
   const gravity = useGameStore((s) => s.gravity);
   const restitution = useGameStore((s) => s.restitution);
   const isRingOpen = useGameStore((s) => s.physicsOpen);
-  const levelIndex = useGameStore((s) => s.currentLevelIndex);
+  const level = useCurrentLevel();
 
   if (!lesson || lesson === 'camera') return null;
   // Con ratón, la frecuencia se cambia en el panel y no en el puente
@@ -35,19 +34,16 @@ export function TutorialHand() {
   let position: [number, number, number];
   const target = lessonTarget(lesson, segments, selectedIndex);
   if (lesson === 'gravity') {
-    const anchor = getWeightAnchor(getLevelByIndex(levelIndex));
+    const anchor = getWeightAnchor(level);
     position = [anchor.x, anchor.y - gravityToWeightDrop(gravity), 0];
   } else if (lesson === 'bounce' && isRingOpen) {
-    const level = getLevelByIndex(levelIndex);
     const y = getRingBase(level) + restitutionToBounce(restitution);
     position = [getLaunchX(level), y, 0];
   } else if (target === null) {
-    const level = getLevelByIndex(levelIndex);
     const y = getLaunchY(level) + (lesson === 'retry' ? 1.3 : 0);
     position = [getLaunchX(level), y, 0];
   } else {
-    const { segment, evaluate, anchorY } =
-      buildEvaluatedSegments(segments)[target]!;
+    const { segment, evaluate, anchorY } = evaluateSegments(segments)[target]!;
     const along = lesson === 'edge' ? 0.85 : 0.5;
     const x = segment.xStart + (segment.xEnd - segment.xStart) * along;
     position = [x, evaluate(x) ?? anchorY, 0];

@@ -1,5 +1,5 @@
 import {
-  buildEvaluatedSegments,
+  evaluateSegments,
   canShift,
   getOrigin,
   SEGMENT_META,
@@ -81,7 +81,7 @@ export function lessonTarget(
         find((seg) => hasParam(seg, 'a'))
       );
     case 'shift': {
-      const shiftable = buildEvaluatedSegments(segments)
+      const shiftable = evaluateSegments(segments)
         .filter(canShift)
         .map((item) => item.segment);
       // En una recta no se distingue de cambiar la altura

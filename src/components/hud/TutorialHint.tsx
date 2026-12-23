@@ -23,7 +23,6 @@ export function TutorialHint() {
   );
   const isPulling = useGameStore((s) => s.slingshotPull !== null);
   const isRingOpen = useGameStore((s) => s.physicsOpen);
-  const audioEnabled = useGameStore((s) => s.audioEnabled);
   const secondLabel = useGameStore((s) => {
     const index = lessonTarget('second', s.segments, s.selectedSegmentIndex);
     const kind = index === null ? 'sin' : s.segments[index]!.kind;
@@ -49,7 +48,7 @@ export function TutorialHint() {
           <button
             type="button"
             onClick={() => {
-              playClickSound(audioEnabled);
+              playClickSound();
               skipLesson(lesson);
             }}
             className="pointer-events-auto shrink-0 cursor-pointer px-2 py-2 text-[11px] text-amber-200/90 underline underline-offset-2 hover:text-yellow-200"

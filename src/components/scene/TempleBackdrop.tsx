@@ -1,9 +1,8 @@
-import { getLevelByIndex, WORLDS } from '../../core/levels';
-import { useGameStore } from '../../store/gameStore';
+import { WORLDS } from '../../core/levels';
+import { useCurrentLevel } from '../../store/gameStore';
 
 export function TempleBackdrop() {
-  const currentLevelIndex = useGameStore((s) => s.currentLevelIndex);
-  const level = getLevelByIndex(currentLevelIndex);
+  const level = useCurrentLevel();
   const bgUrl = WORLDS[level.worldId].background;
 
   return (

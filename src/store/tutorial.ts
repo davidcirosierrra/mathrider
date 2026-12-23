@@ -10,6 +10,7 @@ import {
 import { useCameraView } from './cameraView';
 import { useEditFeedback } from './editFeedback';
 import { useGameStore, type GameState } from './gameStore';
+import { readStored, writeStored } from './storage';
 
 const STORAGE_KEY = 'mathrider_tutorial_v1';
 /** Lo que se ve «¡Bien!» antes de pasar a lo siguiente. */
@@ -28,29 +29,19 @@ interface TutorialState {
 }
 
 function loadSeen(): LessonId[] {
-  try {
-    const raw = globalThis.localStorage?.getItem(STORAGE_KEY);
-    if (raw) {
-      const { seen } = JSON.parse(raw) as { seen?: unknown };
-      if (Array.isArray(seen)) {
-        return ALL_LESSONS.filter((id) => seen.includes(id));
-      }
-    }
-  } catch {
-    // Sin almacenamiento o dañado: como si fuera la primera vez
+  const saved = readStored(STORAGE_KEY);
+  if (typeof saved === 'object' && saved !== null && 'seen' in saved) {
+    const seen: unknown = saved.seen;
+    if (Array.isArray(seen))
+      return ALL_LESSONS.filter((id) => seen.includes(id));
   }
   // Quien ya había superado fases antes del tutorial no lo necesita
-  const hasProgress =
-    Object.keys(useGameStore.getState().completedLevels).length > 0;
+  const hasProgress = Object.keys(useGameStore.getState().progress).length > 0;
   return hasProgress ? [...ALL_LESSONS] : [];
 }
 
 function saveSeen(seen: LessonId[]): void {
-  try {
-    globalThis.localStorage?.setItem(STORAGE_KEY, JSON.stringify({ seen }));
-  } catch {
-    // Cuota o modo privado: el tutorial volverá a salir
-  }
+  writeStored(STORAGE_KEY, { seen });
 }
 
 export const useTutorial = create<TutorialState>(() => ({

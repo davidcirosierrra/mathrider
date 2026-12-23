@@ -1,10 +1,12 @@
-import { getLevelByIndex } from '../../core/levels';
+import { LEVELS } from '../../core/levels';
 import { TUTORIAL_LABELS } from '../../core/tutorial';
 import { useFullscreen } from '../../hooks/useFullscreen';
-import { formatRecordTime, useGameStore } from '../../store/gameStore';
+import { useCurrentLevel, useGameStore } from '../../store/gameStore';
+import { formatRecordTime } from '../../utils/format';
 import { restartTutorial } from '../../store/tutorial';
-import { getTotalScore } from '../../utils/score';
+import { getTotalScore } from '../../core/progress';
 import { Button, IconButton } from '../ui/Button';
+import { RunTime } from './RunTime';
 import {
   FullscreenIcon,
   HelpIcon,
@@ -17,13 +19,9 @@ import {
 } from '../ui/icons';
 
 export function TopBar() {
-  const levels = useGameStore((s) => s.levels);
-  const currentLevelIndex = useGameStore((s) => s.currentLevelIndex);
   const attempts = useGameStore((s) => s.attempts);
-  const elapsedTime = useGameStore((s) => s.elapsedTime);
   const status = useGameStore((s) => s.status);
-  const bestRecords = useGameStore((s) => s.bestRecords);
-  const completedLevels = useGameStore((s) => s.completedLevels);
+  const progress = useGameStore((s) => s.progress);
   const collectedRelics = useGameStore((s) => s.collectedRelics);
   const audioEnabled = useGameStore((s) => s.audioEnabled);
   const toggleAudio = useGameStore((s) => s.toggleAudio);
@@ -32,10 +30,10 @@ export function TopBar() {
   const resetRun = useGameStore((s) => s.resetRun);
   const fullscreen = useFullscreen();
 
-  const level = getLevelByIndex(currentLevelIndex);
-  const bestTime = bestRecords[level.id];
+  const level = useCurrentLevel();
+  const bestTime = progress[level.id]?.time;
 
-  const totalScore = getTotalScore(levels, completedLevels, bestRecords);
+  const totalScore = getTotalScore(progress);
 
   return (
     <header className="retro-hud-bar pointer-events-auto fixed inset-x-0 top-0 z-20 flex h-12 items-center justify-between gap-3 px-2.5 text-xs uppercase md:px-4">
@@ -45,7 +43,7 @@ export function TopBar() {
           MATHRIDER
         </span>
         <span className="hidden truncate border-l border-amber-800/70 pl-2.5 font-bold tracking-wider text-amber-200 sm:inline md:pl-3">
-          FASE {String(level.number).padStart(2, '0')}/{levels.length} ·{' '}
+          FASE {String(level.number).padStart(2, '0')}/{LEVELS.length} ·{' '}
           <span className="text-amber-400">{level.name}</span>
         </span>
       </div>
@@ -78,9 +76,7 @@ export function TopBar() {
             {status === 'running' ? 'TIEMPO' : 'RÉCORD'}
           </span>
           <span className="arcade-score text-sm md:text-lg">
-            {status === 'running'
-              ? `${elapsedTime.toFixed(1)}s`
-              : formatRecordTime(bestTime)}
+            {status === 'running' ? <RunTime /> : formatRecordTime(bestTime)}
           </span>
         </div>
       </div>

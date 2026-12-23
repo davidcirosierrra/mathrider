@@ -1,4 +1,4 @@
-import { compileMathExpression } from './mathEngine';
+import { compileMathExpression, isMathEngineReady } from './mathEngine';
 
 export type SegmentKind =
   'line' | 'sin' | 'cos' | 'parabola' | 'tanh' | 'gap' | 'custom';
@@ -226,70 +226,90 @@ function evalLocalShape(seg: SegmentDef, u: number): number {
   }
 }
 
-export function buildEvaluatedSegments(
-  segments: SegmentDef[]
-): EvaluatedSegment[] {
-  const result: EvaluatedSegment[] = [];
+/** Una función Libre que no existe en ningún punto de su tramo. */
+function domainError(
+  { xStart, xEnd }: SegmentDef,
+  evaluate: (x: number) => number | null
+): string | null {
+  const steps = 12;
+  for (let i = 0; i <= steps; i++) {
+    if (evaluate(xStart + ((xEnd - xStart) * i) / steps) !== null) return null;
+  }
+  return 'La función no existe entre los extremos de este tramo.';
+}
 
-  for (let i = 0; i < segments.length; i++) {
-    const seg = segments[i]!;
-    const needsAnchorSlider = seg.kind !== 'gap';
-    const anchorY: number = seg.y0;
+function evaluateSegment(segment: SegmentDef, index: number): EvaluatedSegment {
+  const { kind, xEnd, y0: anchorY } = segment;
+  const base = { segment, index, anchorY };
 
-    if (seg.kind === 'gap') {
-      result.push({
-        segment: seg,
-        index: i,
-        anchorY,
-        endY: anchorY,
-        needsAnchorSlider: false,
-        error: null,
-        evaluate: () => null,
-      });
-      continue;
-    }
-
-    if (seg.kind === 'custom') {
-      const compiled = compileMathExpression(seg.customExpr);
-      const fn: ((x: number) => number) | null = compiled.ok
-        ? compiled.evaluate
-        : null;
-      const evalFn = (x: number): number | null => {
-        if (!fn) return anchorY;
-        const val = fn(x - seg.exprX0);
-        return Number.isFinite(val) ? val + anchorY : null;
-      };
-      const endVal = evalFn(seg.xEnd);
-      const endY: number = endVal !== null ? endVal : anchorY;
-      result.push({
-        segment: seg,
-        index: i,
-        anchorY,
-        endY,
-        needsAnchorSlider,
-        error: compiled.ok ? null : compiled.error,
-        evaluate: evalFn,
-      });
-      continue;
-    }
-
-    const evalFn = (x: number): number => {
-      const u = x - seg.x0;
-      return anchorY + evalLocalShape(seg, u);
-    };
-    const endY = evalFn(seg.xEnd);
-    result.push({
-      segment: seg,
-      index: i,
-      anchorY,
-      endY,
-      needsAnchorSlider,
+  if (kind === 'gap') {
+    return {
+      ...base,
+      endY: anchorY,
+      needsAnchorSlider: false,
       error: null,
-      evaluate: evalFn,
-    });
+      evaluate: () => null,
+    };
   }
 
-  return result;
+  if (kind === 'custom') {
+    const compiled = compileMathExpression(segment.customExpr);
+    const evaluate = (x: number): number | null => {
+      if (!compiled.ok) return anchorY;
+      const value = compiled.evaluate(x - segment.exprX0);
+      return Number.isFinite(value) ? value + anchorY : null;
+    };
+    return {
+      ...base,
+      endY: evaluate(xEnd) ?? anchorY,
+      needsAnchorSlider: true,
+      error: compiled.ok ? domainError(segment, evaluate) : compiled.error,
+      evaluate,
+    };
+  }
+
+  const evaluate = (x: number) =>
+    anchorY + evalLocalShape(segment, x - segment.x0);
+  return {
+    ...base,
+    endY: evaluate(xEnd),
+    needsAnchorSlider: true,
+    error: null,
+    evaluate,
+  };
+}
+
+const bySegment = new WeakMap<SegmentDef, EvaluatedSegment>();
+const byBridge = new WeakMap<SegmentDef[], EvaluatedSegment[]>();
+
+/**
+ * Tramos listos para evaluar. Los tramos son inmutables, así que se recuerdan:
+ * el mismo puente da la misma lista, y al editar un tramo los demás conservan
+ * su objeto (y con él, su malla).
+ */
+export function evaluateSegments(segments: SegmentDef[]): EvaluatedSegment[] {
+  const known = byBridge.get(segments);
+  if (known) return known;
+  // Lo calculado mientras se carga mathjs es provisional
+  const isFinal = ({ kind }: SegmentDef) =>
+    kind !== 'custom' || isMathEngineReady();
+  const evaluated = segments.map((segment, index) => {
+    const cached = bySegment.get(segment);
+    if (cached?.index === index) return cached;
+    const item = evaluateSegment(segment, index);
+    if (isFinal(segment)) bySegment.set(segment, item);
+    return item;
+  });
+  if (segments.every(isFinal)) byBridge.set(segments, evaluated);
+  return evaluated;
+}
+
+/** Tramo que hay en x, o -1 si es un hueco entre tramos. */
+export function findSegmentAt(segments: SegmentDef[], x: number): number {
+  const last = segments.length - 1;
+  return segments.findIndex(
+    (seg, i) => x >= seg.xStart && (i === last ? x <= seg.xEnd : x < seg.xEnd)
+  );
 }
 
 export function evaluatePiecewiseAt(

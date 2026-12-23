@@ -3,10 +3,10 @@ import { Canvas, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import { Physics } from '@react-three/rapier';
 import * as THREE from 'three';
-import { getLevelByIndex } from '../../core/levels';
+import { PHYSICS_STEP } from '../../core/run';
 import { SHORT_SCREEN_PX, useShortScreen } from '../../hooks/useShortScreen';
 import { useCameraView } from '../../store/cameraView';
-import { useGameStore } from '../../store/gameStore';
+import { useCurrentLevel, useGameStore } from '../../store/gameStore';
 import { PiecewiseBackdropFormula } from '../hud/PiecewiseBackdropFormula';
 import { Collectibles } from './Collectibles';
 import { FloatingIslands } from './FloatingIslands';
@@ -27,8 +27,7 @@ const MAX_AZIMUTH = Math.PI * 0.28;
 function ResponsiveCameraRig() {
   const { camera, size } = useThree();
   const controlsRef = useRef<ComponentRef<typeof OrbitControls> | null>(null);
-  const currentLevelIndex = useGameStore((s) => s.currentLevelIndex);
-  const level = getLevelByIndex(currentLevelIndex);
+  const level = useCurrentLevel();
 
   useEffect(() => {
     const span = level.domain[1] - level.domain[0];
@@ -159,7 +158,7 @@ export function GameScene() {
         />
 
         <Suspense fallback={null}>
-          <Physics gravity={[0, -gravity, 0]}>
+          <Physics gravity={[0, -gravity, 0]} timeStep={PHYSICS_STEP}>
             <FloatingIslands />
             <GravityWeight />
             <BounceRing />

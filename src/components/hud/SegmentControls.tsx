@@ -1,6 +1,4 @@
 import { clamp } from '../../core/math';
-import { getBridgeDomain } from '../../core/launchPad';
-import { getLevelByIndex } from '../../core/levels';
 import {
   canShift,
   fmtSigned,
@@ -10,7 +8,8 @@ import {
   SEGMENT_META,
   type EvaluatedSegment,
 } from '../../core/piecewise';
-import { useGameStore } from '../../store/gameStore';
+import { useCurrentLevel, useGameStore } from '../../store/gameStore';
+import { getSegmentLimits } from '../../store/slices/bridgeSlice';
 import { playClickSound } from '../../utils/sound';
 import { KindIcon } from './KindIcon';
 
@@ -130,10 +129,8 @@ export function KindButtons({
   item: EvaluatedSegment;
   className?: string;
 }) {
-  const currentLevelIndex = useGameStore((s) => s.currentLevelIndex);
-  const audioEnabled = useGameStore((s) => s.audioEnabled);
   const setSegmentKind = useGameStore((s) => s.setSegmentKind);
-  const level = getLevelByIndex(currentLevelIndex);
+  const level = useCurrentLevel();
 
   return (
     <div className={`flex items-center gap-1.5 ${className}`}>
@@ -145,7 +142,7 @@ export function KindButtons({
             type="button"
             aria-pressed={active}
             onClick={() => {
-              playClickSound(audioEnabled);
+              playClickSound();
               setSegmentKind(item.index, kind);
             }}
             className="retro-btn flex h-8 shrink-0 cursor-pointer items-center gap-1.5 px-2 text-[11px] font-bold uppercase [&>svg]:h-4 [&>svg]:w-4"
@@ -199,15 +196,14 @@ export function SegmentSliders({
   item: EvaluatedSegment;
   isVertical?: boolean;
 }) {
-  const currentLevelIndex = useGameStore((s) => s.currentLevelIndex);
   const segments = useGameStore((s) => s.segments);
   const setSegmentParam = useGameStore((s) => s.setSegmentParam);
   const setSegmentBounds = useGameStore((s) => s.setSegmentBounds);
   const setSegmentOrigin = useGameStore((s) => s.setSegmentOrigin);
 
   const { segment, index } = item;
-  const level = getLevelByIndex(currentLevelIndex);
-  const [domainMin, domainMax] = getBridgeDomain(level);
+  const level = useCurrentLevel();
+  const [min, max] = getSegmentLimits(segments, index, level);
   const shiftLimit = getShiftLimit(level.domain);
   const sliders = item.needsAnchorSlider
     ? [HEIGHT_SLIDER, ...SEGMENT_META[segment.kind].sliders]
@@ -247,8 +243,8 @@ export function SegmentSliders({
       {segment.kind !== 'gap' && (
         <DualRangeSlider
           label="Tramo X"
-          min={segments[index - 1]?.xEnd ?? domainMin}
-          max={segments[index + 1]?.xStart ?? domainMax}
+          min={min}
+          max={max}
           start={segment.xStart}
           end={segment.xEnd}
           onStartChange={(v) => setSegmentBounds(index, 'xStart', v)}

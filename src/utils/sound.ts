@@ -1,3 +1,5 @@
+import { useGameStore } from '../store/gameStore';
+
 let audioCtx: AudioContext | null = null;
 
 function getAudioContext(): AudioContext | null {
@@ -24,6 +26,7 @@ function playTone(
   gainValue = 0.08,
   delay = 0
 ): void {
+  if (!useGameStore.getState().audioEnabled) return;
   const ctx = getAudioContext();
   if (!ctx) return;
 
@@ -45,33 +48,28 @@ function playTone(
   osc.stop(now + duration + 0.02);
 }
 
-export function playLaunchSound(enabled: boolean): void {
-  if (!enabled) return;
+export function playLaunchSound(): void {
   playTone(330, 0.12, 'triangle', 0.07, 0);
   playTone(494, 0.16, 'triangle', 0.07, 0.06);
 }
 
-export function playVictorySound(enabled: boolean): void {
-  if (!enabled) return;
+export function playVictorySound(): void {
   const notes = [523.25, 659.25, 783.99, 1046.5];
   notes.forEach((freq, idx) => {
     playTone(freq, 0.24, 'triangle', 0.09, idx * 0.09);
   });
 }
 
-export function playFailSound(enabled: boolean): void {
-  if (!enabled) return;
+export function playFailSound(): void {
   playTone(260, 0.18, 'sine', 0.07, 0);
   playTone(180, 0.26, 'sine', 0.07, 0.12);
 }
 
-export function playClickSound(enabled: boolean): void {
-  if (!enabled) return;
+export function playClickSound(): void {
   playTone(580, 0.06, 'sine', 0.04, 0);
 }
 
-export function playRelicSound(enabled: boolean): void {
-  if (!enabled) return;
+export function playRelicSound(): void {
   playTone(659.25, 0.1, 'triangle', 0.07, 0);
   playTone(987.77, 0.16, 'triangle', 0.08, 0.06);
 }

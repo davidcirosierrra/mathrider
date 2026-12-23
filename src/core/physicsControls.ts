@@ -9,7 +9,11 @@ const CANCEL_PULL_DIST = 0.28;
 const WEIGHT_MIN_DROP = 0.65;
 const WEIGHT_MAX_DROP = 2.55;
 
+/** Empujón fijo de la salida, que se suma a la fuerza del tiro. */
+export const LAUNCH_BOOST = 1.4;
+
 export interface LaunchSpec {
+  /** Fuerza del tiro; la velocidad real suma LAUNCH_BOOST. */
   speed: number;
   angle: number;
 }
@@ -59,7 +63,7 @@ export function launchVelocity(
   initialSpeed: number,
   launchAngle: number
 ): [number, number, number] {
-  const v = initialSpeed + 1.4;
+  const v = initialSpeed + LAUNCH_BOOST;
   const angle = clampLaunchAngle(launchAngle);
   if (Math.abs(angle) < 0.01) {
     return [v, 0.25, 0];

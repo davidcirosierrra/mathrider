@@ -3,14 +3,17 @@ import { useFrame } from '@react-three/fiber';
 import { Sparkles } from '@react-three/drei';
 import { CuboidCollider, RigidBody } from '@react-three/rapier';
 import * as THREE from 'three';
+import { getGoalX, getLaunchX } from '../../core/launchPad';
+import { WORLDS } from '../../core/levels';
 import {
-  getGoalX,
-  getLaunchX,
-  LEDGE_BACK,
-  LEDGE_EDGE,
-} from '../../core/launchPad';
-import { getLevelByIndex, WORLDS } from '../../core/levels';
-import { useGameStore } from '../../store/gameStore';
+  getGoalFriction,
+  GOAL_LEDGE_BOXES,
+  LEDGE_DEPTH,
+  START_LEDGE,
+  START_LEDGE_CENTER,
+  START_LEDGE_WIDTH,
+} from '../../core/world';
+import { useCurrentLevel, useGameStore } from '../../store/gameStore';
 import { playFailSound } from '../../utils/sound';
 import {
   createAncientTempleStoneTexture,
@@ -18,10 +21,6 @@ import {
   createOrbMistTexture,
 } from './textures';
 import { Traps } from './Traps';
-
-/** Peana de salida: corta por delante para poder tirar hacia abajo. */
-const START_WIDTH = LEDGE_BACK + LEDGE_EDGE;
-const START_CENTER = (LEDGE_EDGE - LEDGE_BACK) / 2;
 
 /**
  * Builds an irregular, fractured stone slab geometry (broken temple ledge)
@@ -86,7 +85,7 @@ function BrokenLedgeVisual({
   width?: number;
 }) {
   const slabGeo = useMemo(
-    () => createBrokenSlabGeometry(width, 2.7, 0.28, breakSide),
+    () => createBrokenSlabGeometry(width, LEDGE_DEPTH, 0.28, breakSide),
     [breakSide, width]
   );
 
@@ -249,12 +248,9 @@ function GoalMathEmblem({
 }
 
 export function FloatingIslands() {
-  const currentLevelIndex = useGameStore((s) => s.currentLevelIndex);
   const friction = useGameStore((s) => s.friction);
-  const status = useGameStore((s) => s.status);
-  const audioEnabled = useGameStore((s) => s.audioEnabled);
   const failRun = useGameStore((s) => s.failRun);
-  const level = getLevelByIndex(currentLevelIndex);
+  const level = useCurrentLevel();
   const theme = WORLDS[level.worldId];
 
   const startX = getLaunchX(level);
@@ -269,10 +265,10 @@ export function FloatingIslands() {
   }, [stoneTex]);
 
   const handleTrapHit = () => {
-    if (status === 'running') {
-      failRun();
-      playFailSound(audioEnabled);
-    }
+    // El store y no el render: puede haber acabado en este mismo fotograma
+    if (useGameStore.getState().status !== 'running') return;
+    failRun();
+    playFailSound();
   };
 
   return (
@@ -283,19 +279,17 @@ export function FloatingIslands() {
         type="fixed"
         position={[startX, level.startY, 0]}
         colliders={false}
-        friction={0.04}
-        restitution={0.05}
+        friction={START_LEDGE.friction}
+        restitution={START_LEDGE.restitution}
       >
-        <CuboidCollider
-          args={[START_WIDTH / 2, 0.16, 1.35]}
-          position={[START_CENTER, -0.16, 0]}
-        />
-        <CuboidCollider args={[0.18, 1.5, 1.35]} position={[-1.1, 1.0, 0]} />
-        <group position={[START_CENTER, 0, 0]}>
+        {START_LEDGE.boxes.map(({ half, at }, i) => (
+          <CuboidCollider key={i} args={half} position={at} />
+        ))}
+        <group position={[START_LEDGE_CENTER, 0, 0]}>
           <BrokenLedgeVisual
             stoneTex={stoneTex}
             breakSide="left"
-            width={START_WIDTH}
+            width={START_LEDGE_WIDTH}
           />
         </group>
       </RigidBody>
@@ -306,10 +300,11 @@ export function FloatingIslands() {
         type="fixed"
         position={[goalX, level.goalY, 0]}
         colliders={false}
-        friction={Math.max(0.65, friction)}
+        friction={getGoalFriction(friction)}
       >
-        <CuboidCollider args={[0.98, 0.16, 1.35]} position={[0, -0.16, 0]} />
-        <CuboidCollider args={[0.2, 1.5, 1.35]} position={[1.12, 1.0, 0]} />
+        {GOAL_LEDGE_BOXES.map(({ half, at }, i) => (
+          <CuboidCollider key={i} args={half} position={at} />
+        ))}
         <BrokenLedgeVisual stoneTex={stoneTex} breakSide="right" />
         <GoalMathEmblem
           symbol={level.goalSymbol}

@@ -8,7 +8,7 @@ export default defineConfig({
     react(),
     tailwindcss(),
     VitePWA({
-      registerType: 'autoUpdate',
+      registerType: 'prompt', // src/pwa.ts decide cuándo se aplica
       manifest: {
         id: '/',
         lang: 'es',
@@ -89,7 +89,6 @@ export default defineConfig({
         manualChunks(id) {
           if (id.includes('@dimforge/rapier')) return 'rapier';
           if (id.includes('/node_modules/three/')) return 'three';
-          if (id.includes('/node_modules/mathjs/')) return 'mathjs';
         },
       },
     },

@@ -2,8 +2,8 @@ import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { BallCollider, RigidBody } from '@react-three/rapier';
 import * as THREE from 'three';
-import { getLevelByIndex } from '../../core/levels';
-import { useGameStore } from '../../store/gameStore';
+import { RELIC_RADIUS } from '../../core/world';
+import { useCurrentLevel, useGameStore } from '../../store/gameStore';
 import { playRelicSound } from '../../utils/sound';
 
 function GoldenRelic({
@@ -34,7 +34,7 @@ function GoldenRelic({
       sensor
       onIntersectionEnter={onCollect}
     >
-      <BallCollider args={[0.55]} sensor />
+      <BallCollider args={[RELIC_RADIUS]} sensor />
       <group ref={meshRef}>
         <mesh castShadow>
           <octahedronGeometry args={[0.32, 0]} />
@@ -62,13 +62,11 @@ function GoldenRelic({
 }
 
 export function Collectibles() {
-  const currentLevelIndex = useGameStore((s) => s.currentLevelIndex);
   const collectedRelics = useGameStore((s) => s.collectedRelics);
   const status = useGameStore((s) => s.status);
-  const audioEnabled = useGameStore((s) => s.audioEnabled);
   const collectRelic = useGameStore((s) => s.collectRelic);
 
-  const level = getLevelByIndex(currentLevelIndex);
+  const level = useCurrentLevel();
 
   return (
     <group>
@@ -80,7 +78,7 @@ export function Collectibles() {
           onCollect={() => {
             if (status === 'running' && !collectedRelics[idx]) {
               collectRelic(idx);
-              playRelicSound(audioEnabled);
+              playRelicSound();
             }
           }}
         />

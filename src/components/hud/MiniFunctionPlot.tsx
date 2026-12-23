@@ -1,6 +1,6 @@
 import { clamp } from '../../core/math';
 import { useMemo } from 'react';
-import { buildEvaluatedSegments, type SegmentDef } from '../../core/piecewise';
+import { evaluateSegments, type SegmentDef } from '../../core/piecewise';
 
 interface MiniFunctionPlotProps {
   segments: SegmentDef[];
@@ -14,7 +14,7 @@ export function MiniFunctionPlot({
   domain,
 }: MiniFunctionPlotProps) {
   const { paths, dividers, yMin, yMax } = useMemo(() => {
-    const evaluated = buildEvaluatedSegments(segments);
+    const evaluated = evaluateSegments(segments);
     const [xMin, xMax] = domain;
     const width = 180;
     const height = 64;

@@ -1,16 +1,15 @@
 import { useEffect, useState } from 'react';
-import { WORLD_ORDER, WORLDS } from '../../core/levels';
-import { useGameStore, formatRecordTime } from '../../store/gameStore';
-import { getTotalScore } from '../../utils/score';
+import { LEVELS, WORLD_ORDER, WORLDS } from '../../core/levels';
+import { useGameStore } from '../../store/gameStore';
+import { formatRecordTime } from '../../utils/format';
+import { getTotalScore } from '../../core/progress';
 import { Button } from '../ui/Button';
 import { LevelsIcon, StartIcon } from '../ui/icons';
 
 const HOME_BACKGROUNDS = WORLD_ORDER.map((id) => WORLDS[id].background);
 
 export function HomeScreen() {
-  const levels = useGameStore((s) => s.levels);
-  const completedLevels = useGameStore((s) => s.completedLevels);
-  const bestRecords = useGameStore((s) => s.bestRecords);
+  const progress = useGameStore((s) => s.progress);
   const setScreen = useGameStore((s) => s.setScreen);
   const setLevelSelectorOpen = useGameStore((s) => s.setLevelSelectorOpen);
 
@@ -23,12 +22,11 @@ export function HomeScreen() {
     return () => window.clearInterval(interval);
   }, []);
 
-  const completedCount = Object.values(completedLevels).filter(Boolean).length;
-  const recordTimes = Object.values(bestRecords).filter(Number.isFinite);
-  const bestOverall =
-    recordTimes.length > 0 ? Math.min(...recordTimes) : undefined;
+  const completedCount = Object.keys(progress).length;
+  const times = Object.values(progress).map(({ time }) => time);
+  const bestOverall = times.length > 0 ? Math.min(...times) : undefined;
 
-  const totalScore = getTotalScore(levels, completedLevels, bestRecords);
+  const totalScore = getTotalScore(progress);
 
   return (
     <div className="relative flex h-dvh w-full flex-col justify-between overflow-hidden bg-[#120c08] text-[#f5e6c8]">
@@ -65,7 +63,7 @@ export function HomeScreen() {
           <div>
             <span className="text-amber-400/80">FASES </span>
             <span className="arcade-score text-lg">
-              {String(completedCount).padStart(2, '0')}/{levels.length}
+              {String(completedCount).padStart(2, '0')}/{LEVELS.length}
             </span>
           </div>
         </div>

@@ -1,4 +1,4 @@
-import { compile, parse, type MathNode } from 'mathjs';
+import type { MathNode } from 'mathjs/number';
 
 const ALLOWED_SYMBOLS = new Set([
   'x',
@@ -30,6 +30,23 @@ const ALLOWED_SYMBOLS = new Set([
   'sign',
   'mod',
 ]);
+
+/** mathjs pesa bastante y solo lo usa la función Libre: se carga aparte. */
+let parse: typeof import('mathjs/number').parse | null = null;
+let hasLoadFailed = false;
+
+export async function loadMathEngine(): Promise<void> {
+  try {
+    ({ parse } = await import('mathjs/number'));
+    hasLoadFailed = false;
+  } catch {
+    hasLoadFailed = true;
+  }
+}
+
+export function isMathEngineReady(): boolean {
+  return parse !== null;
+}
 
 export interface MathCompileSuccess {
   ok: true;
@@ -86,6 +103,14 @@ function validateAst(node: MathNode): string | null {
 }
 
 export function compileMathExpression(raw: string): MathCompileResult {
+  if (!parse) {
+    return {
+      ok: false,
+      error: hasLoadFailed
+        ? 'No se han podido cargar las fórmulas. Vuelve a entrar en la fase.'
+        : 'Cargando las fórmulas…',
+    };
+  }
   const normalized = normalizeEquation(raw);
   if (!normalized) {
     return {
@@ -101,8 +126,9 @@ export function compileMathExpression(raw: string): MathCompileResult {
       return { ok: false, error: validationError };
     }
 
-    const compiled = compile(normalized);
-    // Smoke-test evaluation at x = 0 to catch arity/runtime issues early
+    const compiled = ast.compile();
+    // Prueba en x = 0: descubre argumentos mal puestos. Un NaN vale, porque
+    // sqrt(x - 1) no existe ahí pero sí más adelante
     const testVal: unknown = compiled.evaluate({ x: 0 });
     if (typeof testVal !== 'number') {
       return { ok: false, error: 'La ecuación debe devolver un número real.' };

@@ -1,13 +1,14 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { LEVELS, WORLD_ORDER } from '../core/levels';
-import { formatRecordTime, useGameStore } from './gameStore';
+import { getTotalScore } from '../core/progress';
+import { formatRecordTime } from '../utils/format';
+import { useGameStore } from './gameStore';
 
 describe('gameStore', () => {
   beforeEach(() => {
     useGameStore.getState().selectLevel(0);
     useGameStore.setState({
-      bestRecords: {},
-      completedLevels: {},
+      progress: {},
       attempts: 0,
       status: 'idle',
     });
@@ -19,6 +20,17 @@ describe('gameStore', () => {
       expect(worldIds.has(worldId)).toBe(true);
     }
     expect(LEVELS.length).toBeGreaterThanOrEqual(10);
+  });
+
+  // La primera: el resto del archivo ya tiene mathjs cargado
+  it('waits for mathjs before judging a free-form expression', async () => {
+    const store = useGameStore.getState();
+    store.selectLevel(8);
+    store.setSegmentKind(0, 'custom');
+    store.setSegmentCustomExpr(0, '0.5 * sin(x) + 1');
+    expect(useGameStore.getState().equationError).toContain('Cargando');
+    await store.prepareCustomKind();
+    expect(useGameStore.getState().equationError).toBeNull();
   });
 
   it('does not start a run while a free-form expression is invalid', () => {
@@ -40,26 +52,34 @@ describe('gameStore', () => {
   it('tracks timer, win completion, best records, and level progression', () => {
     const store = useGameStore.getState();
     store.startRun();
-    store.tickTimer(4.2);
-    store.completeLevel();
+    store.completeLevel(4.2);
 
     const afterWin = useGameStore.getState();
     expect(afterWin.status).toBe('won');
-    expect(afterWin.isNewRecord).toBe(true);
-    expect(afterWin.completedLevels['sine-1']).toBe(true);
-    expect(afterWin.bestRecords['sine-1']).toBeCloseTo(4.2, 2);
+    expect(afterWin.lastWin?.isNewRecord).toBe(true);
+    expect(afterWin.progress['sine-1']?.time).toBe(4.2);
 
-    // Slower second run should not overwrite best record
+    // Más lento: no pisa el récord
     store.startRun();
     store.completeLevel(6.5);
-    expect(useGameStore.getState().isNewRecord).toBe(false);
-    expect(useGameStore.getState().bestRecords['sine-1']).toBeCloseTo(4.2, 2);
+    expect(useGameStore.getState().lastWin?.isNewRecord).toBe(false);
+    expect(useGameStore.getState().progress['sine-1']?.time).toBe(4.2);
 
     // Advance to next level
     store.nextLevel();
     expect(useGameStore.getState().currentLevelIndex).toBe(1);
     expect(useGameStore.getState().status).toBe('idle');
     expect(useGameStore.getState().attempts).toBe(0);
+  });
+
+  it('adds to the total exactly what the win screen shows', () => {
+    const store = useGameStore.getState();
+    store.startRun();
+    [0, 1, 2].forEach(store.collectRelic);
+    store.completeLevel(5);
+    const { lastWin, progress } = useGameStore.getState();
+    expect(lastWin).toMatchObject({ score: 2250, stars: 3, relics: 3 });
+    expect(getTotalScore(progress)).toBe(2250);
   });
 
   it('handles run failure and reset cleanly', () => {

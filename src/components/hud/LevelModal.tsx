@@ -1,16 +1,14 @@
-import { WORLD_ORDER, WORLDS } from '../../core/levels';
-import { formatRecordTime, useGameStore } from '../../store/gameStore';
+import { LEVELS, WORLD_ORDER, WORLDS } from '../../core/levels';
+import { useGameStore } from '../../store/gameStore';
+import { formatRecordTime } from '../../utils/format';
 import { playClickSound } from '../../utils/sound';
 import { Button } from '../ui/Button';
 import { CloseIcon, DoneIcon, EnterIcon, StarIcon } from '../ui/icons';
 
 export function LevelModal() {
   const isOpen = useGameStore((s) => s.levelSelectorOpen);
-  const levels = useGameStore((s) => s.levels);
   const currentLevelIndex = useGameStore((s) => s.currentLevelIndex);
-  const completedLevels = useGameStore((s) => s.completedLevels);
-  const bestRecords = useGameStore((s) => s.bestRecords);
-  const audioEnabled = useGameStore((s) => s.audioEnabled);
+  const progress = useGameStore((s) => s.progress);
   const selectLevel = useGameStore((s) => s.selectLevel);
   const setLevelSelectorOpen = useGameStore((s) => s.setLevelSelectorOpen);
 
@@ -36,9 +34,9 @@ export function LevelModal() {
         <div className="mx-auto grid max-w-6xl grid-cols-1 gap-5 md:grid-cols-2 short:grid-cols-2 short:gap-3 lg:grid-cols-3">
           {WORLD_ORDER.map((worldId, wIdx) => {
             const world = WORLDS[worldId];
-            const worldLevels = levels
-              .map((lvl, idx) => ({ lvl, idx }))
-              .filter(({ lvl }) => lvl.worldId === worldId);
+            const worldLevels = LEVELS.map((lvl, idx) => ({ lvl, idx })).filter(
+              ({ lvl }) => lvl.worldId === worldId
+            );
 
             return (
               <section
@@ -67,15 +65,15 @@ export function LevelModal() {
                 <div className="flex flex-col gap-2 p-3.5 short:gap-1.5 short:p-2">
                   {worldLevels.map(({ lvl, idx }) => {
                     const isCurrent = idx === currentLevelIndex;
-                    const isCompleted = Boolean(completedLevels[lvl.id]);
-                    const record = bestRecords[lvl.id];
+                    const isCompleted = lvl.id in progress;
+                    const record = progress[lvl.id]?.time;
 
                     return (
                       <button
                         key={lvl.id}
                         type="button"
                         onClick={() => {
-                          playClickSound(audioEnabled);
+                          playClickSound();
                           selectLevel(idx);
                         }}
                         aria-pressed={isCurrent}

@@ -4,14 +4,27 @@ import {
   BallCollider,
   CuboidCollider,
   RigidBody,
+  useBeforePhysicsStep,
   type RapierRigidBody,
 } from '@react-three/rapier';
 import * as THREE from 'three';
 import type { ObstacleDef } from '../../core/levels';
+import { evaluateSegments } from '../../core/piecewise';
+import { PHYSICS_STEP } from '../../core/run';
 import {
-  buildEvaluatedSegments,
-  evaluatePiecewiseAt,
-} from '../../core/piecewise';
+  BLADE_BOX,
+  BLADE_HEIGHT,
+  BLADE_THICKNESS,
+  BLADE_TRAVEL,
+  BLADE_WIDTH,
+  bladeDrop,
+  getBladeTravel,
+  SAW_RADIUS,
+  WALL_BOX,
+  WALL_DEPTH,
+  WALL_HEIGHT,
+  WALL_WIDTH,
+} from '../../core/world';
 import { useGameStore } from '../../store/gameStore';
 import {
   createChainTexture,
@@ -22,15 +35,7 @@ import {
   createStoneBridgeTexture,
 } from './textures';
 
-const SAW_RADIUS = 0.78;
-const WALL_WIDTH = 1.2;
-const WALL_HEIGHT = 3;
-const WALL_DEPTH = 1.7;
 const SAW_OFFSET_Z = 0.7;
-const BLADE_WIDTH = 2.5;
-const BLADE_THICKNESS = 0.2;
-const BLADE_HEIGHT = 0.95;
-const BLADE_TRAVEL = 2.8;
 // The bridge is 2.5 wide, so supports at +/- this depth stand clear of it.
 const SUPPORT_Z = 1.5;
 
@@ -300,10 +305,7 @@ function BrokenWall({
       colliders={false}
       onCollisionEnter={onHit}
     >
-      <CuboidCollider
-        args={[WALL_WIDTH / 2, WALL_HEIGHT / 2, WALL_DEPTH / 2]}
-        position={[0, -WALL_HEIGHT / 2, 0]}
-      />
+      <CuboidCollider args={WALL_BOX.half} position={WALL_BOX.at} />
       <mesh geometry={geometry} castShadow receiveShadow>
         <meshStandardMaterial
           map={tex.wall}
@@ -314,15 +316,6 @@ function BrokenWall({
       </mesh>
     </RigidBody>
   );
-}
-
-/** 0 = raised, 1 = fully dropped: long pause up, fast drop, slow winch back. */
-function bladeDrop(time: number): number {
-  const t = time % 3.2;
-  if (t < 1.7) return 0;
-  if (t < 1.9) return ((t - 1.7) / 0.2) ** 2;
-  if (t < 2.3) return 1;
-  return 1 - (t - 2.3) / 0.9;
 }
 
 function Guillotine({
@@ -350,30 +343,31 @@ function Guillotine({
     [blade]
   );
 
-  // The blade bites the bridge instead of slicing through it.
-  const travel = useMemo(() => {
-    const evaluated = buildEvaluatedSegments(segments);
-    const heights = [-0.5, 0, 0.5]
-      .map((k) => evaluatePiecewiseAt(evaluated, obs.x + k * BLADE_THICKNESS))
-      .filter((v): v is number => v !== null && Number.isFinite(v));
-    if (heights.length === 0) return BLADE_TRAVEL;
-    return THREE.MathUtils.clamp(
-      obs.y - Math.max(...heights, obs.y - BLADE_TRAVEL),
-      0,
-      BLADE_TRAVEL
-    );
-  }, [segments, obs.x, obs.y]);
+  const travel = useMemo(
+    () => getBladeTravel(obs, evaluateSegments(segments)),
+    [segments, obs]
+  );
 
   const beamY = obs.y + BLADE_HEIGHT + 0.6;
 
-  useFrame((state) => {
-    const y = obs.y - bladeDrop(state.clock.elapsedTime) * travel;
-    bodyRef.current?.setNextKinematicTranslation({ x: obs.x, y, z: 0 });
-    if (ropeRef.current) {
-      const length = beamY - (y + BLADE_HEIGHT);
-      ropeRef.current.scale.y = length;
-      ropeRef.current.position.y = beamY - length / 2;
-    }
+  const time = useRef(0);
+  const bladeY = () => obs.y - bladeDrop(time.current) * travel;
+
+  // Al ritmo de la física, para que caiga igual en cualquier móvil
+  useBeforePhysicsStep(() => {
+    time.current += PHYSICS_STEP;
+    bodyRef.current?.setNextKinematicTranslation({
+      x: obs.x,
+      y: bladeY(),
+      z: 0,
+    });
+  });
+
+  useFrame(() => {
+    if (!ropeRef.current) return;
+    const length = beamY - (bladeY() + BLADE_HEIGHT);
+    ropeRef.current.scale.y = length;
+    ropeRef.current.position.y = beamY - length / 2;
   });
 
   const postHeight = BLADE_HEIGHT + BLADE_TRAVEL + 1;
@@ -387,10 +381,7 @@ function Guillotine({
         colliders={false}
         onCollisionEnter={onHit}
       >
-        <CuboidCollider
-          args={[BLADE_THICKNESS / 2, BLADE_HEIGHT / 2, BLADE_WIDTH / 2]}
-          position={[0, BLADE_HEIGHT / 2, 0]}
-        />
+        <CuboidCollider args={BLADE_BOX.half} position={BLADE_BOX.at} />
         <mesh geometry={blade.body} castShadow>
           <meshStandardMaterial
             map={tex.iron}

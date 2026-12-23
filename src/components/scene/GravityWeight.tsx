@@ -1,18 +1,16 @@
 import { Line } from '@react-three/drei';
 import { getWeightAnchor } from '../../core/launchPad';
-import { getLevelByIndex } from '../../core/levels';
 import {
   gravityToWeightDrop,
   hasPhysicsControls,
 } from '../../core/physicsControls';
-import { useGameStore } from '../../store/gameStore';
+import { useCurrentLevel, useGameStore } from '../../store/gameStore';
 
 /** Pesa que cuelga de la peana: bajarla da más gravedad. */
 export function GravityWeight() {
-  const currentLevelIndex = useGameStore((s) => s.currentLevelIndex);
   const gravity = useGameStore((s) => s.gravity);
 
-  const level = getLevelByIndex(currentLevelIndex);
+  const level = useCurrentLevel();
   if (!hasPhysicsControls(level)) return null;
 
   const { x: anchorX, y: anchorY } = getWeightAnchor(level);

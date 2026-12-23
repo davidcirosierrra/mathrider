@@ -1,11 +1,10 @@
 import type { ReactNode } from 'react';
-import { useGameStore } from '../../store/gameStore';
 import { playClickSound } from '../../utils/sound';
 import type { Icon } from './icons';
 
 function useClick(onClick: () => void) {
   return () => {
-    playClickSound(useGameStore.getState().audioEnabled);
+    playClickSound();
     onClick();
   };
 }

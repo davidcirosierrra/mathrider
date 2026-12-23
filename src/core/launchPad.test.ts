@@ -8,7 +8,7 @@ import {
 } from './launchPad';
 import { LEVELS } from './levels';
 import { MAX_LAUNCH_ANGLE } from './physicsControls';
-import { buildEvaluatedSegments, createSegmentsForLevel } from './piecewise';
+import { evaluateSegments, createSegmentsForLevel } from './piecewise';
 
 describe('launch pad', () => {
   const level = LEVELS[0]!;
@@ -17,7 +17,7 @@ describe('launch pad', () => {
     const [seg] = createSegmentsForLevel([xStart, xEnd], 1, 2, [
       { kind: 'line', a, y0 },
     ]);
-    return getSolidStart(buildEvaluatedSegments([seg!])[0]!, level);
+    return getSolidStart(evaluateSegments([seg!])[0]!, level);
   };
 
   it('leaves the steepest downward shot clear of the ledge', () => {

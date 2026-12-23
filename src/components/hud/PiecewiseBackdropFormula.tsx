@@ -1,10 +1,7 @@
-import { useMemo } from 'react';
-import {
-  buildEvaluatedSegments,
-  formatSegmentFormula,
-} from '../../core/piecewise';
+import { evaluateSegments, formatSegmentFormula } from '../../core/piecewise';
 import { useEditFeedback, type EditedField } from '../../store/editFeedback';
 import { useGameStore } from '../../store/gameStore';
+import { CurlyBrace } from '../ui/CurlyBrace';
 
 /** Número de la fórmula que corresponde a cada parámetro editable. */
 const FIELD_PATTERN: Partial<Record<EditedField, RegExp>> = {
@@ -54,7 +51,7 @@ export function PiecewiseBackdropFormula({
   const status = useGameStore((s) => s.status);
   const edit = useEditFeedback((s) => s.edit);
 
-  const evaluated = useMemo(() => buildEvaluatedSegments(segments), [segments]);
+  const evaluated = evaluateSegments(segments);
 
   const lineSize = !isShort
     ? 'text-xs md:text-base'
@@ -84,23 +81,7 @@ export function PiecewiseBackdropFormula({
 
       {/* Curly piecewise brace */}
       <div className="relative w-3.5 shrink-0 self-stretch text-amber-300/65 md:w-4">
-        <svg
-          viewBox="0 0 18 100"
-          preserveAspectRatio="none"
-          className="absolute inset-0 h-full w-full"
-          style={{
-            filter:
-              'drop-shadow(0 0 6px rgba(245, 158, 11, 0.5)) drop-shadow(0 2px 2px rgba(0,0,0,0.85))',
-          }}
-        >
-          <path
-            d="M 16 2 C 8 2, 8 12, 8 26 L 8 40 C 8 47, 5 50, 2 50 C 5 50, 8 53, 8 60 L 8 74 C 8 88, 8 98, 16 98"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-          />
-        </svg>
+        <CurlyBrace filter="drop-shadow(0 0 6px rgba(245, 158, 11, 0.5)) drop-shadow(0 2px 2px rgba(0,0,0,0.85))" />
       </div>
 
       {/* One line per segment */}

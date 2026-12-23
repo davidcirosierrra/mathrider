@@ -1,11 +1,12 @@
-import { useMemo, useState } from 'react';
-import { getLevelByIndex } from '../../core/levels';
-import { buildEvaluatedSegments } from '../../core/piecewise';
+import { useState } from 'react';
+import { LEVELS } from '../../core/levels';
+import { evaluateSegments } from '../../core/piecewise';
 import { TUTORIAL_LABELS } from '../../core/tutorial';
 import { useFullscreen } from '../../hooks/useFullscreen';
-import { formatRecordTime, useGameStore } from '../../store/gameStore';
+import { useCurrentLevel, useGameStore } from '../../store/gameStore';
+import { formatRecordTime } from '../../utils/format';
 import { restartTutorial } from '../../store/tutorial';
-import { getTotalScore } from '../../utils/score';
+import { getTotalScore } from '../../core/progress';
 import { Button, IconButton } from '../ui/Button';
 import {
   CloseIcon,
@@ -21,6 +22,7 @@ import {
   UndoIcon,
   WindowIcon,
 } from '../ui/icons';
+import { RunTime } from './RunTime';
 import { SideMenu } from './SideMenu';
 
 /** HUD para móvil en horizontal: la escena ocupa todo y el resto flota encima. */
@@ -35,7 +37,7 @@ export function CompactHud() {
 
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const evaluated = useMemo(() => buildEvaluatedSegments(segments), [segments]);
+  const evaluated = evaluateSegments(segments);
   const active = evaluated[selectedSegmentIndex] ?? evaluated[0];
   const isRunning = status === 'running';
 
@@ -78,12 +80,10 @@ export function CompactHud() {
 }
 
 function StageStatus() {
-  const currentLevelIndex = useGameStore((s) => s.currentLevelIndex);
   const collectedRelics = useGameStore((s) => s.collectedRelics);
-  const elapsedTime = useGameStore((s) => s.elapsedTime);
   const isRunning = useGameStore((s) => s.status === 'running');
   const isRingOpen = useGameStore((s) => s.physicsOpen);
-  const level = getLevelByIndex(currentLevelIndex);
+  const level = useCurrentLevel();
 
   // El aro del rebote sube hasta aquí
   if (isRingOpen) return null;
@@ -100,18 +100,17 @@ function StageStatus() {
         {collectedRelics.filter(Boolean).length}/{level.collectibles.length}
       </span>
       {isRunning && (
-        <span className="arcade-score">{elapsedTime.toFixed(1)}s</span>
+        <span className="arcade-score">
+          <RunTime />
+        </span>
       )}
     </div>
   );
 }
 
 function GameMenu({ onClose }: { onClose: () => void }) {
-  const levels = useGameStore((s) => s.levels);
-  const currentLevelIndex = useGameStore((s) => s.currentLevelIndex);
   const attempts = useGameStore((s) => s.attempts);
-  const bestRecords = useGameStore((s) => s.bestRecords);
-  const completedLevels = useGameStore((s) => s.completedLevels);
+  const progress = useGameStore((s) => s.progress);
   const audioEnabled = useGameStore((s) => s.audioEnabled);
   const toggleAudio = useGameStore((s) => s.toggleAudio);
   const setScreen = useGameStore((s) => s.setScreen);
@@ -119,11 +118,11 @@ function GameMenu({ onClose }: { onClose: () => void }) {
   const resetRun = useGameStore((s) => s.resetRun);
   const fullscreen = useFullscreen();
 
-  const level = getLevelByIndex(currentLevelIndex);
+  const level = useCurrentLevel();
   const stats: [string, string | number][] = [
-    ['PUNTOS', getTotalScore(levels, completedLevels, bestRecords)],
+    ['PUNTOS', getTotalScore(progress)],
     ['INTENTOS', attempts],
-    ['RÉCORD', formatRecordTime(bestRecords[level.id])],
+    ['RÉCORD', formatRecordTime(progress[level.id]?.time)],
   ];
 
   return (
@@ -137,7 +136,7 @@ function GameMenu({ onClose }: { onClose: () => void }) {
       >
         <div className="flex items-center justify-between gap-2">
           <p className="min-w-0 truncate text-xs font-bold text-amber-200 uppercase">
-            FASE {String(level.number).padStart(2, '0')}/{levels.length} ·{' '}
+            FASE {String(level.number).padStart(2, '0')}/{LEVELS.length} ·{' '}
             <span className="text-amber-400">{level.name}</span>
           </p>
           <IconButton label="Cerrar menú" onClick={onClose}>

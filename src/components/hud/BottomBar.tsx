@@ -1,12 +1,10 @@
-import { useMemo } from 'react';
 import { getBridgeDomain } from '../../core/launchPad';
-import { getLevelByIndex } from '../../core/levels';
 import {
-  buildEvaluatedSegments,
+  evaluateSegments,
   formatSegmentFormula,
   SEGMENT_META,
 } from '../../core/piecewise';
-import { useGameStore } from '../../store/gameStore';
+import { useCurrentLevel, useGameStore } from '../../store/gameStore';
 import { playClickSound } from '../../utils/sound';
 import { Button } from '../ui/Button';
 import { StopIcon, UndoIcon } from '../ui/icons';
@@ -18,20 +16,18 @@ import {
 } from './SegmentControls';
 
 export function BottomBar() {
-  const currentLevelIndex = useGameStore((s) => s.currentLevelIndex);
   const segments = useGameStore((s) => s.segments);
   const selectedSegmentIndex = useGameStore((s) => s.selectedSegmentIndex);
   const equationError = useGameStore((s) => s.equationError);
   const status = useGameStore((s) => s.status);
-  const audioEnabled = useGameStore((s) => s.audioEnabled);
   const selectSegment = useGameStore((s) => s.selectSegment);
   const canUndo = useGameStore((s) => s.segmentHistory.length > 0);
   const undoSegments = useGameStore((s) => s.undoSegments);
   const resetRun = useGameStore((s) => s.resetRun);
 
-  const level = getLevelByIndex(currentLevelIndex);
+  const level = useCurrentLevel();
 
-  const evaluated = useMemo(() => buildEvaluatedSegments(segments), [segments]);
+  const evaluated = evaluateSegments(segments);
   const activeEval = evaluated[selectedSegmentIndex] ?? evaluated[0];
   const activeSeg = activeEval?.segment;
 
@@ -52,7 +48,7 @@ export function BottomBar() {
                   type="button"
                   aria-pressed={idx === selectedSegmentIndex}
                   onClick={() => {
-                    playClickSound(audioEnabled);
+                    playClickSound();
                     selectSegment(idx);
                   }}
                   className="retro-btn h-8 cursor-pointer px-2.5 text-[11px] font-bold uppercase"

@@ -1,7 +1,13 @@
-import { describe, expect, it } from 'vitest';
-import { compileMathExpression, normalizeEquation } from './mathEngine';
+import { beforeAll, describe, expect, it } from 'vitest';
+import {
+  compileMathExpression,
+  loadMathEngine,
+  normalizeEquation,
+} from './mathEngine';
 
 describe('mathEngine', () => {
+  beforeAll(loadMathEngine);
+
   it('normalizes user-friendly notation', () => {
     expect(normalizeEquation('f(x) = sin(x) + 0.5 · cos(2*x)')).toBe(
       'sin(x) + 0.5 * cos(2*x)'
@@ -25,6 +31,19 @@ describe('mathEngine', () => {
 
     expect(Number.isNaN(res.evaluate(0))).toBe(true);
     expect(res.evaluate(2)).toBeCloseTo(0.5, 5);
+  });
+
+  it('accepts functions that do not exist at x = 0', () => {
+    const res = compileMathExpression('sqrt(x - 1) + 1');
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    expect(res.evaluate(0)).toBeNaN();
+    expect(res.evaluate(5)).toBeCloseTo(3, 5);
+  });
+
+  it('rejects expressions that are not a number', () => {
+    expect(compileMathExpression('x > 1').ok).toBe(false);
+    expect(compileMathExpression('sin(1, 2, 3)').ok).toBe(false);
   });
 
   it('rejects empty expressions, syntax errors, and unsafe symbols', () => {
