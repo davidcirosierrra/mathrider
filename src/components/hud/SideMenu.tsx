@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { allowedKinds, piecesLeft } from '../../core/pieces';
 import { SEGMENT_META, type EvaluatedSegment } from '../../core/piecewise';
 import { flashKind, useEditFeedback } from '../../store/editFeedback';
 import { useCurrentLevel, useGameStore } from '../../store/gameStore';
@@ -23,7 +24,9 @@ export function SideMenu({ item }: { item: EvaluatedSegment }) {
   );
 
   const { segment, index } = item;
-  const { allowedKinds } = useCurrentLevel();
+  const segments = useGameStore((s) => s.segments);
+  const { pieces } = useCurrentLevel();
+  const kinds = allowedKinds(pieces);
   const isCustom = segment.kind === 'custom';
   const hasSliders = segment.kind !== 'gap';
   const showSliders = slidersOpen && hasSliders;
@@ -35,17 +38,16 @@ export function SideMenu({ item }: { item: EvaluatedSegment }) {
     <div className="pointer-events-none fixed bottom-1.5 left-[calc(6px+var(--safe-left))] z-20 flex max-h-[calc(100dvh-58px)] items-end gap-2">
       <div
         className={`pointer-events-auto grid shrink-0 grid-cols-1 gap-0.5 ${
-          allowedKinds.length > 5
-            ? '[@media(max-height:393px)]:grid-cols-2'
-            : ''
+          kinds.length > 5 ? '[@media(max-height:393px)]:grid-cols-2' : ''
         }`}
       >
-        {allowedKinds.map((kind) => (
+        {kinds.map((kind) => (
           <IconButton
             key={kind}
             label={SEGMENT_META[kind].label}
             isFloating
             isSelected={segment.kind === kind}
+            className="relative"
             onClick={() => {
               setSegmentKind(index, kind);
               flashKind(index);
@@ -54,6 +56,7 @@ export function SideMenu({ item }: { item: EvaluatedSegment }) {
             }}
           >
             <KindIcon kind={kind} />
+            <PieceCount left={piecesLeft(pieces, segments, kind)} />
           </IconButton>
         ))}
         <IconButton
@@ -78,5 +81,18 @@ export function SideMenu({ item }: { item: EvaluatedSegment }) {
         <div className="hud-surface max-w-60 px-2 py-1">{error}</div>
       )}
     </div>
+  );
+}
+
+/** Piezas de esa función sin colocar; sin número, tocarla la intercambia. */
+function PieceCount({ left }: { left: number }) {
+  if (left === 0) return null;
+  return (
+    <span
+      aria-hidden="true"
+      className="absolute right-0.5 bottom-0 text-[10px]! leading-tight font-bold text-yellow-300"
+    >
+      +{left}
+    </span>
   );
 }

@@ -1,4 +1,4 @@
-import type { LessonId } from '../core/tutorial';
+import { READ_ONLY_LESSONS, type LessonId } from '../core/tutorial';
 import { useGameStore } from '../store/gameStore';
 import { selectLesson, useTutorial } from '../store/tutorial';
 
@@ -19,5 +19,6 @@ export function useHandLesson(): LessonId | null {
   const isHidden = useTutorial(
     (s) => s.handHidden || (lesson !== null && s.practiced.includes(lesson))
   );
-  return isHidden ? null : lesson;
+  const hasHand = lesson !== null && !READ_ONLY_LESSONS.includes(lesson);
+  return isHidden || !hasHand ? null : lesson;
 }

@@ -1,10 +1,13 @@
 import type { LevelDef } from './levels';
+import { SEGMENT_META, type SegmentDef } from './piecewise';
 
 /** Lo mejor conseguido en una fase; puede venir de tiros distintos. */
 export interface LevelRecord {
   time: number;
   stars: number;
   score: number;
+  /** Puente del tiro con más puntos, para el final del juego. */
+  bridge: SegmentDef[];
 }
 
 /** Fases superadas, por id. */
@@ -37,6 +40,7 @@ export function mergeRecord(
     time: Math.min(previous.time, run.time),
     stars: Math.max(previous.stars, run.stars),
     score: Math.max(previous.score, run.score),
+    bridge: run.score > previous.score ? run.bridge : previous.bridge,
   };
 }
 
@@ -59,6 +63,21 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 const isPositive = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value) && value > 0;
 
+const NUMBERS = ['xStart', 'xEnd', 'x0', 'a', 'b', 'y0', 'exprX0'] as const;
+
+const isSegment = (value: unknown): value is SegmentDef =>
+  isRecord(value) &&
+  typeof value.id === 'string' &&
+  typeof value.kind === 'string' &&
+  value.kind in SEGMENT_META &&
+  typeof value.customExpr === 'string' &&
+  NUMBERS.every((key) => Number.isFinite(value[key]));
+
+/** Un puente a medias no se puede dibujar: o entero o nada. */
+function parseBridge(value: unknown): SegmentDef[] {
+  return Array.isArray(value) && value.every(isSegment) ? value : [];
+}
+
 /** Lee lo guardado descartando lo que no tenga sentido. */
 export function parseProgress(saved: unknown): Progress {
   if (!isRecord(saved)) return {};
@@ -67,31 +86,8 @@ export function parseProgress(saved: unknown): Progress {
     if (!isRecord(entry)) continue;
     const { time, stars, score } = entry;
     if (isPositive(time) && isPositive(stars) && isPositive(score)) {
-      progress[id] = { time, stars, score };
+      progress[id] = { time, stars, score, bridge: parseBridge(entry.bridge) };
     }
-  }
-  return progress;
-}
-
-/**
- * Pasa del formato v1 (tres diccionarios, sin puntos). Las reliquias salen de
- * las estrellas; con dos estrellas no se sabe cuántas fueron y se cuenta una.
- */
-export function migrateProgressV1(
-  saved: unknown,
-  levels: LevelDef[]
-): Progress {
-  if (!isRecord(saved)) return {};
-  const { bestRecords, completedLevels, bestStars } = saved;
-  if (!isRecord(completedLevels)) return {};
-  const progress: Progress = {};
-  for (const { id, collectibles } of levels) {
-    const time = isRecord(bestRecords) ? bestRecords[id] : undefined;
-    if (completedLevels[id] !== true || !isPositive(time)) continue;
-    const savedStars = isRecord(bestStars) ? bestStars[id] : undefined;
-    const stars = isPositive(savedStars) ? Math.min(3, savedStars) : 1;
-    const relics = stars === 3 ? collectibles.length : stars - 1;
-    progress[id] = { time, stars, score: scoreRun(time, relics) };
   }
   return progress;
 }

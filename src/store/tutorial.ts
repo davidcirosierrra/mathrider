@@ -54,8 +54,11 @@ export function selectLesson(
   seen: readonly LessonId[],
   game: GameState
 ): LessonId | null {
+  const level = getLevelByIndex(game.currentLevelIndex);
   return currentLesson(seen, {
-    levelNumber: getLevelByIndex(game.currentLevelIndex).number,
+    levelNumber: level.number,
+    zones: (level.zones ?? []).map(({ kind }) => kind),
+    isGravityLocked: level.isGravityLocked ?? false,
     attempts: game.attempts,
     segments: game.segments,
     selectedIndex: game.selectedSegmentIndex,

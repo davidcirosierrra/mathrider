@@ -1,6 +1,11 @@
 import { useEffect } from 'react';
 import { SEGMENT_META } from '../../core/piecewise';
-import { lessonTarget, lessonText, TUTORIAL_LABELS } from '../../core/tutorial';
+import {
+  lessonTarget,
+  lessonText,
+  READ_ONLY_LESSONS,
+  TUTORIAL_LABELS,
+} from '../../core/tutorial';
 import { useCoarsePointer } from '../../hooks/useCoarsePointer';
 import { useLesson } from '../../hooks/useLesson';
 import { useEditFeedback } from '../../store/editFeedback';
@@ -53,7 +58,9 @@ export function TutorialHint() {
             }}
             className="pointer-events-auto shrink-0 cursor-pointer px-2 py-2 text-[11px] text-amber-200/90 underline underline-offset-2 hover:text-yellow-200"
           >
-            {TUTORIAL_LABELS.skip}
+            {READ_ONLY_LESSONS.includes(lesson)
+              ? TUTORIAL_LABELS.read
+              : TUTORIAL_LABELS.skip}
           </button>
         </>
       )}

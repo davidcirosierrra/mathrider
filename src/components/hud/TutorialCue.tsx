@@ -16,6 +16,9 @@ const MOTION: Record<LessonId, Motion> = {
   width: 'pinch',
   gravity: 'vertical',
   bounce: 'tap',
+  pieces: 'double',
+  sticky: 'tap',
+  boost: 'tap',
 };
 
 const ARROW_ANGLES: Record<Motion, number[]> = {

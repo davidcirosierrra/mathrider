@@ -27,4 +27,7 @@ Lee antes el README: explica la arquitectura.
 - Sin imán en las uniones, y sin etiquetas, puntos ni flechas en los tramos.
 - Las ecuaciones de todos los tramos se ven siempre, en el mismo sitio.
 - Gravedad (pesa) y rebote (aro) forman parte de la escena, no son sliders.
+- Las funciones de cada fase están contadas (`core/pieces`); si no quedan, se intercambian entre tramos.
+- La resina y las runas (`core/zones`) son franjas fijas de la fase, no del tramo, y no llevan flechas.
+- Ninguna fase se gana con una sola recta: lo comprueba `src/test/levels.test.ts`.
 - Iconos desde `ui/icons`, botones desde `ui/Button` y solo los tres fondos de `index.css`.

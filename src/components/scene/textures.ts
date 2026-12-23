@@ -427,3 +427,98 @@ export function createOrbMistTexture(tint = '#fbbf24'): THREE.CanvasTexture {
   texture.colorSpace = THREE.SRGBColorSpace;
   return texture;
 }
+
+function createTileTexture(
+  draw: (ctx: CanvasRenderingContext2D) => void
+): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 256;
+  const ctx = canvas.getContext('2d');
+  if (ctx) draw(ctx);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 8;
+  return texture;
+}
+
+/** Runas encendidas de las zonas de impulso. */
+export function createRuneTexture(): THREE.CanvasTexture {
+  return createTileTexture((ctx) => {
+    ctx.fillStyle = '#06262e';
+    ctx.fillRect(0, 0, 256, 256);
+    // Más luz hacia un lado: al moverse se nota hacia dónde corre
+    const glow = ctx.createLinearGradient(0, 0, 256, 0);
+    glow.addColorStop(0, 'rgba(34, 211, 238, 0)');
+    glow.addColorStop(0.85, 'rgba(34, 211, 238, 0.75)');
+    glow.addColorStop(1, 'rgba(34, 211, 238, 0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, 256, 256);
+
+    ctx.strokeStyle = '#cffafe';
+    ctx.shadowColor = '#22d3ee';
+    ctx.shadowBlur = 14;
+    ctx.lineWidth = 13;
+    ctx.lineCap = 'round';
+    const runes: [number, number][][] = [
+      [
+        [0, 1],
+        [0, 0],
+        [0.6, 0.35],
+        [0, 0.6],
+      ],
+      [
+        [0.3, 1],
+        [0.3, 0],
+        [0.7, 0.3],
+        [0.3, 0.5],
+        [0, 0.3],
+      ],
+      [
+        [0, 0],
+        [0.6, 0.5],
+        [0, 1],
+        [0.6, 1],
+      ],
+    ];
+    runes.forEach((rune, i) => {
+      ctx.beginPath();
+      rune.forEach(([x, y], k) => {
+        const px = 26 + i * 85 + x * 58;
+        const py = (i % 2 === 0 ? 40 : 86) + y * 130;
+        if (k === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+    });
+  });
+}
+
+/** Resina de ámbar de las zonas pegajosas. */
+export function createResinTexture(): THREE.CanvasTexture {
+  return createTileTexture((ctx) => {
+    ctx.fillStyle = '#b45309';
+    ctx.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 34; i++) {
+      const hash = Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1;
+      const hash2 = Math.abs(Math.sin(i * 78.233) * 12543.123) % 1;
+      const radius = 8 + hash * 24;
+      const x = radius + hash2 * (256 - 2 * radius);
+      const y = ((i * 61) % 256) + hash * 6;
+      const drop = ctx.createRadialGradient(
+        x - radius * 0.3,
+        y - radius * 0.3,
+        1,
+        x,
+        y,
+        radius
+      );
+      drop.addColorStop(0, '#fde68a');
+      drop.addColorStop(0.35, '#f59e0b');
+      drop.addColorStop(1, 'rgba(146, 64, 14, 0)');
+      ctx.fillStyle = drop;
+      ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+    }
+  });
+}

@@ -78,6 +78,14 @@ export function hasPhysicsControls(level: { number: number }): boolean {
   return level.number >= PHYSICS_FROM_LEVEL;
 }
 
+/** En las fases de altura la pesa no está: con poca gravedad se regalan. */
+export function hasGravityControl(level: {
+  number: number;
+  isGravityLocked?: boolean;
+}): boolean {
+  return hasPhysicsControls(level) && !level.isGravityLocked;
+}
+
 export const MAX_RESTITUTION = 0.95;
 /** Altura del bote de Möbius con el rebote al máximo. */
 const MAX_BOUNCE = 1.3;

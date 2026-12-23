@@ -8,6 +8,7 @@ import { evaluateSegments, type EvaluatedSegment } from '../../core/piecewise';
 import type { BridgeMeshData } from '../../core/terrainGeometry';
 import { useCurrentLevel, useGameStore } from '../../store/gameStore';
 import { createStoneBridgeTexture } from './textures';
+import { BridgeZones } from './BridgeZones';
 
 const SELECTED_COLOR = '#fde047';
 
@@ -120,6 +121,7 @@ export function TerrainBridge() {
             glow={WORLDS[level.worldId].bridgeGlow}
           />
         ))}
+      <BridgeZones />
     </group>
   );
 }

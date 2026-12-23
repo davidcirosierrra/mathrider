@@ -9,7 +9,7 @@ import type { LevelDef } from './levels';
 import { clamp } from './math';
 import {
   gravityToWeightDrop,
-  hasPhysicsControls,
+  hasGravityControl,
   restitutionToBounce,
 } from './physicsControls';
 import {
@@ -144,7 +144,7 @@ export function pickTarget(
   const bridge = pickNear(view, scene, p, MOBIUS_REACH)?.distance ?? Infinity;
 
   let weight = Infinity;
-  if (hasPhysicsControls(level)) {
+  if (hasGravityControl(level)) {
     const { x, y } = getWeightAnchor(level);
     weight = distanceTo(x, y - gravityToWeightDrop(scene.gravity));
   }

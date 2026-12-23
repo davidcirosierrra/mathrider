@@ -17,8 +17,11 @@ import {
   BLADE_THICKNESS,
   BLADE_TRAVEL,
   BLADE_WIDTH,
-  bladeDrop,
-  getBladeTravel,
+  COLUMN_BOX,
+  COLUMN_HEIGHT,
+  COLUMN_WIDTH,
+  getTrapY,
+  isMovingTrap,
   SAW_RADIUS,
   WALL_BOX,
   WALL_DEPTH,
@@ -38,6 +41,25 @@ import {
 const SAW_OFFSET_Z = 0.7;
 // The bridge is 2.5 wide, so supports at +/- this depth stand clear of it.
 const SUPPORT_Z = 1.5;
+
+/** Mueve una trampa al ritmo de la física, igual en cualquier móvil. */
+function useTrapMotion(obs: ObstacleDef) {
+  const segments = useGameStore((s) => s.segments);
+  const bodyRef = useRef<RapierRigidBody | null>(null);
+  const time = useRef(0);
+  const getY = () => getTrapY(obs, time.current, evaluateSegments(segments));
+
+  useBeforePhysicsStep(() => {
+    if (!isMovingTrap(obs)) return;
+    time.current += PHYSICS_STEP;
+    bodyRef.current?.setNextKinematicTranslation({
+      x: obs.x,
+      y: getY(),
+      z: 0,
+    });
+  });
+  return { bodyRef, getY };
+}
 
 function createTrapTextures() {
   const wall = createStoneBridgeTexture(false);
@@ -214,6 +236,11 @@ function Sawblade({
   onHit: () => void;
 }) {
   const bladeRef = useRef<THREE.Group | null>(null);
+  const { bodyRef } = useTrapMotion(obs);
+  const position = useMemo<[number, number, number]>(
+    () => [obs.x, obs.y, 0],
+    [obs.x, obs.y]
+  );
   const geometry = useMemo(() => createSawGeometry(), []);
   useEffect(() => () => geometry.dispose(), [geometry]);
 
@@ -223,8 +250,9 @@ function Sawblade({
 
   return (
     <RigidBody
-      type="fixed"
-      position={[obs.x, obs.y, 0]}
+      ref={bodyRef}
+      type={isMovingTrap(obs) ? 'kinematicPosition' : 'fixed'}
+      position={position}
       colliders={false}
       onCollisionEnter={onHit}
     >
@@ -327,8 +355,7 @@ function Guillotine({
   tex: TrapTextures;
   onHit: () => void;
 }) {
-  const segments = useGameStore((s) => s.segments);
-  const bodyRef = useRef<RapierRigidBody | null>(null);
+  const { bodyRef, getY } = useTrapMotion(obs);
   const ropeRef = useRef<THREE.Mesh | null>(null);
   const blade = useMemo(() => createBladeGeometry(), []);
   const initialPosition = useMemo<[number, number, number]>(
@@ -343,29 +370,11 @@ function Guillotine({
     [blade]
   );
 
-  const travel = useMemo(
-    () => getBladeTravel(obs, evaluateSegments(segments)),
-    [segments, obs]
-  );
-
   const beamY = obs.y + BLADE_HEIGHT + 0.6;
-
-  const time = useRef(0);
-  const bladeY = () => obs.y - bladeDrop(time.current) * travel;
-
-  // Al ritmo de la física, para que caiga igual en cualquier móvil
-  useBeforePhysicsStep(() => {
-    time.current += PHYSICS_STEP;
-    bodyRef.current?.setNextKinematicTranslation({
-      x: obs.x,
-      y: bladeY(),
-      z: 0,
-    });
-  });
 
   useFrame(() => {
     if (!ropeRef.current) return;
-    const length = beamY - (bladeY() + BLADE_HEIGHT);
+    const length = beamY - (getY() + BLADE_HEIGHT);
     ropeRef.current.scale.y = length;
     ropeRef.current.position.y = beamY - length / 2;
   });
@@ -443,7 +452,81 @@ function Guillotine({
   );
 }
 
+/** Columna de piedra que cuelga del techo y acaba en punta rota. */
+function createColumnGeometry(): THREE.BufferGeometry {
+  const w = COLUMN_WIDTH / 2;
+  const h = COLUMN_HEIGHT;
+  const outline: [number, number][] = [
+    [-w, h],
+    [-w, 0.5],
+    [-w + 0.1, 0.34],
+    [-w + 0.08, 0.08],
+    [-0.3, 0.12],
+    [-0.12, 0],
+    [0.16, 0.03],
+    [0.26, 0.2],
+    [w - 0.08, 0.16],
+    [w - 0.04, 0.46],
+    [w, 0.7],
+    [w, h],
+  ];
+  const geo = new THREE.ExtrudeGeometry(
+    new THREE.Shape(outline.map(([x, y]) => new THREE.Vector2(x, y))),
+    {
+      depth: WALL_DEPTH,
+      bevelEnabled: true,
+      bevelThickness: 0.03,
+      bevelSize: 0.025,
+      bevelOffset: -0.025,
+      bevelSegments: 1,
+    }
+  );
+  geo.translate(0, 0, -WALL_DEPTH / 2);
+  return geo;
+}
+
+function Column({
+  obs,
+  tex,
+  onHit,
+}: {
+  obs: ObstacleDef;
+  tex: TrapTextures;
+  onHit: () => void;
+}) {
+  const geometry = useMemo(() => createColumnGeometry(), []);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+
+  return (
+    <RigidBody
+      type="fixed"
+      position={[obs.x, obs.y, 0]}
+      colliders={false}
+      onCollisionEnter={onHit}
+    >
+      <CuboidCollider args={COLUMN_BOX.half} position={COLUMN_BOX.at} />
+      <mesh geometry={geometry} castShadow receiveShadow>
+        <meshStandardMaterial
+          map={tex.wall}
+          color="#f5e6cc"
+          roughness={0.85}
+          metalness={0.04}
+        />
+      </mesh>
+      <mesh position={[0, 0.95, 0]} castShadow>
+        <boxGeometry args={[COLUMN_WIDTH + 0.14, 0.2, WALL_DEPTH + 0.14]} />
+        <meshStandardMaterial
+          map={tex.bronze}
+          metalness={0.2}
+          roughness={0.5}
+        />
+      </mesh>
+    </RigidBody>
+  );
+}
+
 const TRAPS = {
+  column: Column,
   sawblade: Sawblade,
   'broken-wall': BrokenWall,
   guillotine: Guillotine,

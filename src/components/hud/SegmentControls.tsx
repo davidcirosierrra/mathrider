@@ -1,4 +1,5 @@
 import { clamp } from '../../core/math';
+import { allowedKinds, piecesLeft } from '../../core/pieces';
 import {
   canShift,
   fmtSigned,
@@ -130,11 +131,12 @@ export function KindButtons({
   className?: string;
 }) {
   const setSegmentKind = useGameStore((s) => s.setSegmentKind);
-  const level = useCurrentLevel();
+  const segments = useGameStore((s) => s.segments);
+  const { pieces } = useCurrentLevel();
 
   return (
     <div className={`flex items-center gap-1.5 ${className}`}>
-      {level.allowedKinds.map((kind) => {
+      {allowedKinds(pieces).map((kind) => {
         const active = item.segment.kind === kind;
         return (
           <button
@@ -149,6 +151,9 @@ export function KindButtons({
           >
             <KindIcon kind={kind} />
             {SEGMENT_META[kind].label}
+            <span aria-hidden="true" className="text-amber-300/80">
+              {piecesLeft(pieces, segments, kind)}
+            </span>
           </button>
         );
       })}

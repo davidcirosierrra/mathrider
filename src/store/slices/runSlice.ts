@@ -139,6 +139,7 @@ export const createRunSlice =
           time,
           stars: starsFor(relics, collectibles.length),
           score: scoreRun(time, relics),
+          bridge: state.segments,
         };
         const previous = state.progress[id];
         const progress = {

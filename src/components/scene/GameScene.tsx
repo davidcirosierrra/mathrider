@@ -35,20 +35,24 @@ function ResponsiveCameraRig() {
     let targetZ: number;
     let lookY: number;
     let centerX = 0;
+    // Las fases de altura suben el encuadre y, si no caben, lo alejan
+    const lift = Math.max(0, (level.goalY - 2.4) / 2);
+    const tallZ = (level.goalY + 9) / (2 * Math.tan(HALF_FOV));
 
     if (size.height <= SHORT_SCREEN_PX) {
       // Móvil: encuadra el puente, desplazado para que quepa el tirón del orbe a la izquierda
       const visiblePerUnit =
         2 * Math.tan(HALF_FOV) * (size.width / size.height);
-      targetZ = Math.max(12.2, (span + 8) / visiblePerUnit);
-      lookY = 1.6;
+      targetZ = Math.max(12.2, (span + 8) / visiblePerUnit, tallZ);
+      lookY = 1.6 + lift;
       centerX = -0.9;
       targetY = lookY + 2.2;
     } else {
       // Scale camera distance proportionally to the level span (11 -> 21.6)
       targetZ = Math.max(17.5, 19.5 * Math.max(0.92, span / 12.6));
-      targetY = 3.9;
-      lookY = 1.3;
+      // Aquí el panel de abajo tapa media escena: se sube menos
+      targetY = 3.9 + lift * 0.3;
+      lookY = 1.3 + lift * 0.3;
     }
 
     camera.position.set(centerX, targetY, targetZ);
@@ -107,7 +111,7 @@ function ResponsiveCameraRig() {
       controls?.removeEventListener('change', syncView);
       useCameraView.setState({ rig: null });
     };
-  }, [camera, size.height, size.width, level.domain]);
+  }, [camera, size.height, size.width, level]);
 
   return (
     <OrbitControls

@@ -31,6 +31,21 @@ async function pullOrb(page: Page, dx: number, dy: number) {
   await page.mouse.up();
 }
 
+/** Sube el tramo derecho de la fase 1 hasta que su altura sea `height`. */
+async function raiseSecondSegment(page: Page, height: string) {
+  const { width } = page.viewportSize()!;
+  const { x, y } = await orbCentre(page);
+  const formula = page.getByText(`1.2·sin(0.57·x) + ${height}`).first();
+  const at = { x: x + (width / 2 - x) * 1.45, y: y + 60 };
+  await page.mouse.move(at.x, at.y);
+  await page.mouse.down();
+  for (let up = 4; up < 160 && !(await formula.isVisible()); up += 2) {
+    await page.mouse.move(at.x, at.y - up);
+  }
+  await page.mouse.up();
+  await expect(formula).toBeVisible();
+}
+
 test('arranca sin errores y llega a la partida', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
@@ -65,31 +80,30 @@ test('un tiro fuerte llega a la meta y guarda el progreso', async ({
   page,
 }) => {
   await openGame(page);
-  // Hacia atrás y algo hacia abajo: el puente inicial de la fase 1 lo permite
-  await pullOrb(page, -170, 46);
+  await raiseSecondSegment(page, '1.1');
+  await pullOrb(page, -170, -26);
   await expect(page.getByText('¡FASE COMPLETA!')).toBeVisible();
   const saved = await page.evaluate(() =>
-    localStorage.getItem('mathrider_progress_v2')
+    localStorage.getItem('mathrider_progress_v3')
   );
   expect(saved).toContain('sine-1');
 });
 
-test('conserva el progreso guardado con el formato anterior', async ({
+test('no cuenta los récords de las fases antiguas, pero los guarda', async ({
   page,
 }) => {
   await page.addInitScript(() => {
     localStorage.setItem(
-      'mathrider_progress_v1',
-      JSON.stringify({
-        bestRecords: { 'sine-1': 5 },
-        completedLevels: { 'sine-1': true },
-        bestStars: { 'sine-1': 3 },
-      })
+      'mathrider_progress_v2',
+      JSON.stringify({ 'sine-1': { time: 5, stars: 3, score: 2250 } })
     );
   });
   await page.goto('/');
-  await expect(page.getByText('01/10')).toBeVisible();
-  await expect(page.getByText('0002250')).toBeVisible();
+  await expect(page.getByText('00/10')).toBeVisible();
+  const old = await page.evaluate(() =>
+    localStorage.getItem('mathrider_progress_v2')
+  );
+  expect(old).toContain('2250');
 });
 
 test('en vertical pide girar y la splash espera', async ({ page }) => {
@@ -115,8 +129,10 @@ test('el mapa enseña todas las fases y vuelve a donde estabas', async ({
 }) => {
   await page.addInitScript(() => {
     localStorage.setItem(
-      'mathrider_progress_v2',
-      JSON.stringify({ 'sine-1': { time: 5, stars: 2, score: 2000 } })
+      'mathrider_progress_v3',
+      JSON.stringify({
+        'sine-1': { time: 5, stars: 2, score: 2000, bridge: [] },
+      })
     );
   });
   const map = page.getByRole('dialog', { name: 'Mapa de expedición' });

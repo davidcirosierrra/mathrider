@@ -5,6 +5,7 @@ import {
   SEGMENT_META,
   type SegmentDef,
 } from './piecewise';
+import type { ZoneKind } from './zones';
 
 export type LessonId =
   | 'height'
@@ -18,16 +19,23 @@ export type LessonId =
   | 'second'
   | 'width'
   | 'gravity'
-  | 'bounce';
+  | 'bounce'
+  | 'pieces'
+  | 'sticky'
+  | 'boost';
 
 /** Los tres pasos de la fase 1; el resto son pistas sueltas. */
 export const BASIC_LESSONS: LessonId[] = ['height', 'shape', 'launch'];
 
 /** En orden de aparición, con la fase desde la que puede salir cada una. */
-const LESSONS: { id: LessonId; fromLevel: number }[] = [
+const LESSONS: { id: LessonId; fromLevel: number; zone?: ZoneKind }[] = [
   { id: 'height', fromLevel: 1 },
   { id: 'shape', fromLevel: 1 },
   { id: 'launch', fromLevel: 1 },
+  // Lo nuevo de la fase va antes que los gestos sueltos
+  { id: 'pieces', fromLevel: 3 },
+  { id: 'sticky', fromLevel: 1, zone: 'sticky' },
+  { id: 'boost', fromLevel: 1, zone: 'boost' },
   { id: 'retry', fromLevel: 1 },
   { id: 'shift', fromLevel: 2 },
   { id: 'edge', fromLevel: 2 },
@@ -42,6 +50,9 @@ const LESSONS: { id: LessonId; fromLevel: number }[] = [
 /** Se enseñan sobre el orbe, la pesa o el giroscopio. */
 const WITHOUT_SEGMENT: LessonId[] = ['launch', 'camera', 'gravity', 'bounce'];
 
+/** Solo se leen: no hay gesto que practicar ni que señalar. */
+export const READ_ONLY_LESSONS: LessonId[] = ['pieces', 'sticky', 'boost'];
+
 export const ALL_LESSONS: LessonId[] = LESSONS.map((lesson) => lesson.id);
 
 export interface TutorialContext {
@@ -49,6 +60,8 @@ export interface TutorialContext {
   attempts: number;
   segments: SegmentDef[];
   selectedIndex: number;
+  zones: ZoneKind[];
+  isGravityLocked: boolean;
 }
 
 const hasParam = (seg: SegmentDef, key: 'a' | 'b') =>
@@ -96,10 +109,20 @@ export function lessonTarget(
 
 export function currentLesson(
   seen: readonly LessonId[],
-  { levelNumber, attempts, segments, selectedIndex }: TutorialContext
+  {
+    levelNumber,
+    attempts,
+    segments,
+    selectedIndex,
+    zones,
+    isGravityLocked,
+  }: TutorialContext
 ): LessonId | null {
-  const lesson = LESSONS.find(({ id, fromLevel }) => {
+  const lesson = LESSONS.find(({ id, fromLevel, zone }) => {
     if (seen.includes(id) || levelNumber < fromLevel) return false;
+    if (zone && !zones.includes(zone)) return false;
+    if (id === 'gravity' && isGravityLocked) return false;
+    if (READ_ONLY_LESSONS.includes(id)) return true;
     if (id === 'retry') return attempts > 0;
     if (WITHOUT_SEGMENT.includes(id)) return true;
     return lessonTarget(id, segments, selectedIndex) !== null;
@@ -181,11 +204,18 @@ export function lessonText(
       return isRingOpen
         ? 'Sube el aro: más rebote'
         : 'Toca a Moebius: cambia su rebote';
+    case 'pieces':
+      return 'Funciones contadas: si no quedan, se cambian entre tramos';
+    case 'sticky':
+      return 'Resina: frena a Moebius y no lo deja saltar';
+    case 'boost':
+      return 'Runas: empujan a Moebius en la dirección del puente';
   }
 }
 
 export const TUTORIAL_LABELS = {
   done: '¡Bien!',
   skip: 'Saltar',
+  read: 'Vale',
   replay: 'Ver tutorial',
 };

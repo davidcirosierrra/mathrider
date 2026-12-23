@@ -3,13 +3,13 @@ import { getBridgeDomain } from '../../core/launchPad';
 import { getLevelByIndex, type LevelDef } from '../../core/levels';
 import { clamp } from '../../core/math';
 import { isMathEngineReady, loadMathEngine } from '../../core/mathEngine';
+import { placePiece } from '../../core/pieces';
 import {
   createSegmentsForLevel,
   evaluateSegments,
   getFirstSegmentError,
   getShiftLimit,
   MIN_SEGMENT_WIDTH,
-  SEGMENT_META,
   withOrigin,
   type SegmentDef,
   type SegmentKind,
@@ -91,9 +91,18 @@ function editSegment(
   tag: string,
   edit: (seg: SegmentDef) => SegmentDef
 ): Partial<BridgeState> {
-  const segments = state.segments.map((seg, i) =>
-    i === index ? edit(seg) : seg
+  return commitEdit(
+    state,
+    state.segments.map((seg, i) => (i === index ? edit(seg) : seg)),
+    tag
   );
+}
+
+function commitEdit(
+  state: BridgeState,
+  segments: SegmentDef[],
+  tag: string
+): Partial<BridgeState> {
   const at = Date.now();
   const { lastEdit, gestureStart } = state;
   const isSameEdit =
@@ -131,21 +140,10 @@ export const createBridgeSlice =
 
     setSegmentKind: (index, kind) =>
       set((state) => {
-        if (state.segments[index]?.kind === kind) return state;
-        return editSegment(state, index, `kind-${index}-${kind}`, (seg) => {
-          const { defaultA, defaultB } = SEGMENT_META[kind];
-          const shape = seg.shapeMemory?.[kind];
-          return {
-            ...seg,
-            kind,
-            a: shape?.a ?? defaultA,
-            b: shape?.b ?? defaultB,
-            shapeMemory: {
-              ...seg.shapeMemory,
-              [seg.kind]: { a: seg.a, b: seg.b },
-            },
-          };
-        });
+        const { pieces } = getLevelByIndex(state.currentLevelIndex);
+        const segments = placePiece(pieces, state.segments, index, kind);
+        if (segments === state.segments) return state;
+        return commitEdit(state, segments, `kind-${index}-${kind}`);
       }),
 
     setSegmentParam: (index, key, value) =>
@@ -203,8 +201,8 @@ export const createBridgeSlice =
       ),
 
     prepareCustomKind: async () => {
-      const { allowedKinds } = getLevelByIndex(get().currentLevelIndex);
-      if (isMathEngineReady() || !allowedKinds.includes('custom')) return;
+      const { pieces } = getLevelByIndex(get().currentLevelIndex);
+      if (isMathEngineReady() || !pieces.custom) return;
       await loadMathEngine();
       // Lista nueva con los mismos tramos: obliga a volver a evaluarlos
       set(({ segments }) => {

@@ -2,7 +2,7 @@ import { Line } from '@react-three/drei';
 import { getWeightAnchor } from '../../core/launchPad';
 import {
   gravityToWeightDrop,
-  hasPhysicsControls,
+  hasGravityControl,
 } from '../../core/physicsControls';
 import { useCurrentLevel, useGameStore } from '../../store/gameStore';
 
@@ -11,7 +11,7 @@ export function GravityWeight() {
   const gravity = useGameStore((s) => s.gravity);
 
   const level = useCurrentLevel();
-  if (!hasPhysicsControls(level)) return null;
+  if (!hasGravityControl(level)) return null;
 
   const { x: anchorX, y: anchorY } = getWeightAnchor(level);
   const weightY = anchorY - gravityToWeightDrop(gravity);

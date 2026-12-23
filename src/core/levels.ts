@@ -1,5 +1,7 @@
 import { clamp } from './math';
-import type { SegmentDef, SegmentKind } from './piecewise';
+import type { Pieces } from './pieces';
+import type { SegmentDef } from './piecewise';
+import type { ZoneDef } from './zones';
 
 export type WorldId =
   | 'sine-temple'
@@ -8,7 +10,7 @@ export type WorldId =
   | 'infinite-bridge'
   | 'chaos-ruins';
 
-export type ObstacleKind = 'sawblade' | 'broken-wall' | 'guillotine';
+export type ObstacleKind = 'sawblade' | 'broken-wall' | 'column' | 'guillotine';
 
 export interface WorldTheme {
   id: WorldId;
@@ -22,8 +24,10 @@ export interface WorldTheme {
 export interface ObstacleDef {
   kind: ObstacleKind;
   x: number;
-  /** Sawblade: centre. Broken wall: top edge. Guillotine: blade edge when raised. */
+  /** Sierra: centro. Muro: borde de arriba. Columna: borde de abajo. Guillotina: filo, subida. */
   y: number;
+  /** Sierra que sube y baja: lo que se aparta de `y`. */
+  travel?: number;
 }
 
 export interface PhysicsDefaults {
@@ -39,16 +43,16 @@ export interface LevelDef {
   name: string;
   /** Fórmula que flota dentro del orbe de la meta. */
   goalSymbol: string;
-  /** `mission` y `tip` no se muestran todavía: reservados para los niveles. */
-  mission: string;
-  tip: string;
   defaultPhysics: PhysicsDefaults;
   domain: [number, number];
   startY: number;
   goalY: number;
   initialSpeed: number;
   segmentCount: number;
-  allowedKinds: SegmentKind[];
+  /** Funciones que da la fase, contadas. */
+  pieces: Pieces;
+  zones?: ZoneDef[];
+  isGravityLocked?: boolean;
   initialSegments?: Partial<
     Pick<SegmentDef, 'kind' | 'a' | 'b' | 'y0' | 'customExpr'>
   >[];
@@ -108,32 +112,33 @@ export const WORLD_ORDER: WorldId[] = [
 ];
 
 export const LEVELS: LevelDef[] = [
-  // World 1: The Sine Temple (Short distance: [-5.5, 5.5], 0 -> 1 obstacle)
+  // Mundo 1: bajar y volver a subir, primero con una curva y luego con dos
   {
     id: 'sine-1',
     number: 1,
     worldId: 'sine-temple',
     name: 'El puente del seno',
     goalSymbol: 'sin(x)',
-    mission: 'Diseña un camino por tramos que lleve a Möbius hasta la meta.',
-    tip: 'Combina una recta y una onda seno para recoger las 3 reliquias doradas.',
     defaultPhysics: { gravity: 9.81, friction: 0.35, restitution: 0.1 },
     domain: [-5.5, 5.5],
     startY: 2.3,
     goalY: 0.8,
     initialSpeed: 3.2,
     segmentCount: 2,
-    allowedKinds: ['line', 'sin'],
+    pieces: { line: 1, sin: 1 },
     initialSegments: [
       { kind: 'line', a: -0.15, y0: 2.0 },
-      { kind: 'sin', a: 0.5, b: 0.6 },
+      { kind: 'sin', a: 1.2, b: 0.57, y0: 0 },
     ],
     collectibles: [
-      [-2.8, 2.2],
+      [-2.6, 1.9],
       [0.0, 1.7],
-      [3.0, 1.8],
+      [2.7, 3.2],
     ],
-    obstacles: [],
+    obstacles: [
+      { kind: 'column', x: -2.6, y: 3.0 },
+      { kind: 'broken-wall', x: 2.7, y: 2.2 },
+    ],
   },
   {
     id: 'sine-2',
@@ -141,52 +146,53 @@ export const LEVELS: LevelDef[] = [
     worldId: 'sine-temple',
     name: 'El arco de resonancia',
     goalSymbol: 'cos(x)',
-    mission: 'Salva el muro derruido del centro elevando el arco del puente.',
-    tip: 'Usa una onda seno en el primer tramo para pasar por encima del muro.',
     defaultPhysics: { gravity: 9.81, friction: 0.28, restitution: 0.1 },
-    domain: [-5.8, 5.8],
+    domain: [-6.6, 6.6],
     startY: 2.5,
     goalY: 0.6,
     initialSpeed: 3.6,
     segmentCount: 2,
-    allowedKinds: ['line', 'sin'],
+    pieces: { sin: 2 },
     initialSegments: [
-      { kind: 'sin', a: 0.7, b: 0.55, y0: 2.1 },
-      { kind: 'line', a: -0.25 },
+      { kind: 'sin', a: 0.4, b: 0.5, y0: 2.1 },
+      { kind: 'sin', a: 0.4, b: 0.5, y0: 1.2 },
     ],
     collectibles: [
-      [-2.6, 2.8],
-      [0.0, 2.9],
-      [3.2, 1.6],
+      [-3.8, 3.5],
+      [0.0, 1.5],
+      [3.8, 2.8],
     ],
-    obstacles: [{ kind: 'broken-wall', x: 0, y: 2 }],
+    obstacles: [
+      { kind: 'broken-wall', x: -3.8, y: 2.4 },
+      { kind: 'sawblade', x: 0, y: 3.8 },
+      { kind: 'broken-wall', x: 3.8, y: 1.6 },
+    ],
   },
 
-  // World 2: The Fractal Jungle (Medium distance: [-6.8, 6.8], 2 obstacles)
+  // Mundo 2: funciones contadas y pasos estrechos
   {
     id: 'fractal-1',
     number: 3,
     worldId: 'fractal-jungle',
     name: 'Armónicos en la selva',
     goalSymbol: '∑ sin(2ⁿx)',
-    mission:
-      'Pasa sobre la sierra y cruza bajo la guillotina cuando esté arriba.',
-    tip: 'Construye los 3 tramos desde cero; ya tienes Coseno y Salto desbloqueados.',
     defaultPhysics: { gravity: 9.81, friction: 0.26, restitution: 0.12 },
-    domain: [-6.8, 6.8],
+    domain: [-7.4, 7.4],
     startY: 2.6,
     goalY: 0.9,
     initialSpeed: 3.8,
     segmentCount: 3,
-    allowedKinds: ['line', 'sin', 'cos', 'gap'],
+    pieces: { line: 1, sin: 1, cos: 1 },
+    initialSegments: [{ kind: 'line' }, { kind: 'cos' }, { kind: 'sin' }],
     collectibles: [
-      [-2.4, 2.3],
-      [0.0, 2.0],
-      [4.2, 1.6],
+      [-3.8, 1.5],
+      [0.6, 3.2],
+      [4.8, 1.6],
     ],
     obstacles: [
-      { kind: 'sawblade', x: -2.4, y: 0.6 },
-      { kind: 'guillotine', x: 2.2, y: 3.3 },
+      { kind: 'column', x: -3.8, y: 2.9 },
+      { kind: 'broken-wall', x: 0.6, y: 2.1 },
+      { kind: 'guillotine', x: 4.8, y: 3.2 },
     ],
   },
   {
@@ -195,52 +201,56 @@ export const LEVELS: LevelDef[] = [
     worldId: 'fractal-jungle',
     name: 'El paso de Weierstrass',
     goalSymbol: 'z² + c',
-    mission: 'Supera el muro en ruinas y pasa por debajo de la sierra.',
-    tip: 'Necesitas altura al principio y una bajada suave en los tramos finales.',
     defaultPhysics: { gravity: 9.81, friction: 0.24, restitution: 0.1 },
-    domain: [-7.0, 7.0],
+    domain: [-7.8, 7.8],
     startY: 2.9,
     goalY: 0.3,
     initialSpeed: 3.9,
     segmentCount: 3,
-    allowedKinds: ['line', 'sin', 'cos', 'gap'],
+    pieces: { sin: 1, cos: 1, line: 1, gap: 1 },
+    initialSegments: [{ kind: 'sin' }, { kind: 'line' }, { kind: 'cos' }],
     collectibles: [
-      [-2.8, 2.7],
-      [1.8, 1.7],
-      [4.8, 1.2],
+      [-4.2, 3.7],
+      [0.0, 1.5],
+      [4.4, 2.5],
     ],
     obstacles: [
-      { kind: 'broken-wall', x: -2.8, y: 1.6 },
-      { kind: 'sawblade', x: 1.8, y: 3.5 },
+      { kind: 'broken-wall', x: -4.2, y: 2.6 },
+      { kind: 'column', x: 0, y: 2.9 },
+      { kind: 'sawblade', x: 4.4, y: 0.5 },
     ],
   },
 
-  // World 3: The Gravity Chamber (Longer: [-8.0, 8.0], 3 obstacles)
+  // Mundo 3: resina en las crestas y sierras que se mueven
   {
     id: 'gravity-1',
     number: 5,
     worldId: 'gravity-chamber',
     name: 'El valle parabólico',
     goalSymbol: '½ g t²',
-    mission: 'Pasa bajo las sierras colgantes y por encima del muro del valle.',
-    tip: 'Usa Parábola en el tramo central para coger impulso sin frenarte.',
     defaultPhysics: { gravity: 11.2, friction: 0.14, restitution: 0.12 },
     domain: [-8.0, 8.0],
     startY: 3.7,
-    goalY: 1.9,
+    goalY: 0.8,
     initialSpeed: 4.1,
     segmentCount: 3,
-    allowedKinds: ['line', 'sin', 'cos', 'parabola', 'gap'],
+    pieces: { parabola: 2, line: 1 },
+    initialSegments: [
+      { kind: 'line' },
+      { kind: 'parabola' },
+      { kind: 'parabola' },
+    ],
     collectibles: [
-      [-3.2, 2.4],
-      [0.0, 1.8],
-      [3.4, 2.1],
+      [-3.6, 1.5],
+      [2.2, 2.6],
+      [5.8, 1.7],
     ],
     obstacles: [
-      { kind: 'sawblade', x: -3.2, y: 4.4 },
-      { kind: 'broken-wall', x: 0, y: 0.5 },
-      { kind: 'sawblade', x: 3.4, y: 3.9 },
+      { kind: 'column', x: -3.6, y: 2.9 },
+      { kind: 'broken-wall', x: 2.2, y: 1.6 },
+      { kind: 'sawblade', x: 2.9, y: 5.1 },
     ],
+    zones: [{ kind: 'sticky', xStart: 0.4, xEnd: 4.4 }],
   },
   {
     id: 'gravity-2',
@@ -248,55 +258,59 @@ export const LEVELS: LevelDef[] = [
     worldId: 'gravity-chamber',
     name: 'La honda orbital',
     goalSymbol: 'F = m·g',
-    mission:
-      'Salva el muro, esquiva la guillotina y llega a la cámara superior.',
-    tip: 'Combina parábola y recta, y lanza cuando la guillotina esté arriba.',
     defaultPhysics: { gravity: 11.8, friction: 0.1, restitution: 0.1 },
     domain: [-8.2, 8.2],
     startY: 3.5,
     goalY: 1.7,
     initialSpeed: 4.5,
     segmentCount: 3,
-    allowedKinds: ['line', 'sin', 'cos', 'parabola', 'gap'],
+    pieces: { parabola: 1, sin: 1, line: 1 },
+    initialSegments: [{ kind: 'parabola' }, { kind: 'line' }, { kind: 'sin' }],
     collectibles: [
-      [-3.8, 2.8],
-      [0.0, 2.1],
-      [3.8, 2.2],
+      [-3.8, 1.5],
+      [0.4, 2.7],
+      [4.8, 1.4],
     ],
     obstacles: [
-      { kind: 'broken-wall', x: -3.8, y: 1.6 },
-      { kind: 'guillotine', x: 0, y: 3.4 },
-      { kind: 'sawblade', x: 3.8, y: 4 },
+      { kind: 'column', x: -3.8, y: 2.9 },
+      { kind: 'broken-wall', x: 0.4, y: 1.6 },
+      { kind: 'sawblade', x: 4.8, y: 4.0, travel: 1.0 },
     ],
+    zones: [{ kind: 'sticky', xStart: -1.2, xEnd: 2 }],
   },
 
-  // World 4: The Infinite Bridge (Wide span: [-9.2, 9.2], 3 -> 4 obstacles)
+  // Mundo 4: la meta queda más alta de lo que da el tiro
   {
     id: 'infinite-1',
     number: 7,
     worldId: 'infinite-bridge',
     name: 'El vuelo asintótico',
     goalSymbol: 'lim x→∞',
-    mission:
-      'Desciende por la curva asintótica entre el muro, la sierra y la guillotina.',
-    tip: 'Tanh crea transiciones suaves entre alturas distintas sin perder estabilidad.',
     defaultPhysics: { gravity: 9.81, friction: 0.2, restitution: 0.1 },
     domain: [-9.2, 9.2],
-    startY: 3.0,
-    goalY: 0.4,
+    startY: 0.6,
+    goalY: 5.0,
     initialSpeed: 4.2,
     segmentCount: 4,
-    allowedKinds: ['line', 'sin', 'cos', 'parabola', 'tanh', 'gap'],
+    pieces: { tanh: 2, line: 1, sin: 1 },
+    initialSegments: [
+      { kind: 'line' },
+      { kind: 'tanh' },
+      { kind: 'sin' },
+      { kind: 'tanh' },
+    ],
     collectibles: [
-      [-4.5, 2.3],
-      [0.0, 1.8],
-      [4.6, 1.1],
+      [-5.0, 0.4],
+      [0.4, 4.0],
+      [5.4, 4.9],
     ],
     obstacles: [
-      { kind: 'broken-wall', x: -4.5, y: 0.8 },
-      { kind: 'sawblade', x: 0, y: 3.6 },
-      { kind: 'guillotine', x: 4.6, y: 2 },
+      { kind: 'column', x: -5, y: 1.9 },
+      { kind: 'broken-wall', x: 0.4, y: 2.5 },
+      { kind: 'column', x: 5.4, y: 6.4 },
     ],
+    zones: [{ kind: 'boost', xStart: -3.8, xEnd: 0 }],
+    isGravityLocked: true,
   },
   {
     id: 'infinite-2',
@@ -304,55 +318,70 @@ export const LEVELS: LevelDef[] = [
     worldId: 'infinite-bridge',
     name: 'El horizonte del sinc',
     goalSymbol: 'sin(x)/x',
-    mission: 'Domina los 4 tramos a través de un slalom de cuatro trampas.',
-    tip: 'Combina Tanh y Parábola para pasar por debajo de la guillotina y sobre la sierra.',
     defaultPhysics: { gravity: 9.81, friction: 0.18, restitution: 0.1 },
     domain: [-9.4, 9.4],
-    startY: 2.9,
-    goalY: 0.3,
+    startY: 1.6,
+    goalY: 5.6,
     initialSpeed: 4.4,
     segmentCount: 4,
-    allowedKinds: ['line', 'sin', 'cos', 'parabola', 'tanh', 'gap'],
+    pieces: { sin: 2, tanh: 1, parabola: 1 },
+    initialSegments: [
+      { kind: 'sin' },
+      { kind: 'sin' },
+      { kind: 'parabola' },
+      { kind: 'tanh' },
+    ],
     collectibles: [
-      [-5.6, 2.4],
-      [0.0, 1.8],
-      [5.6, 1.5],
+      [-5.8, 2.7],
+      [-2.0, 0.9],
+      [4.4, 5.3],
     ],
     obstacles: [
-      { kind: 'sawblade', x: -5.6, y: 4.2 },
-      { kind: 'guillotine', x: -2, y: 3.4 },
-      { kind: 'sawblade', x: 2.2, y: -0.1 },
-      { kind: 'broken-wall', x: 5.6, y: 0.3 },
+      { kind: 'broken-wall', x: -5.8, y: 1.6 },
+      { kind: 'column', x: -2, y: 2.3 },
+      { kind: 'broken-wall', x: 4.4, y: 4.0 },
+      { kind: 'sawblade', x: 7.4, y: 8.2, travel: 0.8 },
     ],
+    zones: [{ kind: 'boost', xStart: -0.4, xEnd: 2.8 }],
+    isGravityLocked: true,
   },
 
-  // World 5: The Chaos Ruins (Epic span: [-10.5, 10.5], 4 -> 5 obstacles)
+  // Mundo 5: todo junto
   {
     id: 'chaos-1',
     number: 9,
     worldId: 'chaos-ruins',
     name: 'El valle del atractor',
     goalSymbol: 'dx/dt',
-    mission: 'Cruza el abismo volcánico sorteando cuatro trampas.',
-    tip: 'Ya tienes el modo Libre f(x) desbloqueado por si quieres escribir tu propia fórmula.',
     defaultPhysics: { gravity: 10.4, friction: 0.16, restitution: 0.1 },
     domain: [-10.5, 10.5],
-    startY: 3.1,
-    goalY: 0.0,
+    startY: 4.2,
+    goalY: 3.6,
     initialSpeed: 4.6,
     segmentCount: 4,
-    allowedKinds: ['line', 'sin', 'cos', 'parabola', 'tanh', 'gap', 'custom'],
+    pieces: { parabola: 1, sin: 1, tanh: 1, line: 1, custom: 1 },
+    initialSegments: [
+      { kind: 'line' },
+      { kind: 'parabola' },
+      { kind: 'tanh' },
+      { kind: 'sin' },
+    ],
     collectibles: [
-      [-6.4, 2.4],
-      [-2.2, 2.5],
-      [6.4, 1.4],
+      [-5.6, 1.0],
+      [0.2, 3.3],
+      [6.4, 2.5],
     ],
     obstacles: [
-      { kind: 'guillotine', x: -6.4, y: 4.4 },
-      { kind: 'sawblade', x: -2.2, y: 0.8 },
-      { kind: 'broken-wall', x: 2.4, y: 1.1 },
-      { kind: 'sawblade', x: 6.4, y: 3.4 },
+      { kind: 'column', x: -5.6, y: 2.7 },
+      { kind: 'broken-wall', x: 0.2, y: 2.0 },
+      { kind: 'sawblade', x: 0.9, y: 5.6 },
+      { kind: 'guillotine', x: 6.4, y: 4.3 },
     ],
+    zones: [
+      { kind: 'sticky', xStart: -1.6, xEnd: 2.4 },
+      { kind: 'boost', xStart: 7.0, xEnd: 9.6 },
+    ],
+    isGravityLocked: true,
   },
   {
     id: 'chaos-2',
@@ -360,28 +389,37 @@ export const LEVELS: LevelDef[] = [
     worldId: 'chaos-ruins',
     name: 'El gran círculo final',
     goalSymbol: '∮ f(x)dx',
-    mission:
-      'Supera el corredor final de cinco trampas hasta el templo definitivo.',
-    tip: 'Usa todos los tipos de tramo disponibles y recoge las 3 reliquias para el 100%.',
     defaultPhysics: { gravity: 10.6, friction: 0.14, restitution: 0.1 },
     domain: [-10.8, 10.8],
-    startY: 3.3,
-    goalY: -0.1,
+    startY: 0.4,
+    goalY: 6.6,
     initialSpeed: 4.9,
     segmentCount: 4,
-    allowedKinds: ['line', 'sin', 'cos', 'parabola', 'tanh', 'gap', 'custom'],
+    pieces: { sin: 1, tanh: 1, parabola: 1, cos: 1, custom: 1 },
+    initialSegments: [
+      { kind: 'cos' },
+      { kind: 'sin' },
+      { kind: 'tanh' },
+      { kind: 'parabola' },
+    ],
     collectibles: [
-      [-7.0, 2.6],
-      [0.0, 1.3],
-      [7.0, 1.6],
+      [-7.0, 2.1],
+      [-2.6, 0.2],
+      [3.4, 4.6],
     ],
     obstacles: [
-      { kind: 'sawblade', x: -7, y: 0.7 },
-      { kind: 'broken-wall', x: -3.6, y: 0.3 },
-      { kind: 'sawblade', x: 0, y: 2.7 },
-      { kind: 'guillotine', x: 3.6, y: 4.3 },
-      { kind: 'sawblade', x: 7, y: 3.9 },
+      { kind: 'broken-wall', x: -7, y: 1.0 },
+      { kind: 'sawblade', x: -2.6, y: 2.8, travel: 0.8 },
+      { kind: 'broken-wall', x: 3.4, y: 3.4 },
+      { kind: 'sawblade', x: 4.0, y: 7.2 },
+      { kind: 'column', x: 8.6, y: 9.0 },
     ],
+    zones: [
+      { kind: 'boost', xStart: -1.6, xEnd: 1.4 },
+      { kind: 'sticky', xStart: 2.4, xEnd: 4.8 },
+      { kind: 'boost', xStart: 5.6, xEnd: 8 },
+    ],
+    isGravityLocked: true,
   },
 ];
 

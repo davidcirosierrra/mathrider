@@ -2,7 +2,7 @@ import { clamp } from './math';
 
 /** Alturas entre las que se construye el puente. */
 export const TERRAIN_Y_MIN = -6.5;
-export const TERRAIN_Y_MAX = 7.5;
+export const TERRAIN_Y_MAX = 10;
 export const BRIDGE_WIDTH = 2.5;
 const BRIDGE_THICKNESS = 0.22;
 

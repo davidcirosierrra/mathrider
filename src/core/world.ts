@@ -56,6 +56,14 @@ export const BLADE_THICKNESS = 0.2;
 export const BLADE_HEIGHT = 0.95;
 export const BLADE_TRAVEL = 2.8;
 
+/** La columna cuelga hasta perderse de vista: no se pasa por encima. */
+export const COLUMN_WIDTH = 1.2;
+export const COLUMN_HEIGHT = 12;
+
+export const COLUMN_BOX: BoxSpec = {
+  half: [COLUMN_WIDTH / 2, COLUMN_HEIGHT / 2, WALL_DEPTH / 2],
+  at: [0, COLUMN_HEIGHT / 2, 0],
+};
 export const WALL_BOX: BoxSpec = {
   half: [WALL_WIDTH / 2, WALL_HEIGHT / 2, WALL_DEPTH / 2],
   at: [0, -WALL_HEIGHT / 2, 0],
@@ -65,10 +73,11 @@ export const BLADE_BOX: BoxSpec = {
   at: [0, BLADE_HEIGHT / 2, 0],
 };
 
+const SAW_PERIOD = 2.6;
 const BLADE_PERIOD = 3.2;
 
 /** 0 = arriba, 1 = abajo: pausa larga, caída rápida y subida lenta. */
-export function bladeDrop(time: number): number {
+function bladeDrop(time: number): number {
   const t = time % BLADE_PERIOD;
   if (t < 1.7) return 0;
   if (t < 1.9) return ((t - 1.7) / 0.2) ** 2;
@@ -77,7 +86,7 @@ export function bladeDrop(time: number): number {
 }
 
 /** Lo que baja la guillotina: muerde el puente en vez de atravesarlo. */
-export function getBladeTravel(
+function getBladeTravel(
   obstacle: ObstacleDef,
   bridge: EvaluatedSegment[]
 ): number {
@@ -87,4 +96,21 @@ export function getBladeTravel(
     .filter(Number.isFinite);
   if (heights.length === 0) return BLADE_TRAVEL;
   return clamp(obstacle.y - Math.max(...heights), 0, BLADE_TRAVEL);
+}
+
+export function isMovingTrap({ kind, travel }: ObstacleDef): boolean {
+  return kind === 'guillotine' || (kind === 'sawblade' && Boolean(travel));
+}
+
+/** Altura de una trampa móvil a los `time` segundos. */
+export function getTrapY(
+  obstacle: ObstacleDef,
+  time: number,
+  bridge: EvaluatedSegment[]
+): number {
+  const { kind, y, travel = 0 } = obstacle;
+  if (kind === 'guillotine') {
+    return y - bladeDrop(time) * getBladeTravel(obstacle, bridge);
+  }
+  return y + travel * Math.sin((2 * Math.PI * time) / SAW_PERIOD);
 }

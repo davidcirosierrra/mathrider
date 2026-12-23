@@ -35,6 +35,7 @@ describe('gameStore', () => {
 
   it('does not start a run while a free-form expression is invalid', () => {
     const store = useGameStore.getState();
+    store.selectLevel(8);
     store.setSegmentKind(0, 'custom');
     store.setSegmentCustomExpr(0, 'sin(x +');
     expect(useGameStore.getState().equationError).toContain('Tramo 1');

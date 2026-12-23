@@ -180,6 +180,19 @@ export const SEGMENT_META: Record<SegmentKind, SegmentKindMeta> = {
   },
 };
 
+/** Cambia de función recordando la forma que tenía con cada una. */
+export function changeKind(seg: SegmentDef, kind: SegmentKind): SegmentDef {
+  const { defaultA, defaultB } = SEGMENT_META[kind];
+  const shape = seg.shapeMemory?.[kind];
+  return {
+    ...seg,
+    kind,
+    a: shape?.a ?? defaultA,
+    b: shape?.b ?? defaultB,
+    shapeMemory: { ...seg.shapeMemory, [seg.kind]: { a: seg.a, b: seg.b } },
+  };
+}
+
 /** Siguiente función al dar un doble toque; Libre queda fuera: hay que escribirla. */
 export function nextKind(
   allowed: SegmentKind[],
@@ -193,7 +206,7 @@ export const HEIGHT_SLIDER: SliderSpec = {
   key: 'y0',
   label: 'Altura',
   min: -2.5,
-  max: 4.0,
+  max: 7.5,
   step: 0.1,
   decimals: 1,
 };

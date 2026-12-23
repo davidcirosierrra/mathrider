@@ -1,24 +1,14 @@
-import { LEVELS } from '../../core/levels';
-import {
-  migrateProgressV1,
-  parseProgress,
-  type Progress,
-} from '../../core/progress';
+import { parseProgress, type Progress } from '../../core/progress';
 import { readStored, writeStored } from '../storage';
 
-const STORAGE_KEY = 'mathrider_progress_v2';
-/** Se lee para migrar y no se borra, por si hubiera que volver atrás. */
-const STORAGE_KEY_V1 = 'mathrider_progress_v1';
+/**
+ * Las fases se rehicieron con la v3: los récords de antes (v1 y v2) son de
+ * otras fases y no se leen. Siguen guardados, sin tocar.
+ */
+const STORAGE_KEY = 'mathrider_progress_v3';
 
 export interface ProgressSlice {
   progress: Progress;
-}
-
-function loadProgress(): Progress {
-  const saved = readStored(STORAGE_KEY);
-  return saved === null
-    ? migrateProgressV1(readStored(STORAGE_KEY_V1), LEVELS)
-    : parseProgress(saved);
 }
 
 export function saveProgress(progress: Progress): void {
@@ -26,5 +16,5 @@ export function saveProgress(progress: Progress): void {
 }
 
 export const createProgressSlice = (): ProgressSlice => ({
-  progress: loadProgress(),
+  progress: parseProgress(readStored(STORAGE_KEY)),
 });

@@ -8,6 +8,7 @@ import {
   lessonTarget,
   practicedLessons,
   type LessonId,
+  type TutorialContext,
 } from './tutorial';
 
 const segmentsOf = (index: number): SegmentDef[] => {
@@ -20,12 +21,20 @@ const segmentsOf = (index: number): SegmentDef[] => {
   );
 };
 
-const lessonAt = (levelNumber: number, seen: LessonId[], attempts = 0) =>
+const lessonAt = (
+  levelNumber: number,
+  seen: LessonId[],
+  attempts = 0,
+  features: Partial<TutorialContext> = {}
+) =>
   currentLesson(seen, {
     levelNumber,
     attempts,
     segments: segmentsOf(levelNumber - 1),
     selectedIndex: 0,
+    zones: [],
+    isGravityLocked: false,
+    ...features,
   });
 
 const edited = (index: number, change: Partial<SegmentDef>) => {
@@ -57,6 +66,19 @@ describe('tutorial', () => {
     );
     expect(lessonAt(4, beforePhysics)).toBeNull();
     expect(lessonAt(5, beforePhysics)).toBe('gravity');
+  });
+
+  it('explains zones and counted pieces where they first appear', () => {
+    expect(lessonAt(3, BASIC_LESSONS)).toBe('pieces');
+    const seen: LessonId[] = [...BASIC_LESSONS, 'pieces'];
+    expect(lessonAt(5, seen, 0, { zones: ['sticky'] })).toBe('sticky');
+    expect(lessonAt(7, seen, 0, { zones: ['boost'] })).toBe('boost');
+    const untilGravity = ALL_LESSONS.filter(
+      (id) => id !== 'gravity' && id !== 'bounce'
+    );
+    expect(lessonAt(7, untilGravity, 0, { isGravityLocked: true })).toBe(
+      'bounce'
+    );
   });
 
   it('teaches shape on a curve and skips lessons without a segment for them', () => {

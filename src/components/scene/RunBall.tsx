@@ -8,9 +8,10 @@ import {
 } from '@react-three/rapier';
 import { getLaunchX, getLaunchY, MOBIUS_RADIUS } from '../../core/launchPad';
 import { launchVelocity } from '../../core/physicsControls';
-import { findSegmentAt } from '../../core/piecewise';
+import { evaluateSegments, findSegmentAt } from '../../core/piecewise';
 import { advanceRun } from '../../core/run';
 import { BALL } from '../../core/world';
+import { applyZones } from '../../core/zones';
 import { useCurrentLevel, useGameStore } from '../../store/gameStore';
 import { playFailSound, playVictorySound } from '../../utils/sound';
 
@@ -31,7 +32,20 @@ export function RunBall({
 
   useBeforePhysicsStep(() => {
     const body = bodyRef.current;
-    if (!body || isLaunched.current) return;
+    if (!body) return;
+    if (isLaunched.current) {
+      const at = body.translation();
+      const { x: vx, y: vy } = body.linvel();
+      const bridge = evaluateSegments(useGameStore.getState().segments);
+      const pushed = applyZones(level.zones, bridge, {
+        x: at.x,
+        y: at.y,
+        vx,
+        vy,
+      });
+      if (pushed) body.setLinvel({ x: pushed.vx, y: pushed.vy, z: 0 }, true);
+      return;
+    }
     const { initialSpeed, launchAngle } = useGameStore.getState();
     const [x, y] = launchVelocity(initialSpeed, launchAngle);
     body.setTranslation(

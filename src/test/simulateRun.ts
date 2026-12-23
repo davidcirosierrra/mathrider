@@ -9,14 +9,16 @@ import {
 import type { LevelDef, ObstacleDef, PhysicsDefaults } from '../core/levels';
 import { launchVelocity } from '../core/physicsControls';
 import { evaluateSegments, type SegmentDef } from '../core/piecewise';
+import { applyZones } from '../core/zones';
 import { advanceRun, PHYSICS_STEP, type RunOutcome } from '../core/run';
 import {
   BALL,
   BLADE_BOX,
-  bladeDrop,
-  getBladeTravel,
+  COLUMN_BOX,
   getGoalFriction,
+  getTrapY,
   GOAL_LEDGE_BOXES,
+  isMovingTrap,
   RELIC_RADIUS,
   SAW_RADIUS,
   START_LEDGE,
@@ -29,8 +31,8 @@ const MAX_SECONDS = 60;
 export interface Shot {
   speed: number;
   angle: number;
-  /** Segundos que lleva la guillotina en marcha al lanzar. */
-  bladeTime?: number;
+  /** Segundos que llevan las trampas en marcha al lanzar. */
+  trapTime?: number;
   physics?: Partial<PhysicsDefaults>;
 }
 
@@ -38,6 +40,8 @@ export interface RunResult {
   outcome: RunOutcome;
   time: number;
   relics: boolean[];
+  /** Hasta dónde llegó. */
+  x: number;
 }
 
 const boxShape = ({ half, at }: BoxSpec) =>
@@ -47,7 +51,7 @@ const boxShape = ({ half, at }: BoxSpec) =>
 export async function simulateRun(
   level: LevelDef,
   segments: SegmentDef[],
-  { speed, angle, bladeTime = 0, physics }: Shot
+  { speed, angle, trapTime = 0, physics }: Shot
 ): Promise<RunResult> {
   await RAPIER.init();
   const { gravity, friction, restitution } = {
@@ -91,18 +95,22 @@ export async function simulateRun(
     addFixed(0, 0, [shape], { friction, restitution });
   }
 
-  const blades: { body: RAPIER.RigidBody; obstacle: ObstacleDef }[] = [];
-  const traps = (level.obstacles ?? []).flatMap((obstacle) => {
-    const { kind, x, y } = obstacle;
-    if (kind === 'sawblade') {
-      return addFixed(x, y, [RAPIER.ColliderDesc.ball(SAW_RADIUS)]);
-    }
-    if (kind === 'broken-wall') return addFixed(x, y, [boxShape(WALL_BOX)]);
-    const body = world.createRigidBody(
-      RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(x, y, 0)
-    );
-    blades.push({ body, obstacle });
-    return [world.createCollider(boxShape(BLADE_BOX), body)];
+  const trapShape = ({ kind }: ObstacleDef) => {
+    if (kind === 'sawblade') return RAPIER.ColliderDesc.ball(SAW_RADIUS);
+    if (kind === 'broken-wall') return boxShape(WALL_BOX);
+    return boxShape(kind === 'column' ? COLUMN_BOX : BLADE_BOX);
+  };
+  const moving: { body: RAPIER.RigidBody; obstacle: ObstacleDef }[] = [];
+  const traps = (level.obstacles ?? []).map((obstacle) => {
+    const { x, y } = obstacle;
+    const isMoving = isMovingTrap(obstacle);
+    const desc = isMoving
+      ? RAPIER.RigidBodyDesc.kinematicPositionBased()
+      : RAPIER.RigidBodyDesc.fixed();
+    const startY = isMoving ? getTrapY(obstacle, trapTime, bridge) : y;
+    const body = world.createRigidBody(desc.setTranslation(x, startY, 0));
+    if (isMoving) moving.push({ body, obstacle });
+    return world.createCollider(trapShape(obstacle), body);
   });
 
   const [vx, vy] = launchVelocity(speed, angle);
@@ -129,16 +137,23 @@ export async function simulateRun(
   const relics = level.collectibles.map(() => false);
   let outcome: RunOutcome = 'running';
   while (outcome === 'running' && clock.time < MAX_SECONDS) {
-    for (const { body, obstacle } of blades) {
-      const drop =
-        bladeDrop(bladeTime + clock.time + PHYSICS_STEP) *
-        getBladeTravel(obstacle, bridge);
+    for (const { body, obstacle } of moving) {
+      const time = trapTime + clock.time + PHYSICS_STEP;
       body.setNextKinematicTranslation({
         x: obstacle.x,
-        y: obstacle.y - drop,
+        y: getTrapY(obstacle, time, bridge),
         z: 0,
       });
     }
+    const at = ball.translation();
+    const { x: ballVx, y: ballVy } = ball.linvel();
+    const pushed = applyZones(level.zones, bridge, {
+      x: at.x,
+      y: at.y,
+      vx: ballVx,
+      vy: ballVy,
+    });
+    if (pushed) ball.setLinvel({ x: pushed.vx, y: pushed.vy, z: 0 }, true);
     world.step();
 
     const { x, y } = ball.translation();
@@ -158,6 +173,7 @@ export async function simulateRun(
       world.contactPair(ballCollider, trap, () => (outcome = 'failed'));
     }
   }
+  const { x } = ball.translation();
   world.free();
-  return { outcome, time: clock.time, relics };
+  return { outcome, time: clock.time, relics, x };
 }
