@@ -17,8 +17,14 @@ import {
   type Point,
   type TwoFingerMode,
 } from '../../core/gestures';
-import { getLaunchX, getRingBase, getWeightAnchor } from '../../core/launchPad';
+import {
+  getLaunchX,
+  getLaunchY,
+  getRingBase,
+  getWeightAnchor,
+} from '../../core/launchPad';
 import { getLevelByIndex } from '../../core/levels';
+import { clamp } from '../../core/math';
 import {
   bounceToRestitution,
   gravityToWeightDrop,
@@ -37,6 +43,11 @@ import {
   type EvaluatedSegment,
   type SegmentDef,
 } from '../../core/piecewise';
+import {
+  BRIDGE_WIDTH,
+  TERRAIN_Y_MAX,
+  TERRAIN_Y_MIN,
+} from '../../core/terrainGeometry';
 import {
   flashKind,
   setEditFeedback,
@@ -57,7 +68,7 @@ const WEIGHT_REACH = 34;
 const RING_REACH = 34;
 const DOUBLE_TAP_MS = 320;
 const DOUBLE_TAP_REACH = 32;
-const BRIDGE_EDGES_Z = [-1.25, 0, 1.25];
+const BRIDGE_EDGES_Z = [-BRIDGE_WIDTH / 2, 0, BRIDGE_WIDTH / 2];
 
 const midpoint = (a: Point, b: Point): Point => ({
   x: (a.x + b.x) / 2,
@@ -155,7 +166,7 @@ export function SegmentGestures() {
       return Array.from({ length: 25 }, (_, i) => {
         const x = xStart + ((xEnd - xStart) * i) / 24;
         const y = item.evaluate(x) ?? item.anchorY;
-        return toScreen(x, THREE.MathUtils.clamp(y, -6.5, 7.5), z);
+        return toScreen(x, clamp(y, TERRAIN_Y_MIN, TERRAIN_Y_MAX), z);
       });
     };
 
@@ -212,7 +223,7 @@ export function SegmentGestures() {
 
     const mobiusDistance = (p: Point): number => {
       const level = getLevelByIndex(store().currentLevelIndex);
-      const at = toScreen(getLaunchX(level), level.startY + 0.65);
+      const at = toScreen(getLaunchX(level), getLaunchY(level));
       return Math.hypot(at.x - p.x, at.y - p.y);
     };
 
@@ -425,7 +436,7 @@ export function SegmentGestures() {
         if (!to) return;
         const level = getLevelByIndex(store().currentLevelIndex);
         const launchX = getLaunchX(level);
-        const launchY = level.startY + 0.65;
+        const launchY = getLaunchY(level);
         let dx = Math.min(0.15, to.x - launchX);
         let dy = to.y - launchY;
         const len = Math.hypot(dx, dy);

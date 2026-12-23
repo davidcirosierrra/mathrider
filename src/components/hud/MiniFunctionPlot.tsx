@@ -1,3 +1,4 @@
+import { clamp } from '../../core/math';
 import { useMemo } from 'react';
 import { buildEvaluatedSegments, type SegmentDef } from '../../core/piecewise';
 
@@ -37,7 +38,7 @@ export function MiniFunctionPlot({
           item.segment.xStart + t * (item.segment.xEnd - item.segment.xStart);
         const raw = item.evaluate(x);
         if (raw !== null && Number.isFinite(raw)) {
-          const y = Math.max(-6, Math.min(7, raw));
+          const y = clamp(raw, -6, 7);
           pts.push({ x, y });
           if (y < minY) minY = y;
           if (y > maxY) maxY = y;

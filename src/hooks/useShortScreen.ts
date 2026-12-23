@@ -1,7 +1,9 @@
 import { useSyncExternalStore } from 'react';
 
 /** Mismo corte que la variante `short:` de Tailwind (index.css). */
-const query = window.matchMedia('(max-height: 500px)');
+export const SHORT_SCREEN_PX = 500;
+
+const query = window.matchMedia(`(max-height: ${SHORT_SCREEN_PX}px)`);
 
 function subscribe(onChange: () => void) {
   query.addEventListener('change', onChange);

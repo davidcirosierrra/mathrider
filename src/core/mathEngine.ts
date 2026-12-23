@@ -44,12 +44,6 @@ export interface MathCompileError {
 
 export type MathCompileResult = MathCompileSuccess | MathCompileError;
 
-export interface EquationParams {
-  amplitude: number;
-  frequency: number;
-  offset: number;
-}
-
 export function normalizeEquation(raw: string): string {
   return raw
     .trim()
@@ -131,26 +125,4 @@ export function compileMathExpression(raw: string): MathCompileResult {
     const message = err instanceof Error ? err.message : 'Sintaxis inválida';
     return { ok: false, error: `Error de sintaxis: ${message}` };
   }
-}
-
-export function formatNumber(n: number): string {
-  const rounded = Math.round(n * 100) / 100;
-  if (Object.is(rounded, -0)) return '0';
-  return Number.isInteger(rounded) ? rounded.toFixed(1) : String(rounded);
-}
-
-export function buildEquationFromTemplate(
-  template: string,
-  params: EquationParams
-): string {
-  const a = formatNumber(params.amplitude);
-  const f = formatNumber(params.frequency);
-  const dAbs = formatNumber(Math.abs(params.offset));
-  const dSign = params.offset >= 0 ? `+ ${dAbs}` : `- ${dAbs}`;
-
-  return template
-    .replace(/\{A\}/g, a)
-    .replace(/\{F\}/g, f)
-    .replace(/\{D_SIGNED\}/g, dSign)
-    .replace(/\{D\}/g, formatNumber(params.offset));
 }

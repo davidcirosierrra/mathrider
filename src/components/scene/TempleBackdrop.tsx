@@ -1,18 +1,10 @@
-import { getLevelByIndex, type WorldId } from '../../core/levels';
+import { getLevelByIndex, WORLDS } from '../../core/levels';
 import { useGameStore } from '../../store/gameStore';
-
-const WORLD_BACKGROUNDS: Record<WorldId, string> = {
-  'sine-temple': '/backgrounds/bg-sine-temple.webp',
-  'fractal-jungle': '/backgrounds/bg-fractal-jungle.webp',
-  'gravity-chamber': '/backgrounds/bg-gravity-chamber.webp',
-  'infinite-bridge': '/backgrounds/bg-infinite-bridge.webp',
-  'chaos-ruins': '/backgrounds/bg-chaos-ruins.webp',
-};
 
 export function TempleBackdrop() {
   const currentLevelIndex = useGameStore((s) => s.currentLevelIndex);
   const level = getLevelByIndex(currentLevelIndex);
-  const bgUrl = WORLD_BACKGROUNDS[level.worldId];
+  const bgUrl = WORLDS[level.worldId].background;
 
   return (
     <div

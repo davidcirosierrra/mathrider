@@ -47,15 +47,10 @@ function BridgeSegmentMesh({
         xMin,
         xMax: segment.xEnd,
         segments: segmentsCount,
-        yMin: -6.5,
-        yMax: 7.5,
       }
     );
 
-    return createBridgeMeshData(samples, {
-      width: 2.5,
-      thickness: 0.22,
-    });
+    return createBridgeMeshData(samples);
   }, [item, level, segment.xEnd]);
 
   const geometry = useMemo(() => {

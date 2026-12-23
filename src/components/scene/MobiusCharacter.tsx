@@ -8,7 +8,12 @@ import {
 } from '@react-three/rapier';
 import * as THREE from 'three';
 import { useGameStore } from '../../store/gameStore';
-import { getLaunchX, MOBIUS_RADIUS } from '../../core/launchPad';
+import {
+  getGoalX,
+  getLaunchX,
+  getLaunchY,
+  MOBIUS_RADIUS,
+} from '../../core/launchPad';
 import { getLevelByIndex } from '../../core/levels';
 import {
   bounceAt,
@@ -103,8 +108,8 @@ export function MobiusCharacter() {
 
   const level = getLevelByIndex(currentLevelIndex);
   const launchX = getLaunchX(level);
-  const goalX = level.domain[1] + 0.78;
-  const launchY = level.startY + RADIUS + 0.06;
+  const goalX = getGoalX(level);
+  const launchY = getLaunchY(level);
 
   const bodyRef = useRef<RapierRigidBody | null>(null);
   const visualGroupRef = useRef<THREE.Group | null>(null);

@@ -1,11 +1,10 @@
-import { Suspense, useEffect, useRef } from 'react';
+import { Suspense, useEffect, useRef, type ComponentRef } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import { Physics } from '@react-three/rapier';
 import * as THREE from 'three';
-import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { getLevelByIndex } from '../../core/levels';
-import { useShortScreen } from '../../hooks/useShortScreen';
+import { SHORT_SCREEN_PX, useShortScreen } from '../../hooks/useShortScreen';
 import { useCameraView } from '../../store/cameraView';
 import { useGameStore } from '../../store/gameStore';
 import { PiecewiseBackdropFormula } from '../hud/PiecewiseBackdropFormula';
@@ -19,13 +18,15 @@ import { TempleBackdrop } from './TempleBackdrop';
 import { TerrainBridge } from './TerrainBridge';
 import { TutorialHand } from './TutorialHand';
 
+const FOV = 40;
+const HALF_FOV = THREE.MathUtils.degToRad(FOV / 2);
 const MIN_POLAR = Math.PI * 0.25;
 const MAX_POLAR = Math.PI * 0.56;
 const MAX_AZIMUTH = Math.PI * 0.28;
 
 function ResponsiveCameraRig() {
   const { camera, size } = useThree();
-  const controlsRef = useRef<OrbitControlsImpl | null>(null);
+  const controlsRef = useRef<ComponentRef<typeof OrbitControls> | null>(null);
   const currentLevelIndex = useGameStore((s) => s.currentLevelIndex);
   const level = getLevelByIndex(currentLevelIndex);
 
@@ -36,10 +37,10 @@ function ResponsiveCameraRig() {
     let lookY: number;
     let centerX = 0;
 
-    if (size.height <= 500) {
+    if (size.height <= SHORT_SCREEN_PX) {
       // Móvil: encuadra el puente, desplazado para que quepa el tirón del orbe a la izquierda
       const visiblePerUnit =
-        2 * Math.tan(THREE.MathUtils.degToRad(20)) * (size.width / size.height);
+        2 * Math.tan(HALF_FOV) * (size.width / size.height);
       targetZ = Math.max(12.2, (span + 8) / visiblePerUnit);
       lookY = 1.6;
       centerX = -0.9;
@@ -66,8 +67,7 @@ function ResponsiveCameraRig() {
       controlsRef.current?.update();
     };
     // De lado, el extremo cercano crece: se aleja lo justo para que no se salga
-    const halfWidth =
-      Math.tan(THREE.MathUtils.degToRad(20)) * (size.width / size.height);
+    const halfWidth = Math.tan(HALF_FOV) * (size.width / size.height);
     const fitFactor = (theta: number) =>
       Math.cos(theta) + halfWidth * Math.sin(Math.abs(theta));
     const syncView = () => {
@@ -140,7 +140,7 @@ export function GameScene() {
         shadows
         dpr={[1, 2]}
         gl={{ alpha: true }}
-        camera={{ position: [0, 3.8, 19.5], fov: 40, near: 0.1, far: 160 }}
+        camera={{ position: [0, 3.8, 19.5], fov: FOV, near: 0.1, far: 160 }}
       >
         {/* Warm torchlit adventure lighting for platforms, start/goal, and Möbius */}
         <hemisphereLight args={['#fde68a', '#3b2412', 1.15]} />

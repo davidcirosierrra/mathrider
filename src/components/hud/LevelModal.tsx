@@ -1,16 +1,8 @@
-import { WORLD_ORDER, WORLDS, type WorldId } from '../../core/levels';
+import { WORLD_ORDER, WORLDS } from '../../core/levels';
 import { formatRecordTime, useGameStore } from '../../store/gameStore';
 import { playClickSound } from '../../utils/sound';
 import { Button } from '../ui/Button';
 import { CloseIcon, DoneIcon, EnterIcon, StarIcon } from '../ui/icons';
-
-const WORLD_IMAGES: Record<WorldId, string> = {
-  'sine-temple': '/backgrounds/bg-sine-temple.webp',
-  'fractal-jungle': '/backgrounds/bg-fractal-jungle.webp',
-  'gravity-chamber': '/backgrounds/bg-gravity-chamber.webp',
-  'infinite-bridge': '/backgrounds/bg-infinite-bridge.webp',
-  'chaos-ruins': '/backgrounds/bg-chaos-ruins.webp',
-};
 
 export function LevelModal() {
   const isOpen = useGameStore((s) => s.levelSelectorOpen);
@@ -44,7 +36,6 @@ export function LevelModal() {
         <div className="mx-auto grid max-w-6xl grid-cols-1 gap-5 md:grid-cols-2 short:grid-cols-2 short:gap-3 lg:grid-cols-3">
           {WORLD_ORDER.map((worldId, wIdx) => {
             const world = WORLDS[worldId];
-            const bgImg = WORLD_IMAGES[worldId];
             const worldLevels = levels
               .map((lvl, idx) => ({ lvl, idx }))
               .filter(({ lvl }) => lvl.worldId === worldId);
@@ -57,7 +48,7 @@ export function LevelModal() {
                 {/* Illustrated Temple Header Banner */}
                 <div className="relative h-36 w-full overflow-hidden short:h-20">
                   <img
-                    src={bgImg}
+                    src={world.background}
                     alt={world.name}
                     className="h-full w-full object-cover object-center transition duration-500 group-hover:scale-105"
                   />

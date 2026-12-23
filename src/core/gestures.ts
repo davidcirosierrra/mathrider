@@ -1,3 +1,4 @@
+import { clamp } from './math';
 import { MIN_SEGMENT_WIDTH, SEGMENT_META, type SegmentDef } from './piecewise';
 
 export interface Point {
@@ -84,7 +85,7 @@ export function slideParam(
   const spec = findSpec(seg, key);
   if (!spec) return null;
   const raw = seg[key] + (px / FULL_TRAVEL) * (spec.max - spec.min);
-  return +Math.max(spec.min, Math.min(spec.max, raw)).toFixed(2);
+  return +clamp(raw, spec.min, spec.max).toFixed(2);
 }
 
 /** Acentúa (px > 0) o aplana la forma sin cambiarle el signo. */
@@ -94,7 +95,7 @@ export function stretchShape(seg: SegmentDef, px: number): number | null {
   const sign = seg.a < 0 ? -1 : 1;
   const limit = Math.abs(sign < 0 ? spec.min : spec.max);
   const size = Math.abs(seg.a) + (px / FULL_TRAVEL) * limit;
-  return +(sign * Math.max(0, Math.min(limit, size))).toFixed(2);
+  return +(sign * clamp(size, 0, limit)).toFixed(2);
 }
 
 /** Screen angle between two fingers, counter-clockwise positive. */
@@ -124,7 +125,7 @@ export function rotateShape(
         )
       : seg.a + (angleDelta / FULL_SWEEP) * (spec.max - spec.min);
 
-  return +Math.max(spec.min, Math.min(spec.max, raw)).toFixed(2);
+  return +clamp(raw, spec.min, spec.max).toFixed(2);
 }
 
 /** Symmetric resize around the segment centre. */
@@ -149,10 +150,7 @@ export function distanceToPolyline(
     const dx = b.x - a.x;
     const dy = b.y - a.y;
     const lengthSq = dx * dx + dy * dy || 1;
-    const k = Math.max(
-      0,
-      Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / lengthSq)
-    );
+    const k = clamp(((p.x - a.x) * dx + (p.y - a.y) * dy) / lengthSq, 0, 1);
     const distance = Math.hypot(p.x - a.x - k * dx, p.y - a.y - k * dy);
     if (distance < best.distance) {
       best = { distance, t: (i + k) / (line.length - 1) };

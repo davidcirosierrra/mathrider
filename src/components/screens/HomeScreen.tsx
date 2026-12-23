@@ -1,16 +1,11 @@
 import { useEffect, useState } from 'react';
+import { WORLD_ORDER, WORLDS } from '../../core/levels';
 import { useGameStore, formatRecordTime } from '../../store/gameStore';
 import { getTotalScore } from '../../utils/score';
 import { Button } from '../ui/Button';
 import { LevelsIcon, StartIcon } from '../ui/icons';
 
-const HOME_BACKGROUNDS = [
-  '/backgrounds/bg-sine-temple.webp',
-  '/backgrounds/bg-fractal-jungle.webp',
-  '/backgrounds/bg-gravity-chamber.webp',
-  '/backgrounds/bg-infinite-bridge.webp',
-  '/backgrounds/bg-chaos-ruins.webp',
-];
+const HOME_BACKGROUNDS = WORLD_ORDER.map((id) => WORLDS[id].background);
 
 export function HomeScreen() {
   const levels = useGameStore((s) => s.levels);

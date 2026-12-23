@@ -21,29 +21,20 @@ describe('gameStore', () => {
     expect(LEVELS.length).toBeGreaterThanOrEqual(10);
   });
 
-  it('validates equations and prevents starting a run on invalid syntax', () => {
+  it('does not start a run while a free-form expression is invalid', () => {
     const store = useGameStore.getState();
-    store.setEquation('sin(x +');
-    expect(useGameStore.getState().equationError).not.toBeNull();
-
+    store.setSegmentKind(0, 'custom');
+    store.setSegmentCustomExpr(0, 'sin(x +');
+    expect(useGameStore.getState().equationError).toContain('Tramo 1');
     store.startRun();
     expect(useGameStore.getState().status).toBe('idle');
     expect(useGameStore.getState().attempts).toBe(0);
 
-    store.setEquation('0.5 * sin(x) + 1');
+    store.setSegmentCustomExpr(0, '0.5 * sin(x) + 1');
     expect(useGameStore.getState().equationError).toBeNull();
-
     store.startRun();
     expect(useGameStore.getState().status).toBe('running');
     expect(useGameStore.getState().attempts).toBe(1);
-  });
-
-  it('syncs equation string when sliders change', () => {
-    const store = useGameStore.getState();
-    store.setParam('amplitude', 1.4);
-    expect(useGameStore.getState().amplitude).toBe(1.4);
-    expect(useGameStore.getState().equation).toContain('1.4');
-    expect(useGameStore.getState().equationError).toBeNull();
   });
 
   it('tracks timer, win completion, best records, and level progression', () => {

@@ -7,7 +7,8 @@ export const LEDGE_EDGE = 0.05;
 export const LEDGE_BACK = 0.98;
 
 const LAUNCH_OFFSET = 0.78;
-export const LAUNCH_HEIGHT = MOBIUS_RADIUS + 0.06;
+/** Del suelo de la peana al centro de Möbius en reposo. */
+const LAUNCH_HEIGHT = MOBIUS_RADIUS + 0.06;
 /** Holgura entre Möbius y el puente cuando este sube por delante. */
 const CLEARANCE = 0.03;
 
@@ -22,11 +23,20 @@ export function getWeightAnchor(level: LevelDef): { x: number; y: number } {
 
 /** Altura del aro con el rebote a cero: justo encima de Möbius. */
 export function getRingBase(level: LevelDef): number {
-  return level.startY + LAUNCH_HEIGHT + MOBIUS_RADIUS + RING_GAP;
+  return getLaunchY(level) + MOBIUS_RADIUS + RING_GAP;
 }
 
 export function getLaunchX(level: LevelDef): number {
   return level.domain[0] - LAUNCH_OFFSET;
+}
+
+/** Altura del centro de Möbius antes de lanzarlo. */
+export function getLaunchY(level: LevelDef): number {
+  return level.startY + LAUNCH_HEIGHT;
+}
+
+export function getGoalX(level: LevelDef): number {
+  return level.domain[1] + LAUNCH_OFFSET;
 }
 
 /** El puente llega hasta el borde de la peana, algo antes del origen de la fase. */
@@ -51,9 +61,7 @@ export function getSolidStart(item: EvaluatedSegment, level: LevelDef): number {
     const y = item.evaluate(x);
     const dx = x - launchX;
     const underside =
-      level.startY +
-      LAUNCH_HEIGHT -
-      Math.sqrt(Math.max(0, reach * reach - dx * dx));
+      getLaunchY(level) - Math.sqrt(Math.max(0, reach * reach - dx * dx));
     if (y !== null && y > underside + 1e-6) {
       return Math.min(front, x + (front - xStart) / steps);
     }

@@ -1,3 +1,4 @@
+import { clamp } from '../../core/math';
 import { getBridgeDomain } from '../../core/launchPad';
 import { getLevelByIndex } from '../../core/levels';
 import {
@@ -13,7 +14,7 @@ import { useGameStore } from '../../store/gameStore';
 import { playClickSound } from '../../utils/sound';
 import { KindIcon } from './KindIcon';
 
-export function CompactSlider({
+function CompactSlider({
   label,
   value,
   min,
@@ -54,7 +55,7 @@ export function CompactSlider({
   );
 }
 
-export function DualRangeSlider({
+function DualRangeSlider({
   label,
   min,
   max,
@@ -74,8 +75,8 @@ export function DualRangeSlider({
   onEndChange: (val: number) => void;
 }) {
   const span = Math.max(0.01, max - min);
-  const leftPct = Math.max(0, Math.min(100, ((start - min) / span) * 100));
-  const rightPct = Math.max(0, Math.min(100, ((end - min) / span) * 100));
+  const leftPct = clamp(((start - min) / span) * 100, 0, 100);
+  const rightPct = clamp(((end - min) / span) * 100, 0, 100);
 
   return (
     <div className="min-w-[140px] flex-[1.3] space-y-0.5 md:min-w-[180px] md:space-y-1">

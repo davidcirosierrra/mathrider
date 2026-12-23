@@ -1,5 +1,10 @@
 import { Html } from '@react-three/drei';
-import { getLaunchX, getRingBase, getWeightAnchor } from '../../core/launchPad';
+import {
+  getLaunchX,
+  getLaunchY,
+  getRingBase,
+  getWeightAnchor,
+} from '../../core/launchPad';
 import { getLevelByIndex } from '../../core/levels';
 import { buildEvaluatedSegments } from '../../core/piecewise';
 import {
@@ -38,7 +43,7 @@ export function TutorialHand() {
     position = [getLaunchX(level), y, 0];
   } else if (target === null) {
     const level = getLevelByIndex(levelIndex);
-    const y = level.startY + (lesson === 'retry' ? 1.95 : 0.65);
+    const y = getLaunchY(level) + (lesson === 'retry' ? 1.3 : 0);
     position = [getLaunchX(level), y, 0];
   } else {
     const { segment, evaluate, anchorY } =

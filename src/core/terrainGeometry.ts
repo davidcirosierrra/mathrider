@@ -1,3 +1,11 @@
+import { clamp } from './math';
+
+/** Alturas entre las que se construye el puente. */
+export const TERRAIN_Y_MIN = -6.5;
+export const TERRAIN_Y_MAX = 7.5;
+export const BRIDGE_WIDTH = 2.5;
+const BRIDGE_THICKNESS = 0.22;
+
 export interface TerrainSample {
   x: number;
   y: number;
@@ -26,15 +34,17 @@ export interface BridgeMeshData {
   rightRail: [number, number, number][];
 }
 
-export function clamp(value: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, value));
-}
-
 export function sampleTerrainCurve(
   evaluate: (x: number) => number,
   options: SampleOptions
 ): TerrainSample[] {
-  const { xMin, xMax, segments = 96, yMin = -6.5, yMax = 7.5 } = options;
+  const {
+    xMin,
+    xMax,
+    segments = 96,
+    yMin = TERRAIN_Y_MIN,
+    yMax = TERRAIN_Y_MAX,
+  } = options;
   const count = Math.max(2, Math.floor(segments));
   const samples: TerrainSample[] = [];
   let lastValidY = 0;
@@ -65,8 +75,8 @@ export function createBridgeMeshData(
   samples: TerrainSample[],
   options: BridgeMeshOptions = {}
 ): BridgeMeshData {
-  const width = options.width ?? 2.5;
-  const thickness = options.thickness ?? 0.38;
+  const width = options.width ?? BRIDGE_WIDTH;
+  const thickness = options.thickness ?? BRIDGE_THICKNESS;
   const halfW = width / 2;
   const n = samples.length;
 

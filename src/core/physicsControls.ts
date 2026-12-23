@@ -1,20 +1,21 @@
+import { clamp } from './math';
 export const MAX_LAUNCH_ANGLE = (20 * Math.PI) / 180;
 export const MIN_SPEED = 1.0;
 export const MAX_SPEED = 9.0;
-export const MIN_GRAVITY = 2.0;
-export const MAX_GRAVITY = 20.0;
+const MIN_GRAVITY = 2.0;
+const MAX_GRAVITY = 20.0;
 export const MAX_PULL_DIST = 2.6;
-export const CANCEL_PULL_DIST = 0.28;
-export const WEIGHT_MIN_DROP = 0.65;
-export const WEIGHT_MAX_DROP = 2.55;
+const CANCEL_PULL_DIST = 0.28;
+const WEIGHT_MIN_DROP = 0.65;
+const WEIGHT_MAX_DROP = 2.55;
 
 export interface LaunchSpec {
   speed: number;
   angle: number;
 }
 
-export function clampLaunchAngle(angle: number): number {
-  return Math.max(-MAX_LAUNCH_ANGLE, Math.min(MAX_LAUNCH_ANGLE, angle));
+function clampLaunchAngle(angle: number): number {
+  return clamp(angle, -MAX_LAUNCH_ANGLE, MAX_LAUNCH_ANGLE);
 }
 
 /** Converts a world-space pull offset (dx < 0 is backwards) into speed & angle, or null if cancelled. */
@@ -30,10 +31,7 @@ export function pullToLaunch(dx: number, dy: number): LaunchSpec | null {
 
 /** Fuerza de un tiro entre 0 (MIN_SPEED) y 1 (MAX_SPEED). */
 function launchPower(speed: number): number {
-  return Math.max(
-    0,
-    Math.min(1, (speed - MIN_SPEED) / (MAX_SPEED - MIN_SPEED))
-  );
+  return clamp((speed - MIN_SPEED) / (MAX_SPEED - MIN_SPEED), 0, 1);
 }
 
 const ARROW_START = 0.2;
@@ -85,7 +83,7 @@ export function restitutionToBounce(restitution: number): number {
 }
 
 export function bounceToRestitution(height: number): number {
-  const t = Math.max(0, Math.min(1, height / MAX_BOUNCE));
+  const t = clamp(height / MAX_BOUNCE, 0, 1);
   return +(t * MAX_RESTITUTION).toFixed(2);
 }
 
@@ -102,17 +100,15 @@ export function bounceAt(
 }
 
 export function gravityToWeightDrop(gravity: number): number {
-  const t = Math.max(
-    0,
-    Math.min(1, (gravity - MIN_GRAVITY) / (MAX_GRAVITY - MIN_GRAVITY))
-  );
+  const t = clamp((gravity - MIN_GRAVITY) / (MAX_GRAVITY - MIN_GRAVITY), 0, 1);
   return WEIGHT_MIN_DROP + t * (WEIGHT_MAX_DROP - WEIGHT_MIN_DROP);
 }
 
 export function weightDropToGravity(drop: number): number {
-  const t = Math.max(
+  const t = clamp(
+    (drop - WEIGHT_MIN_DROP) / (WEIGHT_MAX_DROP - WEIGHT_MIN_DROP),
     0,
-    Math.min(1, (drop - WEIGHT_MIN_DROP) / (WEIGHT_MAX_DROP - WEIGHT_MIN_DROP))
+    1
   );
   return +(MIN_GRAVITY + t * (MAX_GRAVITY - MIN_GRAVITY)).toFixed(1);
 }

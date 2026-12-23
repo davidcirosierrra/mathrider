@@ -122,44 +122,6 @@ export function createAncientTempleStoneTexture(): THREE.CanvasTexture {
   return texture;
 }
 
-export function createCarvedFloorTexture(
-  accentHex = '#d99b26'
-): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas');
-  canvas.width = 512;
-  canvas.height = 512;
-  const ctx = canvas.getContext('2d');
-
-  if (ctx) {
-    ctx.fillStyle = '#3a2718';
-    ctx.fillRect(0, 0, 512, 512);
-
-    // 4x4 carved stone floor flagstones
-    const step = 128;
-    for (let r = 0; r < 4; r++) {
-      for (let c = 0; c < 4; c++) {
-        const shade = ((r * 7 + c * 11) % 5) * 6;
-        ctx.fillStyle = `rgb(${136 + shade}, ${110 + shade}, ${76 + shade})`;
-        ctx.fillRect(c * step + 5, r * step + 5, step - 10, step - 10);
-      }
-    }
-
-    // Engraved temple border inlay
-    ctx.strokeStyle = accentHex;
-    ctx.lineWidth = 10;
-    ctx.strokeRect(24, 24, 464, 464);
-
-    ctx.strokeStyle = 'rgba(30, 18, 8, 0.65)';
-    ctx.lineWidth = 4;
-    ctx.strokeRect(36, 36, 440, 440);
-  }
-
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 4;
-  return texture;
-}
-
 function paintRust(ctx: CanvasRenderingContext2D, size: number): void {
   ctx.fillStyle = '#7d7468';
   ctx.fillRect(0, 0, size, size);
@@ -294,41 +256,6 @@ export function createChainTexture(): THREE.CanvasTexture {
   return texture;
 }
 
-export function createFlagTexture(
-  label: string,
-  bgColor: string,
-  textColor = '#fef3c7'
-): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas');
-  canvas.width = 256;
-  canvas.height = 128;
-  const ctx = canvas.getContext('2d');
-
-  if (ctx) {
-    ctx.fillStyle = bgColor;
-    ctx.fillRect(0, 0, 256, 128);
-
-    // Ancient gold embroidered double border
-    ctx.strokeStyle = '#eab308';
-    ctx.lineWidth = 8;
-    ctx.strokeRect(6, 6, 244, 116);
-
-    ctx.strokeStyle = 'rgba(20, 10, 4, 0.55)';
-    ctx.lineWidth = 3;
-    ctx.strokeRect(14, 14, 228, 100);
-
-    ctx.fillStyle = textColor;
-    ctx.font = 'bold 50px Georgia, serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(label, 128, 66);
-  }
-
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  return texture;
-}
-
 export function createEngravedBronzeTexture(): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
@@ -382,38 +309,6 @@ export function createEngravedBronzeTexture(): THREE.CanvasTexture {
   texture.wrapT = THREE.RepeatWrapping;
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 4;
-  return texture;
-}
-
-export function createWornLeatherTexture(): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas');
-  canvas.width = 256;
-  canvas.height = 256;
-  const ctx = canvas.getContext('2d');
-
-  if (ctx) {
-    ctx.fillStyle = '#5a3319';
-    ctx.fillRect(0, 0, 256, 256);
-
-    for (let i = 0; i < 320; i++) {
-      const x = (i * 37) % 256;
-      const y = (i * 53) % 256;
-      ctx.fillStyle =
-        i % 3 === 0 ? 'rgba(25, 12, 4, 0.22)' : 'rgba(150, 96, 52, 0.16)';
-      ctx.fillRect(x, y, 12, 3);
-    }
-
-    // Subtle stitched border
-    ctx.strokeStyle = '#2b160a';
-    ctx.setLineDash([8, 6]);
-    ctx.lineWidth = 3;
-    ctx.strokeRect(10, 10, 236, 236);
-  }
-
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.wrapS = THREE.RepeatWrapping;
-  texture.wrapT = THREE.RepeatWrapping;
-  texture.colorSpace = THREE.SRGBColorSpace;
   return texture;
 }
 

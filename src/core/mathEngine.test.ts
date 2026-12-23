@@ -1,9 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  buildEquationFromTemplate,
-  compileMathExpression,
-  normalizeEquation,
-} from './mathEngine';
+import { compileMathExpression, normalizeEquation } from './mathEngine';
 
 describe('mathEngine', () => {
   it('normalizes user-friendly notation', () => {
@@ -36,21 +32,5 @@ describe('mathEngine', () => {
     expect(compileMathExpression('sin(x +').ok).toBe(false);
     expect(compileMathExpression('a = 5').ok).toBe(false);
     expect(compileMathExpression('unknownFn(x)').ok).toBe(false);
-  });
-
-  it('formats equation templates cleanly with signed offsets', () => {
-    const pos = buildEquationFromTemplate('{A} * sin({F} * x) {D_SIGNED}', {
-      amplitude: 1.2,
-      frequency: 0.5,
-      offset: 0.8,
-    });
-    expect(pos).toBe('1.2 * sin(0.5 * x) + 0.8');
-
-    const neg = buildEquationFromTemplate('{A} * sin({F} * x) {D_SIGNED}', {
-      amplitude: 1,
-      frequency: 2,
-      offset: -0.5,
-    });
-    expect(neg).toBe('1.0 * sin(2.0 * x) - 0.5');
   });
 });

@@ -1,4 +1,4 @@
-import type { EquationParams } from './mathEngine';
+import { clamp } from './math';
 import type { SegmentDef, SegmentKind } from './piecewise';
 
 export type WorldId =
@@ -8,28 +8,15 @@ export type WorldId =
   | 'infinite-bridge'
   | 'chaos-ruins';
 
-export type LandmarkType =
-  | 'pi-temple'
-  | 'fractal-tree'
-  | 'gravity-rings'
-  | 'infinite-pillars'
-  | 'chaos-obelisks';
-
 export type ObstacleKind = 'sawblade' | 'broken-wall' | 'guillotine';
 
 export interface WorldTheme {
   id: WorldId;
   name: string;
   subtitle: string;
+  background: string;
   accentColor: string;
-  skyTop: string;
-  skyBottom: string;
-  fogColor: string;
-  stoneColor: string;
-  mossColor: string;
   bridgeGlow: string;
-  sunColor: string;
-  landmark: LandmarkType;
 }
 
 export interface ObstacleDef {
@@ -50,11 +37,11 @@ export interface LevelDef {
   number: number;
   worldId: WorldId;
   name: string;
+  /** Fórmula que flota dentro del orbe de la meta. */
+  goalSymbol: string;
+  /** `mission` y `tip` no se muestran todavía: reservados para los niveles. */
   mission: string;
   tip: string;
-  defaultEquation: string;
-  equationTemplate: string;
-  defaultParams: EquationParams;
   defaultPhysics: PhysicsDefaults;
   domain: [number, number];
   startY: number;
@@ -74,71 +61,41 @@ export const WORLDS: Record<WorldId, WorldTheme> = {
     id: 'sine-temple',
     name: 'The Sine Temple',
     subtitle: 'Funciones trigonométricas',
+    background: '/backgrounds/bg-sine-temple.webp',
     accentColor: '#6d5df6',
-    skyTop: '#6aa4f8',
-    skyBottom: '#f2e8ff',
-    fogColor: '#dce6fb',
-    stoneColor: '#d7b88c',
-    mossColor: '#6aa84f',
     bridgeGlow: '#7dd3fc',
-    sunColor: '#fff5d6',
-    landmark: 'pi-temple',
   },
   'fractal-jungle': {
     id: 'fractal-jungle',
     name: 'The Fractal Jungle',
     subtitle: 'Fractales',
+    background: '/backgrounds/bg-fractal-jungle.webp',
     accentColor: '#10b981',
-    skyTop: '#38bdf8',
-    skyBottom: '#d9f99d',
-    fogColor: '#d4f4e4',
-    stoneColor: '#b9a37c',
-    mossColor: '#2f855a',
     bridgeGlow: '#34d399',
-    sunColor: '#fef9c3',
-    landmark: 'fractal-tree',
   },
   'gravity-chamber': {
     id: 'gravity-chamber',
     name: 'The Gravity Chamber',
     subtitle: 'Física y gravedad',
+    background: '/backgrounds/bg-gravity-chamber.webp',
     accentColor: '#f59e0b',
-    skyTop: '#4f46e5',
-    skyBottom: '#fde68a',
-    fogColor: '#e8dff7',
-    stoneColor: '#c8b498',
-    mossColor: '#7c9a5e',
     bridgeGlow: '#fbbf24',
-    sunColor: '#fde68a',
-    landmark: 'gravity-rings',
   },
   'infinite-bridge': {
     id: 'infinite-bridge',
     name: 'The Infinite Bridge',
     subtitle: 'Límites e infinitos',
+    background: '/backgrounds/bg-infinite-bridge.webp',
     accentColor: '#0ea5e9',
-    skyTop: '#2563eb',
-    skyBottom: '#e0f2fe',
-    fogColor: '#d8eefc',
-    stoneColor: '#cfd8e3',
-    mossColor: '#4da8a0',
     bridgeGlow: '#38bdf8',
-    sunColor: '#e0f2fe',
-    landmark: 'infinite-pillars',
   },
   'chaos-ruins': {
     id: 'chaos-ruins',
     name: 'The Chaos Ruins',
     subtitle: 'Sistemas dinámicos',
+    background: '/backgrounds/bg-chaos-ruins.webp',
     accentColor: '#ec4899',
-    skyTop: '#7c3aed',
-    skyBottom: '#fed7aa',
-    fogColor: '#f2dff5',
-    stoneColor: '#c7a49a',
-    mossColor: '#6d9b65',
     bridgeGlow: '#f472b6',
-    sunColor: '#ffedd5',
-    landmark: 'chaos-obelisks',
   },
 };
 
@@ -157,12 +114,9 @@ export const LEVELS: LevelDef[] = [
     number: 1,
     worldId: 'sine-temple',
     name: 'The Sine Bridge',
+    goalSymbol: 'sin(x)',
     mission: 'Diseña un camino por tramos que lleve a Möbius hasta la meta.',
     tip: 'Combina una recta y una onda seno para recoger las 3 reliquias doradas.',
-    defaultEquation: '0.6 * sin(0.6 * x) + 0.3 * cos(1.2 * x) + 1.0',
-    equationTemplate:
-      '{A} * sin({F} * x) + 0.5 * {A} * cos(2 * {F} * x) {D_SIGNED}',
-    defaultParams: { amplitude: 0.6, frequency: 0.6, offset: 1.0 },
     defaultPhysics: { gravity: 9.81, friction: 0.35, restitution: 0.1 },
     domain: [-5.5, 5.5],
     startY: 2.3,
@@ -186,11 +140,9 @@ export const LEVELS: LevelDef[] = [
     number: 2,
     worldId: 'sine-temple',
     name: 'Resonance Arch',
+    goalSymbol: 'cos(x)',
     mission: 'Salva el muro derruido del centro elevando el arco del puente.',
     tip: 'Usa una onda seno en el primer tramo para pasar por encima del muro.',
-    defaultEquation: '0.4 * cos(0.5 * x) + 0.9',
-    equationTemplate: '{A} * cos({F} * x) {D_SIGNED}',
-    defaultParams: { amplitude: 0.4, frequency: 0.5, offset: 0.9 },
     defaultPhysics: { gravity: 9.81, friction: 0.28, restitution: 0.1 },
     domain: [-5.8, 5.8],
     startY: 2.5,
@@ -216,13 +168,10 @@ export const LEVELS: LevelDef[] = [
     number: 3,
     worldId: 'fractal-jungle',
     name: 'Canopy Harmonics',
+    goalSymbol: '∑ sin(2ⁿx)',
     mission:
       'Pasa sobre la sierra y cruza bajo la guillotina cuando esté arriba.',
     tip: 'Construye los 3 tramos desde cero; ya tienes Coseno y Salto desbloqueados.',
-    defaultEquation: '0.5 * sin(0.5 * x) + 0.25 * sin(1.0 * x) + 1.0',
-    equationTemplate:
-      '{A} * sin({F} * x) + 0.5 * {A} * sin(2 * {F} * x) + 0.25 * {A} * sin(4 * {F} * x) {D_SIGNED}',
-    defaultParams: { amplitude: 0.5, frequency: 0.5, offset: 1.0 },
     defaultPhysics: { gravity: 9.81, friction: 0.26, restitution: 0.12 },
     domain: [-6.8, 6.8],
     startY: 2.6,
@@ -245,13 +194,9 @@ export const LEVELS: LevelDef[] = [
     number: 4,
     worldId: 'fractal-jungle',
     name: 'Weierstrass Crossing',
+    goalSymbol: 'z² + c',
     mission: 'Supera el muro en ruinas y pasa por debajo de la sierra.',
     tip: 'Necesitas altura al principio y una bajada suave en los tramos finales.',
-    defaultEquation:
-      '-0.16 * x + 0.4 * cos(0.75 * x) + 0.18 * cos(1.5 * x) + 1.1',
-    equationTemplate:
-      '-0.16 * x + {A} * cos({F} * x) + 0.45 * {A} * cos(2 * {F} * x) {D_SIGNED}',
-    defaultParams: { amplitude: 0.4, frequency: 0.75, offset: 1.1 },
     defaultPhysics: { gravity: 9.81, friction: 0.24, restitution: 0.1 },
     domain: [-7.0, 7.0],
     startY: 2.9,
@@ -276,11 +221,9 @@ export const LEVELS: LevelDef[] = [
     number: 5,
     worldId: 'gravity-chamber',
     name: 'Parabolic Valley',
+    goalSymbol: '½ g t²',
     mission: 'Pasa bajo las sierras colgantes y por encima del muro del valle.',
     tip: 'Usa Parábola en el tramo central para coger impulso sin frenarte.',
-    defaultEquation: '0.045 * x^2 - 0.1 * x + 0.2',
-    equationTemplate: '0.045 * {A} * x^2 - 0.1 * {F} * x {D_SIGNED}',
-    defaultParams: { amplitude: 1.0, frequency: 1.0, offset: 0.2 },
     defaultPhysics: { gravity: 11.2, friction: 0.14, restitution: 0.12 },
     domain: [-8.0, 8.0],
     startY: 3.7,
@@ -304,12 +247,10 @@ export const LEVELS: LevelDef[] = [
     number: 6,
     worldId: 'gravity-chamber',
     name: 'Orbital Slingshot',
+    goalSymbol: 'F = m·g',
     mission:
       'Salva el muro, esquiva la guillotina y llega a la cámara superior.',
     tip: 'Combina parábola y recta, y lanza cuando la guillotina esté arriba.',
-    defaultEquation: '0.05 * x^2 - 0.08 * x - 0.4',
-    equationTemplate: '0.05 * {A} * x^2 - 0.08 * {F} * x {D_SIGNED}',
-    defaultParams: { amplitude: 1.0, frequency: 1.0, offset: -0.4 },
     defaultPhysics: { gravity: 11.8, friction: 0.1, restitution: 0.1 },
     domain: [-8.2, 8.2],
     startY: 3.5,
@@ -335,12 +276,10 @@ export const LEVELS: LevelDef[] = [
     number: 7,
     worldId: 'infinite-bridge',
     name: 'Asymptote Glide',
+    goalSymbol: 'lim x→∞',
     mission:
       'Desciende por la curva asintótica entre el muro, la sierra y la guillotina.',
     tip: 'Tanh crea transiciones suaves entre alturas distintas sin perder estabilidad.',
-    defaultEquation: '-1.0 * tanh(0.35 * x) + 1.5',
-    equationTemplate: '-{A} * tanh({F} * x) {D_SIGNED}',
-    defaultParams: { amplitude: 1.0, frequency: 0.35, offset: 1.5 },
     defaultPhysics: { gravity: 9.81, friction: 0.2, restitution: 0.1 },
     domain: [-9.2, 9.2],
     startY: 3.0,
@@ -364,12 +303,9 @@ export const LEVELS: LevelDef[] = [
     number: 8,
     worldId: 'infinite-bridge',
     name: 'Sinc Horizon',
+    goalSymbol: 'sin(x)/x',
     mission: 'Domina los 4 tramos a través de un slalom de cuatro trampas.',
     tip: 'Combina Tanh y Parábola para pasar por debajo de la guillotina y sobre la sierra.',
-    defaultEquation: '1.2 * cos(0.55 * x) / (1 + 0.08 * x^2) - 0.12 * x + 1.2',
-    equationTemplate:
-      '{A} * cos({F} * x) / (1 + 0.08 * x^2) - 0.12 * x {D_SIGNED}',
-    defaultParams: { amplitude: 1.2, frequency: 0.55, offset: 1.2 },
     defaultPhysics: { gravity: 9.81, friction: 0.18, restitution: 0.1 },
     domain: [-9.4, 9.4],
     startY: 2.9,
@@ -396,12 +332,9 @@ export const LEVELS: LevelDef[] = [
     number: 9,
     worldId: 'chaos-ruins',
     name: 'Attractor Valley',
+    goalSymbol: 'dx/dt',
     mission: 'Cruza el abismo volcánico sorteando cuatro trampas.',
     tip: 'Ya tienes el modo Libre f(x) desbloqueado por si quieres escribir tu propia fórmula.',
-    defaultEquation: '-0.14 * x + 0.65 * sin(0.6 * x) * cos(0.3 * x) + 1.3',
-    equationTemplate:
-      '-0.14 * x + {A} * sin({F} * x) * cos(0.5 * {F} * x) {D_SIGNED}',
-    defaultParams: { amplitude: 0.65, frequency: 0.6, offset: 1.3 },
     defaultPhysics: { gravity: 10.4, friction: 0.16, restitution: 0.1 },
     domain: [-10.5, 10.5],
     startY: 3.1,
@@ -426,12 +359,10 @@ export const LEVELS: LevelDef[] = [
     number: 10,
     worldId: 'chaos-ruins',
     name: 'The Great Circle Finale',
+    goalSymbol: '∮ f(x)dx',
     mission:
       'Supera el corredor final de cinco trampas hasta el templo definitivo.',
     tip: 'Usa todos los tipos de tramo disponibles y recoge las 3 reliquias para el 100%.',
-    defaultEquation: '-0.15 * x + 0.7 * cos(0.48 * x) + 1.3',
-    equationTemplate: '-0.15 * x + {A} * cos({F} * x) {D_SIGNED}',
-    defaultParams: { amplitude: 0.7, frequency: 0.48, offset: 1.3 },
     defaultPhysics: { gravity: 10.6, friction: 0.14, restitution: 0.1 },
     domain: [-10.8, 10.8],
     startY: 3.3,
@@ -455,6 +386,6 @@ export const LEVELS: LevelDef[] = [
 ];
 
 export function getLevelByIndex(index: number): LevelDef {
-  const safe = Math.max(0, Math.min(LEVELS.length - 1, index));
+  const safe = clamp(index, 0, LEVELS.length - 1);
   return LEVELS[safe]!;
 }

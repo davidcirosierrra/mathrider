@@ -1,9 +1,5 @@
+import { clamp } from '../core/math';
 import { create } from 'zustand';
-import {
-  buildEquationFromTemplate,
-  compileMathExpression,
-  type EquationParams,
-} from '../core/mathEngine';
 import {
   buildEvaluatedSegments,
   createSegmentsForLevel,
@@ -114,11 +110,7 @@ export interface GameState {
   screen: AppScreen;
   levels: LevelDef[];
   currentLevelIndex: number;
-  equation: string;
   equationError: string | null;
-  amplitude: number;
-  frequency: number;
-  offset: number;
   segments: SegmentDef[];
   segmentHistory: SegmentDef[][];
   selectedSegmentIndex: number;
@@ -137,7 +129,6 @@ export interface GameState {
   lastWinTime: number | null;
   lastWinScore: number;
   lastWinStars: number;
-  lastWinAttempts: number;
   lastWinRelics: number;
   isNewRecord: boolean;
   bestRecords: Record<string, number>;
@@ -149,8 +140,6 @@ export interface GameState {
 
   // Actions
   setScreen: (screen: AppScreen) => void;
-  setEquation: (eq: string) => void;
-  setParam: (key: keyof EquationParams, value: number) => void;
   selectSegment: (index: number) => void;
   setActiveRunSegmentIndex: (index: number | null) => void;
   setSegmentKind: (index: number, kind: SegmentKind) => void;
@@ -198,11 +187,7 @@ export const useGameStore = create<GameState>((set, get) => ({
   screen: 'splash',
   levels: LEVELS,
   currentLevelIndex: 0,
-  equation: initialLevel.defaultEquation,
   equationError: null,
-  amplitude: initialLevel.defaultParams.amplitude,
-  frequency: initialLevel.defaultParams.frequency,
-  offset: initialLevel.defaultParams.offset,
   segments: buildInitialSegments(initialLevel),
   segmentHistory: [],
   selectedSegmentIndex: 0,
@@ -221,7 +206,6 @@ export const useGameStore = create<GameState>((set, get) => ({
   lastWinTime: null,
   lastWinScore: 0,
   lastWinStars: 0,
-  lastWinAttempts: 0,
   lastWinRelics: 0,
   isNewRecord: false,
   bestRecords: initialProgress.bestRecords,
@@ -233,40 +217,9 @@ export const useGameStore = create<GameState>((set, get) => ({
 
   setScreen: (screen) => set({ screen }),
 
-  setEquation: (eq) => {
-    const res = compileMathExpression(eq);
-    set({
-      equation: eq,
-      equationError: res.ok ? null : res.error,
-    });
-  },
-
-  setParam: (key, value) => {
-    const state = get();
-    const level = getLevelByIndex(state.currentLevelIndex);
-    const nextParams: EquationParams = {
-      amplitude: key === 'amplitude' ? value : state.amplitude,
-      frequency: key === 'frequency' ? value : state.frequency,
-      offset: key === 'offset' ? value : state.offset,
-    };
-    const nextEquation = buildEquationFromTemplate(
-      level.equationTemplate,
-      nextParams
-    );
-    const res = compileMathExpression(nextEquation);
-    set({
-      ...nextParams,
-      equation: nextEquation,
-      equationError: res.ok ? null : res.error,
-    });
-  },
-
   selectSegment: (index) => {
     set((state) => ({
-      selectedSegmentIndex: Math.max(
-        0,
-        Math.min(state.segments.length - 1, index)
-      ),
+      selectedSegmentIndex: clamp(index, 0, state.segments.length - 1),
     }));
   },
 
@@ -314,7 +267,7 @@ export const useGameStore = create<GameState>((set, get) => ({
       const limit = getShiftLimit(
         getLevelByIndex(state.currentLevelIndex).domain
       );
-      const clamped = +Math.max(-limit, Math.min(limit, origin)).toFixed(2);
+      const clamped = +clamp(origin, -limit, limit).toFixed(2);
       const next = state.segments.map((seg, i) =>
         i === index ? withOrigin(seg, clamped) : seg
       );
@@ -459,7 +412,6 @@ export const useGameStore = create<GameState>((set, get) => ({
     const finalTime = Math.max(0.1, timeSeconds ?? state.elapsedTime);
     const prevBest = state.bestRecords[level.id];
     const isNewRecord = prevBest === undefined || finalTime < prevBest;
-    const attemptsUsed = Math.max(1, state.attempts);
     const relicsCount = state.collectedRelics.filter(Boolean).length;
     const totalRelics = level.collectibles.length;
 
@@ -493,7 +445,6 @@ export const useGameStore = create<GameState>((set, get) => ({
       lastWinTime: finalTime,
       lastWinScore,
       lastWinStars,
-      lastWinAttempts: attemptsUsed,
       lastWinRelics: relicsCount,
       isNewRecord,
       bestRecords,
@@ -511,15 +462,11 @@ export const useGameStore = create<GameState>((set, get) => ({
   selectLevel: (index) => {
     gestureStart = null;
     lastEdit = { tag: '', at: 0 };
-    const safeIndex = Math.max(0, Math.min(LEVELS.length - 1, index));
+    const safeIndex = clamp(index, 0, LEVELS.length - 1);
     const level = getLevelByIndex(safeIndex);
     set((state) => ({
       currentLevelIndex: safeIndex,
-      equation: level.defaultEquation,
       equationError: null,
-      amplitude: level.defaultParams.amplitude,
-      frequency: level.defaultParams.frequency,
-      offset: level.defaultParams.offset,
       segments: buildInitialSegments(level),
       segmentHistory: [],
       selectedSegmentIndex: 0,
