@@ -12,6 +12,7 @@ import { PiecewiseBackdropFormula } from './components/hud/PiecewiseBackdropForm
 import { ResultOverlay } from './components/hud/ResultOverlay';
 import { TopBar } from './components/hud/TopBar';
 import { TutorialHint } from './components/hud/TutorialHint';
+import { EndingScreen } from './components/screens/EndingScreen';
 import { HomeScreen } from './components/screens/HomeScreen';
 import { LevelMap } from './components/screens/LevelMap';
 import { RotateScreen } from './components/screens/RotateScreen';
@@ -52,6 +53,7 @@ export function App() {
       {/* En vertical espera: pasaría sola sin que nadie la viera */}
       {screen === 'splash' && !isPortrait && <SplashScreen />}
       {screen === 'home' && <HomeScreen />}
+      {screen === 'ending' && <EndingScreen />}
       {screen === 'game' && (
         <main className="relative h-[100dvh] w-[100dvw] overflow-hidden bg-[#120c08]">
           <Suspense fallback={<TempleBackdrop />}>

@@ -160,3 +160,45 @@ test('el mapa enseña todas las fases y vuelve a donde estabas', async ({
   await expect(page.locator('canvas')).toBeVisible();
   await expect(page.getByText('07', { exact: false }).first()).toBeVisible();
 });
+
+test('con todas las fases superadas se puede ver el final', async ({
+  page,
+}) => {
+  const bridge = [
+    {
+      id: 'seg-1',
+      kind: 'sin',
+      xStart: -6.23,
+      xEnd: 5.5,
+      x0: 0,
+      a: 1.1,
+      b: 0.5,
+      y0: 1.5,
+      customExpr: '0',
+      exprX0: 0,
+    },
+  ];
+  await page.addInitScript((saved) => {
+    const ids = ['sine', 'fractal', 'gravity', 'infinite', 'chaos'];
+    const record = { time: 5, stars: 3, score: 2000, bridge: saved };
+    const all = ids.flatMap((id) => [`${id}-1`, `${id}-2`]);
+    localStorage.setItem(
+      'mathrider_progress_v3',
+      JSON.stringify(Object.fromEntries(all.map((id) => [id, record])))
+    );
+  }, bridge);
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Seleccionar fase' }).click();
+  await page.getByRole('button', { name: 'Ver el final' }).click();
+  await expect(page.getByText('¡Enhorabuena!')).toBeVisible();
+  await expect(page.getByText('1.1·sin(0.50·x) + 1.5')).toHaveCount(10);
+
+  // Un toque lo acelera y sube solo hasta el fin
+  await page.getByText('¡Enhorabuena!').click();
+  const home = page.getByRole('button', { name: 'Volver al inicio' });
+  await expect(home).toBeInViewport({ timeout: 60_000 });
+  await home.click();
+  await expect(
+    page.getByRole('button', { name: 'Comenzar expedición' })
+  ).toBeVisible();
+});

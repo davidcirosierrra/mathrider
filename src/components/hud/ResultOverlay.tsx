@@ -1,5 +1,6 @@
 import { useEffect, type ReactNode } from 'react';
 import { LEVELS } from '../../core/levels';
+import { findPendingLevel } from '../../core/progress';
 import { useCurrentLevel, useGameStore } from '../../store/gameStore';
 import type { WinSummary } from '../../store/slices/runSlice';
 import { formatRecordTime } from '../../utils/format';
@@ -72,7 +73,12 @@ function Victory({ win }: { win: WinSummary }) {
   const level = useCurrentLevel();
   const nextLevel = useGameStore((s) => s.nextLevel);
   const resetRun = useGameStore((s) => s.resetRun);
-  const isLastLevel = level.number === LEVELS.length;
+  const setScreen = useGameStore((s) => s.setScreen);
+  const isAllDone = useGameStore(
+    (s) => findPendingLevel(s.progress, LEVELS) === undefined
+  );
+  const showEnding =
+    win.isGameCompleted || (isAllDone && level.number === LEVELS.length);
 
   return (
     <div className="fixed inset-0 z-40 flex items-center veil justify-center p-4 short:p-2">
@@ -127,8 +133,17 @@ function Victory({ win }: { win: WinSummary }) {
             Repetir
           </Button>
           <LevelsButton />
-          <Button icon={NextIcon} isPrimary isForward onClick={nextLevel}>
-            {isLastLevel ? 'Fase 01' : 'Siguiente'}
+          <Button
+            icon={NextIcon}
+            isPrimary
+            isForward
+            onClick={() => {
+              if (!showEnding) return nextLevel();
+              resetRun();
+              setScreen('ending');
+            }}
+          >
+            {showEnding ? 'Ver el final' : 'Siguiente'}
           </Button>
         </Actions>
       </div>

@@ -31,6 +31,8 @@ export function LevelMap() {
   const selectLevel = useGameStore((s) => s.selectLevel);
   const setScreen = useGameStore((s) => s.setScreen);
   const setLevelSelectorOpen = useGameStore((s) => s.setLevelSelectorOpen);
+  const resetRun = useGameStore((s) => s.resetRun);
+  const isAllDone = findPendingLevel(progress, LEVELS) === undefined;
   const [selectedIndex, setSelectedIndex] = useState(getInitialIndex);
 
   const mapRef = useRef<HTMLDivElement>(null);
@@ -71,13 +73,27 @@ export function LevelMap() {
         <h2 className="indy-title text-4xl leading-normal font-black uppercase italic short:text-2xl short:leading-normal">
           Mapa de expedición
         </h2>
-        <IconButton
-          label="Cerrar"
-          isFloating
-          onClick={() => setLevelSelectorOpen(false)}
-        >
-          <CloseIcon />
-        </IconButton>
+        <div className="flex items-center gap-2">
+          {isAllDone && (
+            <Button
+              icon={StarIcon}
+              onClick={() => {
+                resetRun();
+                setLevelSelectorOpen(false);
+                setScreen('ending');
+              }}
+            >
+              Ver el final
+            </Button>
+          )}
+          <IconButton
+            label="Cerrar"
+            isFloating
+            onClick={() => setLevelSelectorOpen(false)}
+          >
+            <CloseIcon />
+          </IconButton>
+        </div>
       </header>
 
       <div

@@ -1,6 +1,7 @@
 import type { StateCreator } from 'zustand';
-import { getLevelByIndex, type LevelDef } from '../../core/levels';
+import { getLevelByIndex, LEVELS, type LevelDef } from '../../core/levels';
 import {
+  findPendingLevel,
   mergeRecord,
   scoreRun,
   starsFor,
@@ -15,6 +16,8 @@ export type GameStatus = 'idle' | 'running' | 'won' | 'failed';
 export interface WinSummary extends LevelRecord {
   relics: number;
   isNewRecord: boolean;
+  /** Con esta ya están las diez. */
+  isGameCompleted: boolean;
 }
 
 interface RunState {
@@ -155,6 +158,8 @@ export const createRunSlice =
             ...run,
             relics,
             isNewRecord: !previous || time < previous.time,
+            isGameCompleted:
+              !previous && findPendingLevel(progress, LEVELS) === undefined,
           },
         };
       }),

@@ -83,6 +83,29 @@ describe('gameStore', () => {
     expect(getTotalScore(progress)).toBe(2250);
   });
 
+  it('announces the ending with the last pending level, whichever it is', () => {
+    const record = { time: 5, stars: 3, score: 2000, bridge: [] };
+    const store = useGameStore.getState();
+    const others = LEVELS.filter(({ id }) => id !== 'sine-2');
+    useGameStore.setState({
+      progress: Object.fromEntries(others.map(({ id }) => [id, record])),
+    });
+    // La última del mapa no es la última que falta
+    store.selectLevel(9);
+    store.nextLevel();
+    expect(useGameStore.getState().currentLevelIndex).toBe(1);
+
+    const win = () => {
+      store.startRun();
+      store.completeLevel(4);
+      return useGameStore.getState().lastWin;
+    };
+    expect(win()?.isGameCompleted).toBe(true);
+    expect(win()?.isGameCompleted).toBe(false);
+    const { bridge } = useGameStore.getState().progress['sine-2']!;
+    expect(bridge).toHaveLength(LEVELS[1]!.segmentCount);
+  });
+
   it('handles run failure and reset cleanly', () => {
     const store = useGameStore.getState();
     store.startRun();

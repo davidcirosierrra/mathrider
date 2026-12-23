@@ -1,11 +1,12 @@
 import type { StateCreator } from 'zustand';
 import { getLevelByIndex, LEVELS } from '../../core/levels';
 import { clamp } from '../../core/math';
+import { findPendingLevel } from '../../core/progress';
 import type { GameState } from '../gameStore';
 import { createBridgeState } from './bridgeSlice';
 import { createRunState } from './runSlice';
 
-export type AppScreen = 'splash' | 'home' | 'game';
+export type AppScreen = 'splash' | 'home' | 'game' | 'ending';
 
 /** Dónde está el jugador y sus ajustes. */
 export interface AppSlice {
@@ -48,6 +49,13 @@ export const createAppSlice: StateCreator<GameState, [], [], AppSlice> = (
     void get().prepareCustomKind();
   },
 
-  nextLevel: () =>
-    get().selectLevel((get().currentLevelIndex + 1) % LEVELS.length),
+  // Tras la última, la primera que falte
+  nextLevel: () => {
+    const next = get().currentLevelIndex + 1;
+    get().selectLevel(
+      next < LEVELS.length
+        ? next
+        : (findPendingLevel(get().progress, LEVELS) ?? 0)
+    );
+  },
 });

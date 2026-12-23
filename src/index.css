@@ -311,6 +311,19 @@ input[type='range'].mr-dual-slider::-moz-range-thumb {
   animation: curveRoll calc(var(--splash-ms) - 500ms) ease-in-out both;
 }
 
+/* Final: la bola recorre la curva y entonces sale la felicitación */
+.ending-intro .curve-line {
+  animation: curveDraw var(--curve-ms) ease-in-out both;
+}
+
+.ending-intro .curve-ball {
+  animation: curveRoll var(--curve-ms) ease-in-out both;
+}
+
+.ending-title {
+  animation: fadeIn 700ms ease-out calc(var(--curve-ms) - 300ms) both;
+}
+
 .home-enter {
   animation: fadeIn 400ms ease-out;
 }
@@ -359,7 +372,8 @@ input[type='range'].mr-dual-slider::-moz-range-thumb {
 }
 
 /* El texto con degradado es transparente: su sombra taparía el relleno */
-.over-image .arcade-score {
+.over-image .arcade-score,
+.over-image .indy-title {
   text-shadow: none;
 }
 
@@ -446,6 +460,9 @@ input[type='range'].mr-dual-slider::-moz-range-thumb {
 @media (prefers-reduced-motion: reduce) {
   .splash .curve-line,
   .splash .curve-ball,
+  .ending-intro .curve-line,
+  .ending-intro .curve-ball,
+  .ending-title,
   .rotate-phone,
   .rotate-phone-body,
   .rotate-phone .curve-line,

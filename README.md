@@ -31,7 +31,7 @@ src/
   components/
     scene/      Lo 3D
     hud/        Lo que va encima: CompactHud en móvil, TopBar + BottomBar en escritorio
-    screens/    Splash, portada, mapa de fases y aviso de girar
+    screens/    Splash, portada, mapa de fases, final y aviso de girar
     ui/         Botones, iconos y piezas comunes
   test/         Simulación de un tiro sin pantalla y soluciones de las fases
 e2e/           Playwright
