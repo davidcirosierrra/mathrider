@@ -29,7 +29,7 @@ export function HomeScreen() {
   const totalScore = getTotalScore(progress);
 
   return (
-    <div className="relative flex h-dvh w-full flex-col justify-between overflow-hidden bg-[#120c08] text-[#f5e6c8]">
+    <div className="home-enter relative flex h-dvh w-full flex-col items-center justify-center overflow-hidden bg-[#120c08] text-[#f5e6c8]">
       {/* Animated Temple Backgrounds Carousel */}
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
         {HOME_BACKGROUNDS.map((src, idx) => (
@@ -51,24 +51,24 @@ export function HomeScreen() {
         />
       </div>
 
-      {/* Classic Arcade Top Score Bar */}
-      <header className="retro-hud-bar relative z-10 flex items-center justify-between py-2.5 pr-[calc(24px+var(--safe-right))] pl-[calc(24px+var(--safe-left))] text-xs font-bold tracking-wider uppercase">
+      {/* Marcador, suelto sobre la imagen */}
+      <header className="home-score absolute inset-x-0 top-0 z-10 flex items-center justify-between py-2.5 pr-[calc(24px+var(--safe-right))] pl-[calc(24px+var(--safe-left))] text-xs font-bold tracking-wider uppercase">
         <div className="flex items-center gap-6">
           <div>
-            <span className="text-amber-400/80">PUNTUACIÓN </span>
+            <span className="text-amber-300">PUNTUACIÓN </span>
             <span className="arcade-score text-lg">
               {String(totalScore).padStart(7, '0')}
             </span>
           </div>
           <div>
-            <span className="text-amber-400/80">FASES </span>
+            <span className="text-amber-300">FASES </span>
             <span className="arcade-score text-lg">
               {String(completedCount).padStart(2, '0')}/{LEVELS.length}
             </span>
           </div>
         </div>
         <div>
-          <span className="text-amber-400/80">RÉCORD </span>
+          <span className="text-amber-300">RÉCORD </span>
           <span className="arcade-score text-lg">
             {formatRecordTime(bestOverall)}
           </span>
@@ -103,11 +103,6 @@ export function HomeScreen() {
           </Button>
         </div>
       </main>
-
-      {/* Bottom Retro Footer */}
-      <footer className="relative z-10 flex items-center justify-end border-t-2 border-[#b88232] bg-[#120c08] py-2.5 pr-[calc(24px+var(--safe-right))] pl-[calc(24px+var(--safe-left))] text-[11px] font-bold tracking-widest text-amber-300/80 uppercase">
-        <span>5 MUNDOS · 10 FASES</span>
-      </footer>
     </div>
   );
 }

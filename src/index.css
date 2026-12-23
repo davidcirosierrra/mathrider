@@ -319,6 +319,75 @@ input[type='range'].mr-dual-slider::-moz-range-thumb {
   }
 }
 
+/* Splash: la curva se dibuja con la bola en la punta y todo se funde al final */
+.splash {
+  animation: fadeOut 300ms ease-in calc(var(--splash-ms) - 300ms) forwards;
+}
+
+.splash-curve {
+  stroke-dasharray: 1;
+  animation: splashDraw calc(var(--splash-ms) - 500ms) ease-in-out both;
+}
+
+.splash-ball {
+  offset-rotate: 0deg;
+  offset-distance: 100%;
+  animation: splashRoll calc(var(--splash-ms) - 500ms) ease-in-out both;
+}
+
+.home-enter {
+  animation: fadeIn 400ms ease-out;
+}
+
+/* Sin barra detrás, la sombra lo separa de los fondos claros */
+.home-score {
+  text-shadow:
+    0 1px 2px #000000,
+    0 0 8px #000000;
+}
+
+/* El texto con degradado es transparente: su sombra taparía el relleno */
+.home-score .arcade-score {
+  text-shadow: none;
+}
+
+@keyframes splashDraw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes splashRoll {
+  from {
+    offset-distance: 0%;
+  }
+  to {
+    offset-distance: 100%;
+  }
+}
+
+@keyframes fadeOut {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash-curve,
+  .splash-ball {
+    animation: none;
+  }
+}
+
 /* Dedos: pulgares grandes para poder agarrarlos */
 @media (pointer: coarse) {
   input[type='range'].mr-slider::-webkit-slider-thumb,
