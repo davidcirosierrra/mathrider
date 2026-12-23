@@ -14,7 +14,7 @@ export interface ProgressSlice {
   progress: Progress;
 }
 
-export function loadProgress(): Progress {
+function loadProgress(): Progress {
   const saved = readStored(STORAGE_KEY);
   return saved === null
     ? migrateProgressV1(readStored(STORAGE_KEY_V1), LEVELS)

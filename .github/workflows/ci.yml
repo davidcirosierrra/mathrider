@@ -2,8 +2,6 @@ name: CI
 
 on:
   push:
-    branches: [main, estabilizar]
-  pull_request:
   workflow_dispatch:
 
 concurrency:

@@ -60,3 +60,34 @@ test('un tiro flojo termina en derrota y se puede reintentar', async ({
     page.getByRole('button', { name: 'Repetir el último tiro' })
   ).toBeVisible();
 });
+
+test('un tiro fuerte llega a la meta y guarda el progreso', async ({
+  page,
+}) => {
+  await openGame(page);
+  // Hacia atrás y algo hacia abajo: el puente inicial de la fase 1 lo permite
+  await pullOrb(page, -170, 46);
+  await expect(page.getByText('¡FASE COMPLETA!')).toBeVisible();
+  const saved = await page.evaluate(() =>
+    localStorage.getItem('mathrider_progress_v2')
+  );
+  expect(saved).toContain('sine-1');
+});
+
+test('conserva el progreso guardado con el formato anterior', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'mathrider_progress_v1',
+      JSON.stringify({
+        bestRecords: { 'sine-1': 5 },
+        completedLevels: { 'sine-1': true },
+        bestStars: { 'sine-1': 3 },
+      })
+    );
+  });
+  await page.goto('/');
+  await expect(page.getByText('01/10')).toBeVisible();
+  await expect(page.getByText('0002250')).toBeVisible();
+});

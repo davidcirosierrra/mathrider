@@ -24,7 +24,7 @@ export interface BallState {
 
 export type RunOutcome = 'running' | 'won' | 'failed';
 
-export function isAtGoal(level: LevelDef, x: number, y: number): boolean {
+function isAtGoal(level: LevelDef, x: number, y: number): boolean {
   const goalX = getGoalX(level);
   return (
     x >= goalX - 1.1 &&

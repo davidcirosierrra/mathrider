@@ -1,0 +1,30 @@
+# Reglas para agentes (Cursor, Claude…)
+
+Lee antes el README: explica la arquitectura.
+
+## Flujo
+
+- Cambios grandes: primero el plan, luego el código.
+- Una rama por cambio. `main` es producción: solo se fusiona cuando David lo dice.
+- `npm run check` tiene que pasar. Si tocas gestos, HUD o el tiro, también `npm run e2e`.
+
+## Código
+
+- La lógica va en `src/core`, sin React, Three.js ni store (lo comprueba ESLint), y con su test.
+- No repitas números: medidas en `core/world` y `core/launchPad`, alturas en `core/terrainGeometry`.
+- El corte de móvil (500 px de alto) está en `useShortScreen` y en la variante `short:` de `index.css`: se cambian juntos.
+- Lo que afecte al resultado de un tiro va en pasos de física, nunca en `useFrame`.
+- Los tramos son inmutables: la caché de `evaluateSegments` depende de ello.
+- `await` en vez de cadenas de `.then()`/`.catch()`.
+- Comentarios en castellano y solo para explicar el porqué.
+- Al cambiar el formato de lo guardado, clave nueva y migración con test.
+
+## Decisiones de diseño que no se tocan sin preguntar
+
+- Se lanza tirando del orbe; no hay botón de ejecutar.
+- Un dedo edita el tramo; la cámara solo se mueve con el giroscopio (o el botón derecho).
+- El doble toque sobre un tramo cambia de función en círculo.
+- Sin imán en las uniones, y sin etiquetas, puntos ni flechas en los tramos.
+- Las ecuaciones de todos los tramos se ven siempre, en el mismo sitio.
+- Gravedad (pesa) y rebote (aro) forman parte de la escena, no son sliders.
+- Iconos desde `ui/icons`, botones desde `ui/Button` y solo los tres fondos de `index.css`.

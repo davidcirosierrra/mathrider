@@ -65,7 +65,7 @@ export const BLADE_BOX: BoxSpec = {
   at: [0, BLADE_HEIGHT / 2, 0],
 };
 
-export const BLADE_PERIOD = 3.2;
+const BLADE_PERIOD = 3.2;
 
 /** 0 = arriba, 1 = abajo: pausa larga, caída rápida y subida lenta. */
 export function bladeDrop(time: number): number {
