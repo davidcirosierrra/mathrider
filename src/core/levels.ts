@@ -62,7 +62,9 @@ export interface LevelDef {
   initialSpeed: number;
   segmentCount: number;
   allowedKinds: SegmentKind[];
-  initialSegments?: Partial<Pick<SegmentDef, 'kind' | 'a' | 'b' | 'y0' | 'customExpr'>>[];
+  initialSegments?: Partial<
+    Pick<SegmentDef, 'kind' | 'a' | 'b' | 'y0' | 'customExpr'>
+  >[];
   collectibles: [number, number][];
   obstacles?: ObstacleDef[];
 }
@@ -158,7 +160,8 @@ export const LEVELS: LevelDef[] = [
     mission: 'Diseña un camino por tramos que lleve a Möbius hasta la meta.',
     tip: 'Combina una recta y una onda seno para recoger las 3 reliquias doradas.',
     defaultEquation: '0.6 * sin(0.6 * x) + 0.3 * cos(1.2 * x) + 1.0',
-    equationTemplate: '{A} * sin({F} * x) + 0.5 * {A} * cos(2 * {F} * x) {D_SIGNED}',
+    equationTemplate:
+      '{A} * sin({F} * x) + 0.5 * {A} * cos(2 * {F} * x) {D_SIGNED}',
     defaultParams: { amplitude: 0.6, frequency: 0.6, offset: 1.0 },
     defaultPhysics: { gravity: 9.81, friction: 0.35, restitution: 0.1 },
     domain: [-5.5, 5.5],
@@ -204,9 +207,7 @@ export const LEVELS: LevelDef[] = [
       [0.0, 2.9],
       [3.2, 1.6],
     ],
-    obstacles: [
-      { kind: 'broken-wall', x: 0, y: 2 },
-    ],
+    obstacles: [{ kind: 'broken-wall', x: 0, y: 2 }],
   },
 
   // World 2: The Fractal Jungle (Medium distance: [-6.8, 6.8], 2 obstacles)
@@ -215,7 +216,8 @@ export const LEVELS: LevelDef[] = [
     number: 3,
     worldId: 'fractal-jungle',
     name: 'Canopy Harmonics',
-    mission: 'Pasa sobre la sierra y cruza bajo la guillotina cuando esté arriba.',
+    mission:
+      'Pasa sobre la sierra y cruza bajo la guillotina cuando esté arriba.',
     tip: 'Construye los 3 tramos desde cero; ya tienes Coseno y Salto desbloqueados.',
     defaultEquation: '0.5 * sin(0.5 * x) + 0.25 * sin(1.0 * x) + 1.0',
     equationTemplate:
@@ -245,7 +247,8 @@ export const LEVELS: LevelDef[] = [
     name: 'Weierstrass Crossing',
     mission: 'Supera el muro en ruinas y pasa por debajo de la sierra.',
     tip: 'Necesitas altura al principio y una bajada suave en los tramos finales.',
-    defaultEquation: '-0.16 * x + 0.4 * cos(0.75 * x) + 0.18 * cos(1.5 * x) + 1.1',
+    defaultEquation:
+      '-0.16 * x + 0.4 * cos(0.75 * x) + 0.18 * cos(1.5 * x) + 1.1',
     equationTemplate:
       '-0.16 * x + {A} * cos({F} * x) + 0.45 * {A} * cos(2 * {F} * x) {D_SIGNED}',
     defaultParams: { amplitude: 0.4, frequency: 0.75, offset: 1.1 },
@@ -301,7 +304,8 @@ export const LEVELS: LevelDef[] = [
     number: 6,
     worldId: 'gravity-chamber',
     name: 'Orbital Slingshot',
-    mission: 'Salva el muro, esquiva la guillotina y llega a la cámara superior.',
+    mission:
+      'Salva el muro, esquiva la guillotina y llega a la cámara superior.',
     tip: 'Combina parábola y recta, y lanza cuando la guillotina esté arriba.',
     defaultEquation: '0.05 * x^2 - 0.08 * x - 0.4',
     equationTemplate: '0.05 * {A} * x^2 - 0.08 * {F} * x {D_SIGNED}',
@@ -331,7 +335,8 @@ export const LEVELS: LevelDef[] = [
     number: 7,
     worldId: 'infinite-bridge',
     name: 'Asymptote Glide',
-    mission: 'Desciende por la curva asintótica entre el muro, la sierra y la guillotina.',
+    mission:
+      'Desciende por la curva asintótica entre el muro, la sierra y la guillotina.',
     tip: 'Tanh crea transiciones suaves entre alturas distintas sin perder estabilidad.',
     defaultEquation: '-1.0 * tanh(0.35 * x) + 1.5',
     equationTemplate: '-{A} * tanh({F} * x) {D_SIGNED}',
@@ -362,7 +367,8 @@ export const LEVELS: LevelDef[] = [
     mission: 'Domina los 4 tramos a través de un slalom de cuatro trampas.',
     tip: 'Combina Tanh y Parábola para pasar por debajo de la guillotina y sobre la sierra.',
     defaultEquation: '1.2 * cos(0.55 * x) / (1 + 0.08 * x^2) - 0.12 * x + 1.2',
-    equationTemplate: '{A} * cos({F} * x) / (1 + 0.08 * x^2) - 0.12 * x {D_SIGNED}',
+    equationTemplate:
+      '{A} * cos({F} * x) / (1 + 0.08 * x^2) - 0.12 * x {D_SIGNED}',
     defaultParams: { amplitude: 1.2, frequency: 0.55, offset: 1.2 },
     defaultPhysics: { gravity: 9.81, friction: 0.18, restitution: 0.1 },
     domain: [-9.4, 9.4],
@@ -393,7 +399,8 @@ export const LEVELS: LevelDef[] = [
     mission: 'Cruza el abismo volcánico sorteando cuatro trampas.',
     tip: 'Ya tienes el modo Libre f(x) desbloqueado por si quieres escribir tu propia fórmula.',
     defaultEquation: '-0.14 * x + 0.65 * sin(0.6 * x) * cos(0.3 * x) + 1.3',
-    equationTemplate: '-0.14 * x + {A} * sin({F} * x) * cos(0.5 * {F} * x) {D_SIGNED}',
+    equationTemplate:
+      '-0.14 * x + {A} * sin({F} * x) * cos(0.5 * {F} * x) {D_SIGNED}',
     defaultParams: { amplitude: 0.65, frequency: 0.6, offset: 1.3 },
     defaultPhysics: { gravity: 10.4, friction: 0.16, restitution: 0.1 },
     domain: [-10.5, 10.5],
@@ -419,7 +426,8 @@ export const LEVELS: LevelDef[] = [
     number: 10,
     worldId: 'chaos-ruins',
     name: 'The Great Circle Finale',
-    mission: 'Supera el corredor final de cinco trampas hasta el templo definitivo.',
+    mission:
+      'Supera el corredor final de cinco trampas hasta el templo definitivo.',
     tip: 'Usa todos los tipos de tramo disponibles y recoge las 3 reliquias para el 100%.',
     defaultEquation: '-0.15 * x + 0.7 * cos(0.48 * x) + 1.3',
     equationTemplate: '-0.15 * x + {A} * cos({F} * x) {D_SIGNED}',

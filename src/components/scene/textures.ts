@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 
-export function createStoneBridgeTexture(withBronzeTrim = true): THREE.CanvasTexture {
+export function createStoneBridgeTexture(
+  withBronzeTrim = true
+): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
   canvas.height = 256;
@@ -120,7 +122,9 @@ export function createAncientTempleStoneTexture(): THREE.CanvasTexture {
   return texture;
 }
 
-export function createCarvedFloorTexture(accentHex = '#d99b26'): THREE.CanvasTexture {
+export function createCarvedFloorTexture(
+  accentHex = '#d99b26'
+): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
   canvas.height = 512;
@@ -344,7 +348,8 @@ export function createEngravedBronzeTexture(): THREE.CanvasTexture {
     for (let i = 0; i < 240; i++) {
       const x = (i * 47) % 512;
       const y = (i * 29) % 128;
-      ctx.fillStyle = i % 2 === 0 ? 'rgba(30, 16, 6, 0.16)' : 'rgba(255, 232, 165, 0.14)';
+      ctx.fillStyle =
+        i % 2 === 0 ? 'rgba(30, 16, 6, 0.16)' : 'rgba(255, 232, 165, 0.14)';
       ctx.fillRect(x, y, 7, 5);
     }
 
@@ -393,7 +398,8 @@ export function createWornLeatherTexture(): THREE.CanvasTexture {
     for (let i = 0; i < 320; i++) {
       const x = (i * 37) % 256;
       const y = (i * 53) % 256;
-      ctx.fillStyle = i % 3 === 0 ? 'rgba(25, 12, 4, 0.22)' : 'rgba(150, 96, 52, 0.16)';
+      ctx.fillStyle =
+        i % 3 === 0 ? 'rgba(25, 12, 4, 0.22)' : 'rgba(150, 96, 52, 0.16)';
       ctx.fillRect(x, y, 12, 3);
     }
 

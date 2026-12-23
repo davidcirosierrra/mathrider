@@ -107,7 +107,10 @@ export function wrapAngle(angle: number): number {
 }
 
 /** New primary parameter after rotating, or null if the function has none. */
-export function rotateShape(seg: SegmentDef, angleDelta: number): number | null {
+export function rotateShape(
+  seg: SegmentDef,
+  angleDelta: number
+): number | null {
   const spec = findSpec(seg, 'a');
   if (!spec) return null;
 

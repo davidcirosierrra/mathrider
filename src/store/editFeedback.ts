@@ -1,7 +1,8 @@
 import { create } from 'zustand';
 
 /** Qué parte del tramo está cambiando el gesto en curso. */
-export type EditedField = 'y0' | 'x0' | 'a' | 'b' | 'xStart' | 'xEnd' | 'range' | 'kind';
+export type EditedField =
+  'y0' | 'x0' | 'a' | 'b' | 'xStart' | 'xEnd' | 'range' | 'kind';
 
 interface EditFeedback {
   edit: { index: number; field: EditedField } | null;
@@ -36,7 +37,8 @@ export function flashKind(index: number) {
   clearTimeout(flashTimer);
   setEditFeedback({ index, field: 'kind' });
   flashTimer = setTimeout(() => {
-    if (useEditFeedback.getState().edit?.field === 'kind') setEditFeedback(null);
+    if (useEditFeedback.getState().edit?.field === 'kind')
+      setEditFeedback(null);
   }, KIND_FLASH_MS);
 }
 

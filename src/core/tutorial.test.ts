@@ -70,7 +70,10 @@ describe('tutorial', () => {
   });
 
   it('recognises what was practiced, telling apart a change of function', () => {
-    const check = (change: Partial<SegmentDef>, field: string | null = null) => {
+    const check = (
+      change: Partial<SegmentDef>,
+      field: string | null = null
+    ) => {
       const { before, after } = edited(1, change);
       return practicedLessons(before, after, field);
     };

@@ -41,7 +41,7 @@ export function PhysicsReadout() {
 export function EditReadout() {
   const edit = useEditFeedback((s) => s.edit);
   const segment = useGameStore((s) =>
-    edit ? s.segments[edit.index] : undefined,
+    edit ? s.segments[edit.index] : undefined
   );
   if (!edit || !segment) return null;
 
@@ -55,7 +55,7 @@ export function EditReadout() {
     text = formatShift(segment);
   } else if (field === 'a' || field === 'b') {
     const spec = SEGMENT_META[segment.kind].sliders.find(
-      (s) => s.key === field,
+      (s) => s.key === field
     );
     if (!spec) return null;
     text = `${spec.label} ${segment[field].toFixed(spec.decimals)}`;

@@ -16,10 +16,10 @@ export function TutorialHint() {
   const lesson = useLesson();
   const isTouch = useCoarsePointer();
   const isDone = useTutorial(
-    (s) => lesson !== null && s.practiced.includes(lesson),
+    (s) => lesson !== null && s.practiced.includes(lesson)
   );
   const isEditing = useEditFeedback(
-    (s) => s.edit !== null || s.physics !== null,
+    (s) => s.edit !== null || s.physics !== null
   );
   const isPulling = useGameStore((s) => s.slingshotPull !== null);
   const isRingOpen = useGameStore((s) => s.physicsOpen);

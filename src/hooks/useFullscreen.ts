@@ -22,9 +22,11 @@ export function keepFullscreen(): void {
     'pointerup',
     () => {
       // Con el teclado abierto la ventana también es más baja
-      const isTyping = document.activeElement instanceof HTMLInputElement &&
+      const isTyping =
+        document.activeElement instanceof HTMLInputElement &&
         document.activeElement.type === 'text';
-      if (document.fullscreenElement || isTyping || !isSystemBarVisible()) return;
+      if (document.fullscreenElement || isTyping || !isSystemBarVisible())
+        return;
       void toggle();
     },
     { capture: true }
@@ -39,7 +41,10 @@ function subscribe(onChange: () => void) {
 async function toggle() {
   try {
     if (document.fullscreenElement) await document.exitFullscreen();
-    else await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
+    else
+      await document.documentElement.requestFullscreen({
+        navigationUI: 'hide',
+      });
   } catch {
     // El navegador puede denegarlo; no hay nada que deshacer
   }

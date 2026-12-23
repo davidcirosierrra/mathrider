@@ -107,9 +107,15 @@ describe('gameStore', () => {
     store.setSegmentKind(0, 'sin');
     store.setSegmentParam(0, 'a', -2);
     store.setSegmentKind(0, 'line');
-    expect(useGameStore.getState().segments[0]).toMatchObject({ kind: 'line', a: 0.7 });
+    expect(useGameStore.getState().segments[0]).toMatchObject({
+      kind: 'line',
+      a: 0.7,
+    });
     store.setSegmentKind(0, 'sin');
-    expect(useGameStore.getState().segments[0]).toMatchObject({ kind: 'sin', a: -2 });
+    expect(useGameStore.getState().segments[0]).toMatchObject({
+      kind: 'sin',
+      a: -2,
+    });
   });
 
   it('undoes a whole gesture as one step and ignores plain taps', () => {

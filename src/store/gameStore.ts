@@ -75,7 +75,10 @@ const EDIT_MERGE_MS = 800;
 let lastEdit = { tag: '', at: 0 };
 let gestureStart: SegmentDef[] | null = null;
 
-type SegmentEdit = Pick<GameState, 'segments' | 'segmentHistory' | 'equationError'>;
+type SegmentEdit = Pick<
+  GameState,
+  'segments' | 'segmentHistory' | 'equationError'
+>;
 
 function commitSegments(
   state: GameState,
@@ -151,10 +154,18 @@ export interface GameState {
   selectSegment: (index: number) => void;
   setActiveRunSegmentIndex: (index: number | null) => void;
   setSegmentKind: (index: number, kind: SegmentKind) => void;
-  setSegmentParam: (index: number, key: 'a' | 'b' | 'y0', value: number) => void;
+  setSegmentParam: (
+    index: number,
+    key: 'a' | 'b' | 'y0',
+    value: number
+  ) => void;
   /** Desplaza la curva en x sin mover los extremos del tramo. */
   setSegmentOrigin: (index: number, origin: number) => void;
-  setSegmentBounds: (index: number, edge: 'xStart' | 'xEnd', value: number) => void;
+  setSegmentBounds: (
+    index: number,
+    edge: 'xStart' | 'xEnd',
+    value: number
+  ) => void;
   setSegmentRange: (index: number, xStart: number, xEnd: number) => void;
   setSegmentCustomExpr: (index: number, expr: string) => void;
   /** Everything edited between begin and end undoes as one step. */
@@ -279,7 +290,10 @@ export const useGameStore = create<GameState>((set, get) => ({
           kind,
           a: shape?.a ?? meta.defaultA,
           b: shape?.b ?? meta.defaultB,
-          shapeMemory: { ...seg.shapeMemory, [seg.kind]: { a: seg.a, b: seg.b } },
+          shapeMemory: {
+            ...seg.shapeMemory,
+            [seg.kind]: { a: seg.a, b: seg.b },
+          },
         };
       });
       return commitSegments(state, next, `kind-${index}-${kind}`);
@@ -358,7 +372,9 @@ export const useGameStore = create<GameState>((set, get) => ({
       state.segments === before
         ? state
         : {
-            segmentHistory: [...state.segmentHistory, before].slice(-HISTORY_LIMIT),
+            segmentHistory: [...state.segmentHistory, before].slice(
+              -HISTORY_LIMIT
+            ),
           }
     );
   },
@@ -403,7 +419,9 @@ export const useGameStore = create<GameState>((set, get) => ({
 
   startRun: () => {
     const state = get();
-    const segError = getFirstSegmentError(buildEvaluatedSegments(state.segments));
+    const segError = getFirstSegmentError(
+      buildEvaluatedSegments(state.segments)
+    );
     if (segError || state.equationError) return;
     const level = getLevelByIndex(state.currentLevelIndex);
     set({

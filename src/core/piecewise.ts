@@ -1,13 +1,7 @@
 import { compileMathExpression } from './mathEngine';
 
 export type SegmentKind =
-  | 'line'
-  | 'sin'
-  | 'cos'
-  | 'parabola'
-  | 'tanh'
-  | 'gap'
-  | 'custom';
+  'line' | 'sin' | 'cos' | 'parabola' | 'tanh' | 'gap' | 'custom';
 
 export const MIN_SEGMENT_WIDTH = 0.8;
 
@@ -58,7 +52,14 @@ export const SEGMENT_META: Record<SegmentKind, SegmentKindMeta> = {
     defaultA: 0,
     defaultB: 0,
     sliders: [
-      { key: 'a', label: 'Pendiente', min: -1.2, max: 1.2, step: 0.05, decimals: 2 },
+      {
+        key: 'a',
+        label: 'Pendiente',
+        min: -1.2,
+        max: 1.2,
+        step: 0.05,
+        decimals: 2,
+      },
     ],
   },
   sin: {
@@ -68,8 +69,22 @@ export const SEGMENT_META: Record<SegmentKind, SegmentKindMeta> = {
     defaultA: 0.8,
     defaultB: 0.9,
     sliders: [
-      { key: 'a', label: 'Amplitud', min: -2.5, max: 2.5, step: 0.1, decimals: 1 },
-      { key: 'b', label: 'Frecuencia', min: 0.2, max: 2.5, step: 0.05, decimals: 2 },
+      {
+        key: 'a',
+        label: 'Amplitud',
+        min: -2.5,
+        max: 2.5,
+        step: 0.1,
+        decimals: 1,
+      },
+      {
+        key: 'b',
+        label: 'Frecuencia',
+        min: 0.2,
+        max: 2.5,
+        step: 0.05,
+        decimals: 2,
+      },
     ],
   },
   cos: {
@@ -79,8 +94,22 @@ export const SEGMENT_META: Record<SegmentKind, SegmentKindMeta> = {
     defaultA: 0.9,
     defaultB: 0.9,
     sliders: [
-      { key: 'a', label: 'Amplitud', min: -2.5, max: 2.5, step: 0.1, decimals: 1 },
-      { key: 'b', label: 'Frecuencia', min: 0.2, max: 2.5, step: 0.05, decimals: 2 },
+      {
+        key: 'a',
+        label: 'Amplitud',
+        min: -2.5,
+        max: 2.5,
+        step: 0.1,
+        decimals: 1,
+      },
+      {
+        key: 'b',
+        label: 'Frecuencia',
+        min: 0.2,
+        max: 2.5,
+        step: 0.05,
+        decimals: 2,
+      },
     ],
   },
   parabola: {
@@ -90,8 +119,22 @@ export const SEGMENT_META: Record<SegmentKind, SegmentKindMeta> = {
     defaultA: 0.12,
     defaultB: -0.4,
     sliders: [
-      { key: 'a', label: 'Curvatura', min: -0.35, max: 0.35, step: 0.02, decimals: 2 },
-      { key: 'b', label: 'Inclinación', min: -1.4, max: 1.4, step: 0.05, decimals: 2 },
+      {
+        key: 'a',
+        label: 'Curvatura',
+        min: -0.35,
+        max: 0.35,
+        step: 0.02,
+        decimals: 2,
+      },
+      {
+        key: 'b',
+        label: 'Inclinación',
+        min: -1.4,
+        max: 1.4,
+        step: 0.05,
+        decimals: 2,
+      },
     ],
   },
   tanh: {
@@ -101,8 +144,22 @@ export const SEGMENT_META: Record<SegmentKind, SegmentKindMeta> = {
     defaultA: -1.2,
     defaultB: 0.8,
     sliders: [
-      { key: 'a', label: 'Desnivel', min: -3.0, max: 3.0, step: 0.1, decimals: 1 },
-      { key: 'b', label: 'Suavidad', min: 0.2, max: 2.5, step: 0.05, decimals: 2 },
+      {
+        key: 'a',
+        label: 'Desnivel',
+        min: -3.0,
+        max: 3.0,
+        step: 0.1,
+        decimals: 1,
+      },
+      {
+        key: 'b',
+        label: 'Suavidad',
+        min: 0.2,
+        max: 2.5,
+        step: 0.05,
+        decimals: 2,
+      },
     ],
   },
   gap: {
@@ -303,10 +360,7 @@ export function formatShift(seg: SegmentDef): string {
   return Math.abs(origin) < 0.05 ? 'x' : `x ${fmtSigned(-origin)}`;
 }
 
-export function formatSegmentFormula(
-  seg: SegmentDef,
-  anchorY: number
-): string {
+export function formatSegmentFormula(seg: SegmentDef, anchorY: number): string {
   const shift = formatShift(seg);
   const uLabel = shift === 'x' ? 'x' : `(${shift})`;
 
@@ -333,7 +387,9 @@ export function createSegmentsForLevel(
   domain: [number, number],
   count: number,
   defaultStartY: number,
-  presets?: Partial<Pick<SegmentDef, 'kind' | 'a' | 'b' | 'y0' | 'customExpr'>>[]
+  presets?: Partial<
+    Pick<SegmentDef, 'kind' | 'a' | 'b' | 'y0' | 'customExpr'>
+  >[]
 ): SegmentDef[] {
   const [xMin, xMax] = domain;
   const width = (xMax - xMin) / count;

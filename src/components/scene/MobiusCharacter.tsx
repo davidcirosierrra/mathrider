@@ -16,7 +16,11 @@ import {
   pullToLaunch,
   restitutionToBounce,
 } from '../../core/physicsControls';
-import { playFailSound, playLaunchSound, playVictorySound } from '../../utils/sound';
+import {
+  playFailSound,
+  playLaunchSound,
+  playVictorySound,
+} from '../../utils/sound';
 import { RetryIcon } from '../ui/icons';
 import { LaunchArrows } from './LaunchArrows';
 import {
@@ -196,7 +200,8 @@ export function MobiusCharacter() {
       const segIdx = segments.findIndex(
         (seg, idx) =>
           pos.x >= seg.xStart &&
-          (pos.x < seg.xEnd || (idx === segments.length - 1 && pos.x <= seg.xEnd))
+          (pos.x < seg.xEnd ||
+            (idx === segments.length - 1 && pos.x <= seg.xEnd))
       );
       setActiveRunSegmentIndex(segIdx >= 0 ? segIdx : null);
 

@@ -75,7 +75,8 @@ function validateAst(node: MathNode): string | null {
       type === 'AccessorNode' ||
       type === 'IndexNode'
     ) {
-      error = 'Expresión no permitida: usa solo una fórmula matemática en función de x.';
+      error =
+        'Expresión no permitida: usa solo una fórmula matemática en función de x.';
       return;
     }
 
@@ -93,7 +94,10 @@ function validateAst(node: MathNode): string | null {
 export function compileMathExpression(raw: string): MathCompileResult {
   const normalized = normalizeEquation(raw);
   if (!normalized) {
-    return { ok: false, error: 'Escribe una ecuación f(x) para generar el terreno.' };
+    return {
+      ok: false,
+      error: 'Escribe una ecuación f(x) para generar el terreno.',
+    };
   }
 
   try {

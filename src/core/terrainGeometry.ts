@@ -92,7 +92,9 @@ export function createBridgeMeshData(
 
     if (i > 0) {
       const p = samples[i - 1]!;
-      arcLengths.push(arcLengths[i - 1]! + Math.hypot(curr.x - p.x, curr.y - p.y));
+      arcLengths.push(
+        arcLengths[i - 1]! + Math.hypot(curr.x - p.x, curr.y - p.y)
+      );
     }
 
     const dx = next.x - prev.x;

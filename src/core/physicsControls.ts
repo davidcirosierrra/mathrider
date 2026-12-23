@@ -30,7 +30,10 @@ export function pullToLaunch(dx: number, dy: number): LaunchSpec | null {
 
 /** Fuerza de un tiro entre 0 (MIN_SPEED) y 1 (MAX_SPEED). */
 function launchPower(speed: number): number {
-  return Math.max(0, Math.min(1, (speed - MIN_SPEED) / (MAX_SPEED - MIN_SPEED)));
+  return Math.max(
+    0,
+    Math.min(1, (speed - MIN_SPEED) / (MAX_SPEED - MIN_SPEED))
+  );
 }
 
 const ARROW_START = 0.2;
@@ -87,7 +90,11 @@ export function bounceToRestitution(height: number): number {
 }
 
 /** Altura en el instante `time` de un bote continuo que llega hasta `height`. */
-export function bounceAt(time: number, height: number, gravity: number): number {
+export function bounceAt(
+  time: number,
+  height: number,
+  gravity: number
+): number {
   if (height < 0.01) return 0;
   const speed = Math.sqrt(2 * gravity * height);
   const t = time % ((2 * speed) / gravity);
@@ -95,11 +102,17 @@ export function bounceAt(time: number, height: number, gravity: number): number 
 }
 
 export function gravityToWeightDrop(gravity: number): number {
-  const t = Math.max(0, Math.min(1, (gravity - MIN_GRAVITY) / (MAX_GRAVITY - MIN_GRAVITY)));
+  const t = Math.max(
+    0,
+    Math.min(1, (gravity - MIN_GRAVITY) / (MAX_GRAVITY - MIN_GRAVITY))
+  );
   return WEIGHT_MIN_DROP + t * (WEIGHT_MAX_DROP - WEIGHT_MIN_DROP);
 }
 
 export function weightDropToGravity(drop: number): number {
-  const t = Math.max(0, Math.min(1, (drop - WEIGHT_MIN_DROP) / (WEIGHT_MAX_DROP - WEIGHT_MIN_DROP)));
+  const t = Math.max(
+    0,
+    Math.min(1, (drop - WEIGHT_MIN_DROP) / (WEIGHT_MAX_DROP - WEIGHT_MIN_DROP))
+  );
   return +(MIN_GRAVITY + t * (MAX_GRAVITY - MIN_GRAVITY)).toFixed(1);
 }

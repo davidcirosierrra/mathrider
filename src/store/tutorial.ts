@@ -134,8 +134,7 @@ export function trackTutorial(): () => void {
       if (state.status === 'running') {
         // Lanzar enseña a lanzar y retira la pista que hubiera en pantalla
         const shown = selectLesson(useTutorial.getState().seen, prev);
-        const expired =
-          shown && !BASIC_LESSONS.includes(shown) ? [shown] : [];
+        const expired = shown && !BASIC_LESSONS.includes(shown) ? [shown] : [];
         clearTimers();
         markSeen(['launch', ...expired]);
       } else if (state.status === 'won') {

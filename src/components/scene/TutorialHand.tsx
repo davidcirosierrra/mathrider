@@ -54,9 +54,7 @@ export function TutorialHand() {
         key={lesson}
         lesson={lesson}
         isTouch={isTouch}
-        motion={
-          lesson === 'bounce' && isRingOpen ? 'vertical' : undefined
-        }
+        motion={lesson === 'bounce' && isRingOpen ? 'vertical' : undefined}
       />
     </Html>
   );

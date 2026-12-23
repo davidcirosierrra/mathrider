@@ -22,7 +22,9 @@ import { useGameStore } from './store/gameStore';
 // Three.js + Rapier pesan casi 3 MB: van en un chunk aparte para que la portada
 // salga antes, y se precargan mientras se muestra la splash.
 const loadGameScene = () => import('./components/scene/GameScene');
-const GameScene = lazy(async () => ({ default: (await loadGameScene()).GameScene }));
+const GameScene = lazy(async () => ({
+  default: (await loadGameScene()).GameScene,
+}));
 
 async function preloadGameScene() {
   try {

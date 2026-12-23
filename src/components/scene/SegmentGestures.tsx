@@ -17,11 +17,7 @@ import {
   type Point,
   type TwoFingerMode,
 } from '../../core/gestures';
-import {
-  getLaunchX,
-  getRingBase,
-  getWeightAnchor,
-} from '../../core/launchPad';
+import { getLaunchX, getRingBase, getWeightAnchor } from '../../core/launchPad';
 import { getLevelByIndex } from '../../core/levels';
 import {
   bounceToRestitution,
@@ -169,7 +165,10 @@ export function SegmentGestures() {
       const from = getLevelByIndex(store().currentLevelIndex).domain[0];
       for (const item of buildEvaluatedSegments(store().segments)) {
         for (const z of BRIDGE_EDGES_Z) {
-          const { distance } = distanceToPolyline(p, screenCurve(item, z, from));
+          const { distance } = distanceToPolyline(
+            p,
+            screenCurve(item, z, from)
+          );
           if (distance <= reach && (!best || distance < best.distance)) {
             best = { index: item.index, distance };
           }

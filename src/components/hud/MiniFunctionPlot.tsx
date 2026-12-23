@@ -1,8 +1,5 @@
 import { useMemo } from 'react';
-import {
-  buildEvaluatedSegments,
-  type SegmentDef,
-} from '../../core/piecewise';
+import { buildEvaluatedSegments, type SegmentDef } from '../../core/piecewise';
 
 interface MiniFunctionPlotProps {
   segments: SegmentDef[];
@@ -36,7 +33,8 @@ export function MiniFunctionPlot({
       const steps = 20;
       for (let i = 0; i <= steps; i++) {
         const t = i / steps;
-        const x = item.segment.xStart + t * (item.segment.xEnd - item.segment.xStart);
+        const x =
+          item.segment.xStart + t * (item.segment.xEnd - item.segment.xStart);
         const raw = item.evaluate(x);
         if (raw !== null && Number.isFinite(raw)) {
           const y = Math.max(-6, Math.min(7, raw));

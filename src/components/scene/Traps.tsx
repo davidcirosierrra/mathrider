@@ -114,7 +114,9 @@ function createBrokenWallGeometry(): THREE.BufferGeometry {
     [-w, -1.55],
     [-w + 0.05, -0.9],
   ];
-  const shape = new THREE.Shape(outline.map(([x, y]) => new THREE.Vector2(x, y)));
+  const shape = new THREE.Shape(
+    outline.map(([x, y]) => new THREE.Vector2(x, y))
+  );
   shape.holes.push(
     new THREE.Path(
       [
@@ -230,12 +232,20 @@ function Sawblade({
             position={[0, 0, side * SAW_OFFSET_Z]}
             castShadow
           >
-            <meshStandardMaterial map={tex.saw} metalness={0.15} roughness={0.55} />
+            <meshStandardMaterial
+              map={tex.saw}
+              metalness={0.15}
+              roughness={0.55}
+            />
           </mesh>
         ))}
         <mesh rotation={[Math.PI / 2, 0, 0]} castShadow>
           <cylinderGeometry args={[0.3, 0.3, SAW_OFFSET_Z * 2, 10]} />
-          <meshStandardMaterial map={tex.iron} color="#b59a7c" roughness={0.75} />
+          <meshStandardMaterial
+            map={tex.iron}
+            color="#b59a7c"
+            roughness={0.75}
+          />
         </mesh>
         {/* Spikes fill the gap between both blades */}
         {Array.from({ length: 12 }, (_, i) => {
@@ -251,7 +261,11 @@ function Sawblade({
               rotation={[0, 0, angle - Math.PI / 2]}
             >
               <coneGeometry args={[0.09, 0.34, 6]} />
-              <meshStandardMaterial map={tex.iron} color="#e8dcc6" roughness={0.6} />
+              <meshStandardMaterial
+                map={tex.iron}
+                color="#e8dcc6"
+                roughness={0.6}
+              />
             </mesh>
           );
         })}
@@ -378,14 +392,26 @@ function Guillotine({
           position={[0, BLADE_HEIGHT / 2, 0]}
         />
         <mesh geometry={blade.body} castShadow>
-          <meshStandardMaterial map={tex.iron} metalness={0.15} roughness={0.6} />
+          <meshStandardMaterial
+            map={tex.iron}
+            metalness={0.15}
+            roughness={0.6}
+          />
         </mesh>
         <mesh geometry={blade.edge} castShadow>
-          <meshStandardMaterial color="#d8d2c4" metalness={0.2} roughness={0.35} />
+          <meshStandardMaterial
+            color="#d8d2c4"
+            metalness={0.2}
+            roughness={0.35}
+          />
         </mesh>
         <mesh position={[0, BLADE_HEIGHT, 0]} castShadow>
           <boxGeometry args={[0.3, 0.2, BLADE_WIDTH + 0.1]} />
-          <meshStandardMaterial map={tex.bronze} metalness={0.2} roughness={0.5} />
+          <meshStandardMaterial
+            map={tex.bronze}
+            metalness={0.2}
+            roughness={0.5}
+          />
         </mesh>
       </RigidBody>
 
@@ -452,7 +478,12 @@ export function Traps({
       {obstacles.map((obs, idx) => {
         const Trap = TRAPS[obs.kind];
         return (
-          <Trap key={`${levelId}-trap-${idx}`} obs={obs} tex={tex} onHit={onHit} />
+          <Trap
+            key={`${levelId}-trap-${idx}`}
+            obs={obs}
+            tex={tex}
+            onHit={onHit}
+          />
         );
       })}
     </>

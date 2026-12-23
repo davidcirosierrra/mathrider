@@ -24,7 +24,8 @@ export function OrientationGuard() {
 
         <p className="mt-3 text-xs leading-relaxed text-amber-100/85">
           <span className="font-bold text-yellow-300">MathRider</span> se juega
-          en formato apaisado para ver todo el puente matemático y los controles.
+          en formato apaisado para ver todo el puente matemático y los
+          controles.
         </p>
 
         <div className="mt-5 border-t border-amber-800/70 pt-3 text-[10px] font-bold tracking-widest text-amber-400/90 uppercase">

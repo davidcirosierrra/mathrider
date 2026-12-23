@@ -21,7 +21,7 @@ export function SideMenu({ item }: { item: EvaluatedSegment }) {
       useEditFeedback.subscribe((state) => {
         if (state.isTouching) setSlidersOpen(false);
       }),
-    [],
+    []
   );
 
   const { segment, index } = item;
