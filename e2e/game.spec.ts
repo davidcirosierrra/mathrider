@@ -91,3 +91,21 @@ test('conserva el progreso guardado con el formato anterior', async ({
   await expect(page.getByText('01/10')).toBeVisible();
   await expect(page.getByText('0002250')).toBeVisible();
 });
+
+test('en vertical pide girar y la splash espera', async ({ page }) => {
+  const landscape = page.viewportSize()!;
+  const notice = page.getByRole('dialog', { name: 'Gira el móvil' });
+  const start = page.getByRole('button', { name: 'Comenzar expedición' });
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await expect(notice).toBeVisible();
+  // Más de lo que dura la splash
+  await page.waitForTimeout(3000);
+  await expect(start).toHaveCount(0);
+
+  await page.setViewportSize(landscape);
+  await expect(notice).toHaveCount(0);
+  await expect(page.getByText('UNA AVENTURA MATEMÁTICA')).toBeVisible();
+  await expect(start).toBeVisible();
+});

@@ -42,13 +42,7 @@ export function HomeScreen() {
             }`}
           />
         ))}
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(circle at 50% 45%, rgba(16, 10, 6, 0.42) 0%, rgba(10, 6, 3, 0.82) 100%)',
-          }}
-        />
+        <div className="home-veil absolute inset-0" />
       </div>
 
       {/* Marcador, suelto sobre la imagen */}

@@ -9,13 +9,14 @@ import {
   PhysicsReadout,
 } from './components/hud/EditReadout';
 import { LevelModal } from './components/hud/LevelModal';
-import { OrientationGuard } from './components/hud/OrientationGuard';
 import { PiecewiseBackdropFormula } from './components/hud/PiecewiseBackdropFormula';
 import { ResultOverlay } from './components/hud/ResultOverlay';
 import { TopBar } from './components/hud/TopBar';
 import { TutorialHint } from './components/hud/TutorialHint';
 import { HomeScreen } from './components/screens/HomeScreen';
+import { RotateScreen } from './components/screens/RotateScreen';
 import { SplashScreen } from './components/screens/SplashScreen';
+import { usePortraitLock } from './hooks/usePortraitLock';
 import { useShortScreen } from './hooks/useShortScreen';
 import { useGameStore } from './store/gameStore';
 
@@ -37,6 +38,7 @@ async function preloadGameScene() {
 export function App() {
   const screen = useGameStore((s) => s.screen);
   const isShort = useShortScreen();
+  const isPortrait = usePortraitLock();
 
   useEffect(() => {
     void preloadGameScene();
@@ -44,9 +46,10 @@ export function App() {
 
   return (
     <>
-      <OrientationGuard />
+      {isPortrait && <RotateScreen />}
 
-      {screen === 'splash' && <SplashScreen />}
+      {/* En vertical espera: pasaría sola sin que nadie la viera */}
+      {screen === 'splash' && !isPortrait && <SplashScreen />}
       {screen === 'home' && <HomeScreen />}
       {screen === 'game' && (
         <main className="relative h-[100dvh] w-[100dvw] overflow-hidden bg-[#120c08]">

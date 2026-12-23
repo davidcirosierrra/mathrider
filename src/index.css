@@ -233,35 +233,6 @@ input[type='range'].mr-dual-slider::-moz-range-thumb {
   cursor: ew-resize;
 }
 
-/* Force landscape mode on mobile / narrow portrait viewports */
-.portrait-lock-overlay {
-  display: none;
-}
-
-@media (orientation: portrait) and (max-width: 1023px) {
-  .portrait-lock-overlay {
-    display: flex;
-  }
-}
-
-@keyframes rotatePhonePrompt {
-  0%,
-  20% {
-    transform: rotate(0deg);
-  }
-  55%,
-  80% {
-    transform: rotate(-90deg);
-  }
-  100% {
-    transform: rotate(0deg);
-  }
-}
-
-.phone-rotate-icon {
-  animation: rotatePhonePrompt 2.4s ease-in-out infinite;
-}
-
 .defeat-title {
   display: inline-block;
   padding-left: 0.06em;
@@ -324,19 +295,52 @@ input[type='range'].mr-dual-slider::-moz-range-thumb {
   animation: fadeOut 300ms ease-in calc(var(--splash-ms) - 300ms) forwards;
 }
 
-.splash-curve {
+.curve-line {
   stroke-dasharray: 1;
-  animation: splashDraw calc(var(--splash-ms) - 500ms) ease-in-out both;
 }
 
-.splash-ball {
+.curve-ball {
   offset-rotate: 0deg;
   offset-distance: 100%;
-  animation: splashRoll calc(var(--splash-ms) - 500ms) ease-in-out both;
+}
+
+.splash .curve-line {
+  animation: curveDraw calc(var(--splash-ms) - 500ms) ease-in-out both;
+}
+
+.splash .curve-ball {
+  animation: curveRoll calc(var(--splash-ms) - 500ms) ease-in-out both;
 }
 
 .home-enter {
   animation: fadeIn 400ms ease-out;
+}
+
+.home-veil {
+  background: radial-gradient(
+    circle at 50% 45%,
+    rgba(16, 10, 6, 0.42) 0%,
+    rgba(10, 6, 3, 0.82) 100%
+  );
+}
+
+/* Aviso de girar: el móvil se tumba, se dibuja la curva dentro y vuelta a empezar */
+.rotate-phone {
+  animation: rotatePhoneLoop 4.5s linear infinite;
+}
+
+.rotate-phone-body {
+  transform-box: view-box;
+  transform-origin: center;
+  animation: rotatePhoneTurn 4.5s ease-in-out infinite;
+}
+
+.rotate-phone .curve-line {
+  animation: rotatePhoneDraw 4.5s ease-in-out infinite;
+}
+
+.rotate-phone .curve-ball {
+  animation: rotatePhoneRoll 4.5s ease-in-out infinite;
 }
 
 /* Sin barra detrás, la sombra lo separa de los fondos claros */
@@ -351,7 +355,7 @@ input[type='range'].mr-dual-slider::-moz-range-thumb {
   text-shadow: none;
 }
 
-@keyframes splashDraw {
+@keyframes curveDraw {
   from {
     stroke-dashoffset: 1;
   }
@@ -360,12 +364,62 @@ input[type='range'].mr-dual-slider::-moz-range-thumb {
   }
 }
 
-@keyframes splashRoll {
+@keyframes curveRoll {
   from {
     offset-distance: 0%;
   }
   to {
     offset-distance: 100%;
+  }
+}
+
+@keyframes rotatePhoneLoop {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  6%,
+  93% {
+    opacity: 1;
+  }
+}
+
+@keyframes rotatePhoneTurn {
+  0%,
+  14% {
+    transform: rotate(90deg);
+  }
+  34%,
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes rotatePhoneDraw {
+  0%,
+  36% {
+    stroke-dashoffset: 1;
+  }
+  76%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes rotatePhoneRoll {
+  0%,
+  34% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  36% {
+    offset-distance: 0%;
+    opacity: 1;
+  }
+  76%,
+  100% {
+    offset-distance: 100%;
+    opacity: 1;
   }
 }
 
@@ -382,8 +436,12 @@ input[type='range'].mr-dual-slider::-moz-range-thumb {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .splash-curve,
-  .splash-ball {
+  .splash .curve-line,
+  .splash .curve-ball,
+  .rotate-phone,
+  .rotate-phone-body,
+  .rotate-phone .curve-line,
+  .rotate-phone .curve-ball {
     animation: none;
   }
 }
