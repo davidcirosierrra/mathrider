@@ -1,5 +1,43 @@
 const SAMPLES = 80;
 
+/** Línea dorada de las curvas del juego. */
+export function CurveLine({ path }: { path: string }) {
+  return (
+    <path
+      d={path}
+      pathLength={1}
+      className="curve-line"
+      fill="none"
+      stroke="#d99b26"
+      strokeWidth={2.5}
+      strokeLinejoin="round"
+    />
+  );
+}
+
+/** Bola que corre por la curva; `distance`, de 0 a 1, es dónde se queda. */
+export function CurveBall({
+  path,
+  radius = 5,
+  distance = 1,
+}: {
+  path: string;
+  radius?: number;
+  distance?: number;
+}) {
+  return (
+    <circle
+      r={radius}
+      className="curve-ball"
+      style={{
+        offsetPath: `path('${path}')`,
+        offsetDistance: `${distance * 100}%`,
+      }}
+      fill="#fef08a"
+    />
+  );
+}
+
 interface FunctionCurveProps {
   width: number;
   /** Altura de la onda en su extremo derecho, por encima del eje. */
@@ -20,21 +58,8 @@ export function FunctionCurve({ width, amplitude }: FunctionCurveProps) {
 
   return (
     <>
-      <path
-        d={path}
-        pathLength={1}
-        className="curve-line"
-        fill="none"
-        stroke="#d99b26"
-        strokeWidth={2.5}
-        strokeLinejoin="round"
-      />
-      <circle
-        r={5}
-        className="curve-ball"
-        style={{ offsetPath: `path('${path}')` }}
-        fill="#fef08a"
-      />
+      <CurveLine path={path} />
+      <CurveBall path={path} />
     </>
   );
 }

@@ -301,7 +301,6 @@ input[type='range'].mr-dual-slider::-moz-range-thumb {
 
 .curve-ball {
   offset-rotate: 0deg;
-  offset-distance: 100%;
 }
 
 .splash .curve-line {
@@ -343,15 +342,24 @@ input[type='range'].mr-dual-slider::-moz-range-thumb {
   animation: rotatePhoneRoll 4.5s ease-in-out infinite;
 }
 
+/* Mapa de fases: al elegir otra, la bola rueda por la curva hasta ella */
+.level-map {
+  scrollbar-width: none;
+}
+
+.level-map .curve-ball {
+  transition: offset-distance 600ms ease-in-out;
+}
+
 /* Sin barra detrás, la sombra lo separa de los fondos claros */
-.home-score {
+.over-image {
   text-shadow:
     0 1px 2px #000000,
     0 0 8px #000000;
 }
 
 /* El texto con degradado es transparente: su sombra taparía el relleno */
-.home-score .arcade-score {
+.over-image .arcade-score {
   text-shadow: none;
 }
 
@@ -443,6 +451,9 @@ input[type='range'].mr-dual-slider::-moz-range-thumb {
   .rotate-phone .curve-line,
   .rotate-phone .curve-ball {
     animation: none;
+  }
+  .level-map .curve-ball {
+    transition: none;
   }
 }
 

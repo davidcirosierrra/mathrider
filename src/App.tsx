@@ -8,12 +8,12 @@ import {
   LaunchReadout,
   PhysicsReadout,
 } from './components/hud/EditReadout';
-import { LevelModal } from './components/hud/LevelModal';
 import { PiecewiseBackdropFormula } from './components/hud/PiecewiseBackdropFormula';
 import { ResultOverlay } from './components/hud/ResultOverlay';
 import { TopBar } from './components/hud/TopBar';
 import { TutorialHint } from './components/hud/TutorialHint';
 import { HomeScreen } from './components/screens/HomeScreen';
+import { LevelMap } from './components/screens/LevelMap';
 import { RotateScreen } from './components/screens/RotateScreen';
 import { SplashScreen } from './components/screens/SplashScreen';
 import { usePortraitLock } from './hooks/usePortraitLock';
@@ -37,6 +37,7 @@ async function preloadGameScene() {
 
 export function App() {
   const screen = useGameStore((s) => s.screen);
+  const isMapOpen = useGameStore((s) => s.levelSelectorOpen);
   const isShort = useShortScreen();
   const isPortrait = usePortraitLock();
 
@@ -71,9 +72,9 @@ export function App() {
             </>
           )}
           <ResultOverlay />
-          <LevelModal />
         </main>
       )}
+      {isMapOpen && <LevelMap />}
     </>
   );
 }

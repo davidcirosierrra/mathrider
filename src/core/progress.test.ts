@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { LEVELS } from './levels';
 import {
+  findPendingLevel,
   getTotalScore,
   mergeRecord,
   migrateProgressV1,
@@ -52,5 +53,22 @@ describe('progress', () => {
       })
     ).toEqual({ ok: { time: 1, stars: 1, score: 1 } });
     expect(migrateProgressV1('roto', LEVELS)).toEqual({});
+  });
+});
+
+describe('findPendingLevel', () => {
+  const record = { time: 5, stars: 1, score: 1000 };
+
+  it('returns the first level not beaten yet', () => {
+    const [first, second] = LEVELS;
+    expect(findPendingLevel({}, LEVELS)).toBe(0);
+    expect(
+      findPendingLevel({ [first!.id]: record, [second!.id]: record }, LEVELS)
+    ).toBe(2);
+  });
+
+  it('returns nothing when every level is beaten', () => {
+    const all = Object.fromEntries(LEVELS.map(({ id }) => [id, record]));
+    expect(findPendingLevel(all, LEVELS)).toBeUndefined();
   });
 });

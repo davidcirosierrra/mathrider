@@ -109,3 +109,38 @@ test('en vertical pide girar y la splash espera', async ({ page }) => {
   await expect(page.getByText('UNA AVENTURA MATEMÁTICA')).toBeVisible();
   await expect(start).toBeVisible();
 });
+
+test('el mapa enseña todas las fases y vuelve a donde estabas', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'mathrider_progress_v2',
+      JSON.stringify({ 'sine-1': { time: 5, stars: 2, score: 2000 } })
+    );
+  });
+  const map = page.getByRole('dialog', { name: 'Mapa de expedición' });
+  const start = page.getByRole('button', { name: 'Comenzar expedición' });
+  const levels = map.getByRole('button', { name: /^Fase \d+:/ });
+
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Seleccionar fase' }).click();
+  await expect(levels).toHaveCount(10);
+  for (const level of await levels.all()) {
+    await expect(level).toBeInViewport({ ratio: 1 });
+  }
+  // La primera sin superar ya viene elegida
+  await expect(levels.nth(1)).toHaveAttribute('aria-pressed', 'true');
+
+  await map.getByRole('button', { name: 'Cerrar' }).click();
+  await expect(map).toHaveCount(0);
+  await expect(start).toBeVisible();
+
+  await page.getByRole('button', { name: 'Seleccionar fase' }).click();
+  await levels.nth(6).click();
+  await expect(map.getByText('El vuelo asintótico')).toBeVisible();
+  await map.getByRole('button', { name: 'Jugar' }).click();
+  await expect(map).toHaveCount(0);
+  await expect(page.locator('canvas')).toBeVisible();
+  await expect(page.getByText('07', { exact: false }).first()).toBeVisible();
+});

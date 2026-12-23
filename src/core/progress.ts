@@ -40,6 +40,15 @@ export function mergeRecord(
   };
 }
 
+/** Índice de la primera fase sin superar, si queda alguna. */
+export function findPendingLevel(
+  progress: Progress,
+  levels: LevelDef[]
+): number | undefined {
+  const index = levels.findIndex(({ id }) => !(id in progress));
+  return index === -1 ? undefined : index;
+}
+
 export function getTotalScore(progress: Progress): number {
   return Object.values(progress).reduce((sum, { score }) => sum + score, 0);
 }

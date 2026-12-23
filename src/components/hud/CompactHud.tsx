@@ -135,7 +135,7 @@ function GameMenu({ onClose }: { onClose: () => void }) {
         className="retro-box absolute top-1.5 left-[calc(6px+var(--safe-left))] flex max-h-[calc(100dvh-12px)] w-80 max-w-[calc(100vw-12px)] flex-col gap-2 overflow-y-auto p-2.5"
       >
         <div className="flex items-center justify-between gap-2">
-          <p className="min-w-0 truncate text-xs font-bold text-amber-200 uppercase">
+          <p className="min-w-0 text-xs font-bold text-amber-200 uppercase">
             FASE {String(level.number).padStart(2, '0')}/{LEVELS.length} ·{' '}
             <span className="text-amber-400">{level.name}</span>
           </p>

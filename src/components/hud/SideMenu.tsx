@@ -57,7 +57,7 @@ export function SideMenu({ item }: { item: EvaluatedSegment }) {
           </IconButton>
         ))}
         <IconButton
-          label="Ajustar con sliders"
+          label="Ajustar con deslizadores"
           isFloating
           isSelected={showSliders}
           isDisabled={!hasSliders}

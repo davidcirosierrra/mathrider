@@ -1,23 +1,25 @@
 import { useEffect, useState } from 'react';
-import { LEVELS, WORLD_ORDER, WORLDS } from '../../core/levels';
+import { LEVELS, WORLD_ORDER, type WorldId } from '../../core/levels';
 import { useGameStore } from '../../store/gameStore';
 import { formatRecordTime } from '../../utils/format';
 import { getTotalScore } from '../../core/progress';
 import { Button } from '../ui/Button';
 import { LevelsIcon, StartIcon } from '../ui/icons';
-
-const HOME_BACKGROUNDS = WORLD_ORDER.map((id) => WORLDS[id].background);
+import { WorldBackdrop } from '../ui/WorldBackdrop';
 
 export function HomeScreen() {
   const progress = useGameStore((s) => s.progress);
   const setScreen = useGameStore((s) => s.setScreen);
   const setLevelSelectorOpen = useGameStore((s) => s.setLevelSelectorOpen);
 
-  const [bgIndex, setBgIndex] = useState(0);
+  const [worldId, setWorldId] = useState<WorldId>('sine-temple');
 
   useEffect(() => {
     const interval = window.setInterval(() => {
-      setBgIndex((prev) => (prev + 1) % HOME_BACKGROUNDS.length);
+      setWorldId(
+        (id) =>
+          WORLD_ORDER[(WORLD_ORDER.indexOf(id) + 1) % WORLD_ORDER.length] ?? id
+      );
     }, 4500);
     return () => window.clearInterval(interval);
   }, []);
@@ -30,23 +32,10 @@ export function HomeScreen() {
 
   return (
     <div className="home-enter relative flex h-dvh w-full flex-col items-center justify-center overflow-hidden bg-[#120c08] text-[#f5e6c8]">
-      {/* Animated Temple Backgrounds Carousel */}
-      <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-        {HOME_BACKGROUNDS.map((src, idx) => (
-          <img
-            key={src}
-            src={src}
-            alt=""
-            className={`absolute inset-0 h-full w-full object-cover object-center transition-all duration-[2000ms] ease-in-out ${
-              idx === bgIndex ? 'scale-105 opacity-100' : 'scale-100 opacity-0'
-            }`}
-          />
-        ))}
-        <div className="home-veil absolute inset-0" />
-      </div>
+      <WorldBackdrop worldId={worldId} fadeMs={2000} />
 
       {/* Marcador, suelto sobre la imagen */}
-      <header className="home-score absolute inset-x-0 top-0 z-10 flex items-center justify-between py-2.5 pr-[calc(24px+var(--safe-right))] pl-[calc(24px+var(--safe-left))] text-xs font-bold tracking-wider uppercase">
+      <header className="over-image absolute inset-x-0 top-0 z-10 flex items-center justify-between py-2.5 pr-[calc(24px+var(--safe-right))] pl-[calc(24px+var(--safe-left))] text-xs font-bold tracking-wider uppercase">
         <div className="flex items-center gap-6">
           <div>
             <span className="text-amber-300">PUNTUACIÓN </span>
@@ -88,10 +77,7 @@ export function HomeScreen() {
           <Button
             icon={LevelsIcon}
             size="lg"
-            onClick={() => {
-              setScreen('game');
-              setLevelSelectorOpen(true);
-            }}
+            onClick={() => setLevelSelectorOpen(true)}
           >
             Seleccionar fase
           </Button>
