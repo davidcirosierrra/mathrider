@@ -109,14 +109,14 @@ export function compileMathExpression(raw: string): MathCompileResult {
 
     const compiled = compile(normalized);
     // Smoke-test evaluation at x = 0 to catch arity/runtime issues early
-    const testVal = compiled.evaluate({ x: 0 });
+    const testVal: unknown = compiled.evaluate({ x: 0 });
     if (typeof testVal !== 'number') {
       return { ok: false, error: 'La ecuación debe devolver un número real.' };
     }
 
     const evaluate = (x: number): number => {
       try {
-        const result = compiled.evaluate({ x });
+        const result: unknown = compiled.evaluate({ x });
         if (typeof result !== 'number' || !Number.isFinite(result)) {
           return Number.NaN;
         }

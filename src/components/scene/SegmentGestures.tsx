@@ -103,8 +103,9 @@ interface Gesture {
 export function SegmentGestures() {
   const camera = useThree((s) => s.camera);
   const gl = useThree((s) => s.gl);
-  const connected = useThree((s) => s.events.connected) as
-    HTMLElement | undefined;
+  const connected = useThree(
+    (s) => s.events.connected as HTMLElement | undefined
+  );
 
   useEffect(() => {
     const element = connected ?? gl.domElement;

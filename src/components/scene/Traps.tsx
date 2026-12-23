@@ -209,7 +209,7 @@ function Sawblade({
   onHit: () => void;
 }) {
   const bladeRef = useRef<THREE.Group | null>(null);
-  const geometry = useMemo(createSawGeometry, []);
+  const geometry = useMemo(() => createSawGeometry(), []);
   useEffect(() => () => geometry.dispose(), [geometry]);
 
   useFrame((_, delta) => {
@@ -290,7 +290,7 @@ function BrokenWall({
   tex: TrapTextures;
   onHit: () => void;
 }) {
-  const geometry = useMemo(createBrokenWallGeometry, []);
+  const geometry = useMemo(() => createBrokenWallGeometry(), []);
   useEffect(() => () => geometry.dispose(), [geometry]);
 
   return (
@@ -337,7 +337,7 @@ function Guillotine({
   const segments = useGameStore((s) => s.segments);
   const bodyRef = useRef<RapierRigidBody | null>(null);
   const ropeRef = useRef<THREE.Mesh | null>(null);
-  const blade = useMemo(createBladeGeometry, []);
+  const blade = useMemo(() => createBladeGeometry(), []);
   const initialPosition = useMemo<[number, number, number]>(
     () => [obs.x, obs.y, 0],
     [obs.x, obs.y]
@@ -467,7 +467,7 @@ export function Traps({
   obstacles: ObstacleDef[];
   onHit: () => void;
 }) {
-  const tex = useMemo(createTrapTextures, []);
+  const tex = useMemo(() => createTrapTextures(), []);
   useEffect(
     () => () => Object.values(tex).forEach((texture) => texture.dispose()),
     [tex]

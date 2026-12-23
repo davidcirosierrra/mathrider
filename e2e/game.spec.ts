@@ -1,0 +1,62 @@
+import { expect, test, type Page } from '@playwright/test';
+
+/** Entra en la fase 1 con la mano del tutorial señalando ya el orbe. */
+async function openGame(page: Page) {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'mathrider_tutorial_v1',
+      JSON.stringify({ seen: ['height', 'shape'] })
+    );
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Comenzar expedición' }).click();
+  await expect(page.locator('canvas')).toBeVisible();
+  await expect(orb(page)).toBeAttached();
+}
+
+const orb = (page: Page) => page.locator('[data-tutorial-cue="launch"]');
+
+async function orbCentre(page: Page) {
+  const box = await orb(page).boundingBox();
+  if (!box) throw new Error('No se ve el orbe');
+  return { x: box.x, y: box.y };
+}
+
+/** Tira del orbe `dx`, `dy` píxeles y suelta. */
+async function pullOrb(page: Page, dx: number, dy: number) {
+  const { x, y } = await orbCentre(page);
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + dx, y + dy, { steps: 4 });
+  await page.mouse.up();
+}
+
+test('arranca sin errores y llega a la partida', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await openGame(page);
+  await expect(page.getByText('f(x) =').first()).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('cambia la función de un tramo y lo deshace', async ({ page }) => {
+  await openGame(page);
+  const sine = page.getByText(/^0\.8·sin\(0\.90/);
+  await expect(sine).toHaveCount(0);
+  await page.getByRole('button', { name: 'Seno', exact: true }).click();
+  await expect(sine.first()).toBeVisible();
+  await page.getByRole('button', { name: 'Deshacer' }).click();
+  await expect(sine).toHaveCount(0);
+});
+
+test('un tiro flojo termina en derrota y se puede reintentar', async ({
+  page,
+}) => {
+  await openGame(page);
+  await pullOrb(page, -30, 0);
+  await expect(page.getByText('¡DERROTA!')).toBeVisible({ timeout: 90_000 });
+  await page.getByRole('button', { name: 'Reintentar' }).click();
+  await expect(
+    page.getByRole('button', { name: 'Repetir el último tiro' })
+  ).toBeVisible();
+});
