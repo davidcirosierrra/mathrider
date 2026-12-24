@@ -13,6 +13,12 @@ import {
   type WorldId,
 } from '../../core/levels';
 import { loadMathEngine } from '../../core/mathEngine';
+import {
+  bounceVector,
+  gravityVector,
+  launchVector,
+  type RunPhysics,
+} from '../../core/physicsControls';
 import { evaluateSegments, formatSegmentFormula } from '../../core/piecewise';
 import { getTotalScore, type LevelRecord } from '../../core/progress';
 import { useAutoScroll } from '../../hooks/useAutoScroll';
@@ -24,7 +30,7 @@ import { Button, IconButton } from '../ui/Button';
 import { CurlyBrace } from '../ui/CurlyBrace';
 import { FunctionCurve } from '../ui/FunctionCurve';
 import { CloseIcon, HomeIcon, StarIcon } from '../ui/icons';
-import { LaunchFormula } from '../ui/LaunchFormula';
+import { VectorFormula } from '../ui/VectorFormula';
 import { WorldBackdrop } from '../ui/WorldBackdrop';
 
 const CURVE_MS = 2600;
@@ -171,11 +177,7 @@ function Stage({ level, record }: { level: LevelDef; record: LevelRecord }) {
           </div>
           <div className="flex flex-col gap-2 text-lg font-bold short:gap-1 short:text-base">
             <Formula record={record} />
-            {record.launch && (
-              <p className="text-cyan-200">
-                <LaunchFormula launch={record.launch} />
-              </p>
-            )}
+            {record.launch && <Vectors launch={record.launch} />}
           </div>
         </div>
       )}
@@ -199,6 +201,22 @@ function Formula({ record }: { record: LevelRecord }) {
         ))}
       </span>
     </div>
+  );
+}
+
+function Vectors({ launch }: { launch: RunPhysics }) {
+  return (
+    <p className="flex flex-wrap gap-x-5 short:gap-x-4">
+      <span className="text-cyan-200">
+        <VectorFormula name="v" vector={launchVector(launch)} />
+      </span>
+      <span className="text-orange-300">
+        <VectorFormula name="g" vector={gravityVector(launch.gravity)} />
+      </span>
+      <span className="text-cyan-200">
+        <VectorFormula name="r" vector={bounceVector(launch.restitution)} />
+      </span>
+    </p>
   );
 }
 

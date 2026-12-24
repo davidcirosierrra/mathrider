@@ -1,8 +1,13 @@
-import { pullToLaunch } from '../../core/physicsControls';
+import {
+  bounceVector,
+  gravityVector,
+  launchVector,
+  pullToLaunch,
+} from '../../core/physicsControls';
 import { formatShift, SEGMENT_META } from '../../core/piecewise';
 import { useEditFeedback } from '../../store/editFeedback';
 import { useGameStore } from '../../store/gameStore';
-import { LaunchFormula } from '../ui/LaunchFormula';
+import { VectorFormula } from '../ui/VectorFormula';
 
 const BOX =
   'hud-surface pointer-events-none fixed top-36 left-1/2 z-20 -translate-x-1/2 px-3 py-1 text-sm font-bold whitespace-nowrap short:top-2';
@@ -16,10 +21,7 @@ export function LaunchReadout() {
   return (
     <div className={`${BOX} text-cyan-200`}>
       {launch ? (
-        // El exponente es lo que hay que leer mientras se apunta
-        <span className="text-xl">
-          <LaunchFormula launch={launch} />
-        </span>
+        <VectorFormula isLarge name="v" vector={launchVector(launch)} />
       ) : (
         'Soltar = cancelar'
       )}
@@ -35,9 +37,11 @@ export function PhysicsReadout() {
 
   return (
     <div className={`${BOX} text-yellow-300`}>
-      {physics === 'gravity'
-        ? `g = ${value.toFixed(1)}`
-        : `Rebote ${value.toFixed(2)}`}
+      {physics === 'gravity' ? (
+        <VectorFormula isLarge name="g" vector={gravityVector(value)} />
+      ) : (
+        <VectorFormula isLarge name="r" vector={bounceVector(value)} />
+      )}
     </div>
   );
 }

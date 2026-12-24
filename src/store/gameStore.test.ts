@@ -103,7 +103,13 @@ describe('gameStore', () => {
     expect(win()?.isGameCompleted).toBe(true);
     expect(win()?.isGameCompleted).toBe(false);
     const { bridge, launch } = useGameStore.getState().progress['sine-2']!;
-    expect(launch).toEqual({ speed: LEVELS[1]!.initialSpeed, angle: 0 });
+    const { gravity, restitution } = LEVELS[1]!.defaultPhysics;
+    expect(launch).toEqual({
+      speed: LEVELS[1]!.initialSpeed,
+      angle: 0,
+      gravity,
+      restitution,
+    });
     expect(bridge).toHaveLength(LEVELS[1]!.segmentCount);
   });
 
