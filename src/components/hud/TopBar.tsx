@@ -1,34 +1,21 @@
 import { LEVELS } from '../../core/levels';
-import { TUTORIAL_LABELS } from '../../core/tutorial';
-import { useFullscreen } from '../../hooks/useFullscreen';
+import { useSettings } from '../../hooks/useSettings';
 import { useCurrentLevel, useGameStore } from '../../store/gameStore';
 import { formatRecordTime } from '../../utils/format';
-import { restartTutorial } from '../../store/tutorial';
 import { getTotalScore } from '../../core/progress';
 import { Button, IconButton } from '../ui/Button';
 import { RunTime } from './RunTime';
-import {
-  FullscreenIcon,
-  HelpIcon,
-  HomeIcon,
-  LevelsIcon,
-  SoundOffIcon,
-  SoundOnIcon,
-  StarIcon,
-  WindowIcon,
-} from '../ui/icons';
+import { HomeIcon, LevelsIcon, StarIcon } from '../ui/icons';
 
 export function TopBar() {
   const attempts = useGameStore((s) => s.attempts);
   const status = useGameStore((s) => s.status);
   const progress = useGameStore((s) => s.progress);
   const collectedRelics = useGameStore((s) => s.collectedRelics);
-  const audioEnabled = useGameStore((s) => s.audioEnabled);
-  const toggleAudio = useGameStore((s) => s.toggleAudio);
   const setScreen = useGameStore((s) => s.setScreen);
   const setLevelSelectorOpen = useGameStore((s) => s.setLevelSelectorOpen);
   const resetRun = useGameStore((s) => s.resetRun);
-  const fullscreen = useFullscreen();
+  const settings = useSettings();
 
   const level = useCurrentLevel();
   const bestTime = progress[level.id]?.time;
@@ -91,7 +78,7 @@ export function TopBar() {
           Fases
         </Button>
         <IconButton
-          label="Volver al inicio"
+          label="Inicio"
           size="sm"
           onClick={() => {
             resetRun();
@@ -100,33 +87,11 @@ export function TopBar() {
         >
           <HomeIcon />
         </IconButton>
-        <IconButton
-          label={TUTORIAL_LABELS.replay}
-          size="sm"
-          onClick={restartTutorial}
-        >
-          <HelpIcon />
-        </IconButton>
-        <IconButton
-          label={audioEnabled ? 'Silenciar audio' : 'Activar audio'}
-          size="sm"
-          onClick={toggleAudio}
-        >
-          {audioEnabled ? <SoundOnIcon /> : <SoundOffIcon />}
-        </IconButton>
-        {fullscreen.available && (
-          <IconButton
-            label={
-              fullscreen.isFullscreen
-                ? 'Salir de pantalla completa'
-                : 'Pantalla completa'
-            }
-            size="sm"
-            onClick={() => void fullscreen.toggle()}
-          >
-            {fullscreen.isFullscreen ? <WindowIcon /> : <FullscreenIcon />}
+        {settings.map(({ id, icon: SettingIcon, label, onClick }) => (
+          <IconButton key={id} label={label} size="sm" onClick={onClick}>
+            <SettingIcon />
           </IconButton>
-        )}
+        ))}
       </div>
     </header>
   );

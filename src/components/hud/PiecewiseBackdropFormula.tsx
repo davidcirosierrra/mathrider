@@ -49,10 +49,11 @@ export function PiecewiseBackdropFormula({
   const selectedSegmentIndex = useGameStore((s) => s.selectedSegmentIndex);
   const activeRunSegmentIndex = useGameStore((s) => s.activeRunSegmentIndex);
   const status = useGameStore((s) => s.status);
+  const isMenuOpen = useGameStore((s) => s.isMenuOpen);
   const edit = useEditFeedback((s) => s.edit);
 
-  // El resultado ya enseña la ecuación: detrás saldría repetida
-  if (status === 'won' || status === 'failed') return null;
+  // El resultado ya enseña la ecuación, y con el menú sobra
+  if (isMenuOpen || status === 'won' || status === 'failed') return null;
 
   const evaluated = evaluateSegments(segments);
 

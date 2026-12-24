@@ -5,7 +5,6 @@ import {
   SEGMENT_META,
 } from '../../core/piecewise';
 import { useCurrentLevel, useGameStore } from '../../store/gameStore';
-import { playClickSound } from '../../utils/sound';
 import { Button } from '../ui/Button';
 import { StopIcon, UndoIcon } from '../ui/icons';
 import { MiniFunctionPlot } from './MiniFunctionPlot';
@@ -43,21 +42,17 @@ export function BottomBar() {
 
             <div className="ml-1 flex items-center gap-1.5 border-l border-amber-800/70 pl-1.5">
               {segments.map((seg, idx) => (
-                <button
+                <Button
                   key={seg.id}
-                  type="button"
-                  aria-pressed={idx === selectedSegmentIndex}
-                  onClick={() => {
-                    playClickSound();
-                    selectSegment(idx);
-                  }}
-                  className="retro-btn h-8 cursor-pointer px-2.5 text-[11px] font-bold uppercase"
+                  size="sm"
+                  isSelected={idx === selectedSegmentIndex}
+                  onClick={() => selectSegment(idx)}
                 >
                   T{idx + 1}
                   <span className="ml-1 hidden text-[9px] font-normal text-amber-200/80 sm:inline">
                     {SEGMENT_META[seg.kind].shortLabel}
                   </span>
-                </button>
+                </Button>
               ))}
             </div>
           </div>

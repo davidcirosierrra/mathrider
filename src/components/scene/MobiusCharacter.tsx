@@ -11,6 +11,7 @@ import {
 } from '../../core/physicsControls';
 import { useCurrentLevel, useGameStore } from '../../store/gameStore';
 import { playLaunchSound } from '../../utils/sound';
+import { IconButton } from '../ui/Button';
 import { RetryIcon } from '../ui/icons';
 import { LaunchArrows } from './LaunchArrows';
 import { RunBall } from './RunBall';
@@ -220,6 +221,7 @@ function Aim() {
   const pull = useGameStore((s) => s.slingshotPull);
   const physicsOpen = useGameStore((s) => s.physicsOpen);
   const equationError = useGameStore((s) => s.equationError);
+  const isMenuOpen = useGameStore((s) => s.isMenuOpen);
   const lastSpeed = useGameStore((s) => s.initialSpeed);
   const lastAngle = useGameStore((s) => s.launchAngle);
   const startRun = useGameStore((s) => s.startRun);
@@ -247,21 +249,18 @@ function Aim() {
           angle={launch.angle}
         />
       )}
-      {canRetry && (
+      {canRetry && !isMenuOpen && (
         <Html position={[launchX, launchY + 1.55, 0]} center>
-          <button
-            type="button"
-            aria-label="Repetir el último tiro"
-            title="Repetir el último tiro"
-            onPointerDown={(e) => e.stopPropagation()}
-            onClick={() => {
-              playLaunchSound();
-              startRun();
-            }}
-            className="retro-btn is-floating flex h-10 w-10 cursor-pointer items-center justify-center"
-          >
-            <RetryIcon className="h-5 w-5" />
-          </button>
+          <div onPointerDown={(e) => e.stopPropagation()}>
+            <IconButton
+              label="Repetir el último tiro"
+              isFloating
+              playSound={playLaunchSound}
+              onClick={startRun}
+            >
+              <RetryIcon />
+            </IconButton>
+          </div>
         </Html>
       )}
     </>

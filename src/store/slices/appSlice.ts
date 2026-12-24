@@ -16,6 +16,9 @@ export interface AppSlice {
   audioEnabled: boolean;
   setScreen: (screen: AppScreen) => void;
   setLevelSelectorOpen: (open: boolean) => void;
+  /** Menú de la partida, en móvil. */
+  isMenuOpen: boolean;
+  setMenuOpen: (isOpen: boolean) => void;
   toggleAudio: () => void;
   selectLevel: (index: number) => void;
   nextLevel: () => void;
@@ -26,6 +29,8 @@ export const createAppSlice: StateCreator<GameState, [], [], AppSlice> = (
   get
 ) => ({
   screen: 'splash',
+  isMenuOpen: false,
+  setMenuOpen: (isOpen) => set({ isMenuOpen: isOpen }),
   currentLevelIndex: 0,
   levelSelectorOpen: false,
   audioEnabled: true,

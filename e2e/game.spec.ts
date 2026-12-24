@@ -140,7 +140,7 @@ test('el mapa enseña todas las fases y vuelve a donde estabas', async ({
   const levels = map.getByRole('button', { name: /^Fase \d+:/ });
 
   await page.goto('/');
-  await page.getByRole('button', { name: 'Seleccionar fase' }).click();
+  await page.getByRole('button', { name: 'Fases' }).click();
   await expect(levels).toHaveCount(10);
   for (const level of await levels.all()) {
     await expect(level).toBeInViewport({ ratio: 1 });
@@ -152,7 +152,7 @@ test('el mapa enseña todas las fases y vuelve a donde estabas', async ({
   await expect(map).toHaveCount(0);
   await expect(start).toBeVisible();
 
-  await page.getByRole('button', { name: 'Seleccionar fase' }).click();
+  await page.getByRole('button', { name: 'Fases' }).click();
   await levels.nth(6).click();
   await expect(map.getByText('El vuelo asintótico')).toBeVisible();
   await map.getByRole('button', { name: 'Jugar' }).click();
@@ -194,7 +194,7 @@ test('con todas las fases superadas se puede ver el final', async ({
     );
   }, bridge);
   await page.goto('/');
-  await page.getByRole('button', { name: 'Seleccionar fase' }).click();
+  await page.getByRole('button', { name: 'Fases' }).click();
   await page.getByRole('button', { name: 'Ver el final' }).click();
   await expect(page.getByText('¡Enhorabuena!')).toBeVisible();
   await expect(page.getByText('1.1·sin(0.50·x) + 1.5')).toHaveCount(10);
@@ -208,10 +208,36 @@ test('con todas las fases superadas se puede ver el final', async ({
 
   // Un toque lo acelera y sube solo hasta el fin
   await page.getByText('¡Enhorabuena!').click();
-  const home = page.getByRole('button', { name: 'Volver al inicio' });
+  const home = page.getByRole('button', { name: 'Inicio' });
   await expect(home).toBeInViewport({ timeout: 60_000 });
   await home.click();
   await expect(
     page.getByRole('button', { name: 'Comenzar expedición' })
   ).toBeVisible();
+});
+
+test('el menú del móvil tapa la partida y devuelve a ella', async ({ page }, {
+  project,
+}) => {
+  test.skip(project.name !== 'movil', 'En escritorio no hay menú');
+  await openGame(page);
+  const menu = page.getByRole('dialog', { name: 'Menú' });
+  const formula = page.getByText('x ∈ [').first();
+  await expect(formula).toBeVisible();
+
+  await page.getByRole('button', { name: 'Menú' }).click();
+  await expect(menu.getByText('El puente del seno')).toBeVisible();
+  await expect(formula).toHaveCount(0);
+  await menu.getByRole('button', { name: 'Quitar sonido' }).click();
+  await expect(
+    menu.getByRole('button', { name: 'Poner sonido' })
+  ).toBeVisible();
+  await menu.getByRole('button', { name: 'Seguir' }).click();
+  await expect(menu).toHaveCount(0);
+  await expect(formula).toBeVisible();
+
+  // Con el orbe rodando no se puede abrir
+  await pullOrb(page, -30, 0);
+  await expect(page.getByRole('button', { name: 'Parar' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Menú' })).toHaveCount(0);
 });

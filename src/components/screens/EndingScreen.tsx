@@ -21,7 +21,8 @@ import { playVictorySound } from '../../utils/sound';
 import { BridgeDrawing } from '../ui/BridgeDrawing';
 import { Button, IconButton } from '../ui/Button';
 import { FunctionCurve } from '../ui/FunctionCurve';
-import { CloseIcon, HomeIcon, StarIcon } from '../ui/icons';
+import { CloseIcon, HomeIcon } from '../ui/icons';
+import { Stars } from '../ui/Stars';
 import { PhysicsVectors } from '../ui/PhysicsVectors';
 import { PiecewiseFormula } from '../ui/PiecewiseFormula';
 import { WorldBackdrop } from '../ui/WorldBackdrop';
@@ -120,7 +121,7 @@ export function EndingScreen() {
             <Total label="Tiempo">{formatRecordTime(time)}</Total>
           </dl>
           <Button icon={HomeIcon} size="lg" isPrimary onClick={goHome}>
-            Volver al inicio
+            Inicio
           </Button>
         </footer>
       </div>
@@ -145,19 +146,7 @@ function Stage({ level, record }: { level: LevelDef; record: LevelRecord }) {
       </p>
       <h2 className="flex items-center gap-3 text-2xl font-bold text-amber-50 short:text-xl">
         {level.number}. {level.name}
-        <span className="flex gap-0.5" aria-label={`${record.stars} de 3`}>
-          {[1, 2, 3].map((star) => (
-            <StarIcon
-              key={star}
-              aria-hidden="true"
-              className={`h-4 w-4 ${
-                star <= record.stars
-                  ? 'fill-yellow-400 text-yellow-400'
-                  : 'fill-black/60 text-amber-600'
-              }`}
-            />
-          ))}
-        </span>
+        <Stars earned={record.stars} starClass="h-4 w-4" />
       </h2>
       {record.bridge.length > 0 && (
         <div className="flex w-full items-center justify-center gap-10 short:gap-6">

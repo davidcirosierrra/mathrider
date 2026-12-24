@@ -5,7 +5,9 @@ import { useCurrentLevel, useGameStore } from '../../store/gameStore';
 import type { WinSummary } from '../../store/slices/runSlice';
 import { formatRecordTime } from '../../utils/format';
 import { Button } from '../ui/Button';
-import { LevelsIcon, NextIcon, RetryIcon, StarIcon } from '../ui/icons';
+import { LevelsIcon, NextIcon, RetryIcon } from '../ui/icons';
+import { Actions, Overlay, OVERLAY_TITLE, Stat, Stats } from '../ui/Overlay';
+import { Stars } from '../ui/Stars';
 import { PhysicsVectors } from '../ui/PhysicsVectors';
 import { PiecewiseFormula } from '../ui/PiecewiseFormula';
 
@@ -33,8 +35,9 @@ function Defeat() {
 
   return (
     <Result
+      label="Derrota"
       isShaking
-      title={<h2 className={`defeat-title ${TITLE}`}>¡DERROTA!</h2>}
+      title={<h2 className={`defeat-title ${OVERLAY_TITLE}`}>¡DERROTA!</h2>}
       failedIndex={failedIndex}
       stats={
         <>
@@ -47,7 +50,7 @@ function Defeat() {
       }
     >
       <LevelsButton />
-      <Button icon={RetryIcon} isPrimary onClick={resetRun}>
+      <Button icon={RetryIcon} size="lg" isPrimary onClick={resetRun}>
         Reintentar
       </Button>
     </Result>
@@ -67,10 +70,11 @@ function Victory({ win }: { win: WinSummary }) {
 
   return (
     <Result
+      label="Fase completa"
       title={
         <>
-          <h2 className={`indy-title ${TITLE}`}>¡FASE COMPLETA!</h2>
-          <Stars earned={win.stars} />
+          <h2 className={`indy-title ${OVERLAY_TITLE}`}>¡FASE COMPLETA!</h2>
+          <Stars earned={win.stars} starClass="h-9 w-9 short:h-7 short:w-7" />
         </>
       }
       stats={
@@ -84,12 +88,13 @@ function Victory({ win }: { win: WinSummary }) {
         </>
       }
     >
-      <Button icon={RetryIcon} onClick={resetRun}>
-        Repetir
+      <Button icon={RetryIcon} size="lg" onClick={resetRun}>
+        Reintentar
       </Button>
       <LevelsButton />
       <Button
         icon={NextIcon}
+        size="lg"
         isPrimary
         isForward
         onClick={() => {
@@ -104,22 +109,20 @@ function Victory({ win }: { win: WinSummary }) {
   );
 }
 
-const TITLE =
-  'text-6xl leading-tight font-black uppercase italic short:text-4xl short:leading-tight';
-
-/** Lo común a ganar y perder: la jugada entera, suelta sobre la escena. */
+/** Lo común a ganar y perder: la jugada entera. */
 function Result({
+  label,
   title,
   stats,
   failedIndex,
-  isShaking = false,
+  isShaking,
   children,
 }: {
+  label: string;
   title: ReactNode;
   stats: ReactNode;
   failedIndex?: number | null;
   isShaking?: boolean;
-  /** Botones, fuera del scroll para que siempre se vean. */
   children: ReactNode;
 }) {
   const level = useCurrentLevel();
@@ -130,68 +133,31 @@ function Result({
   const restitution = useGameStore((s) => s.restitution);
 
   return (
-    <div className="veil home-enter fixed inset-0 z-40 pr-[calc(16px+var(--safe-right))] pl-[calc(16px+var(--safe-left))]">
-      <div
-        className={`over-image flex h-full flex-col items-center justify-center gap-7 py-4 short:gap-3 short:py-2 ${isShaking ? 'defeat-shake' : ''}`}
-      >
-        <div className="flex min-h-0 max-w-full flex-col items-center gap-6 overflow-y-auto p-1 short:gap-2.5">
-          <div className="text-center">
-            <div className="flex items-center justify-center gap-5 short:gap-4">
-              {title}
-            </div>
-            <p className="text-sm font-bold tracking-wider text-amber-300 uppercase short:text-xs">
-              Fase {String(level.number).padStart(2, '0')} · {level.name}
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-3 text-xl font-bold short:gap-1.5 short:text-base">
-            <PiecewiseFormula
-              bridge={segments}
-              failedIndex={failedIndex}
-              hasRanges
-            />
-            <PhysicsVectors launch={{ speed, angle, gravity, restitution }} />
-          </div>
-
-          <div className="flex flex-wrap items-baseline justify-center gap-x-7 text-xs font-bold tracking-wider uppercase short:gap-x-5">
-            {stats}
-          </div>
-        </div>
-
-        <div className="flex shrink-0 justify-center gap-2.5">{children}</div>
-      </div>
-    </div>
-  );
-}
-
-function Stat({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <p>
-      <span className="text-amber-300">{label} </span>
-      <span className="arcade-score text-2xl short:text-xl">{children}</span>
-    </p>
-  );
-}
-
-function Stars({ earned }: { earned: number }) {
-  return (
-    <div
-      className="flex gap-1"
-      role="img"
-      aria-label={`${earned} de 3 estrellas`}
+    <Overlay
+      label={label}
+      isShaking={isShaking}
+      actions={<Actions>{children}</Actions>}
     >
-      {[1, 2, 3].map((star) => (
-        <StarIcon
-          key={star}
-          aria-hidden="true"
-          className={`h-9 w-9 drop-shadow-[0_2px_2px_#000] short:h-7 short:w-7 ${
-            star <= earned
-              ? 'fill-yellow-400 text-yellow-400'
-              : 'fill-black/60 text-amber-700'
-          }`}
+      <div className="text-center">
+        <div className="flex items-center justify-center gap-5 short:gap-4">
+          {title}
+        </div>
+        <p className="text-sm font-bold tracking-wider text-amber-300 uppercase short:text-xs">
+          Fase {String(level.number).padStart(2, '0')} · {level.name}
+        </p>
+      </div>
+
+      <div className="flex flex-col gap-3 text-xl font-bold short:gap-1.5 short:text-base">
+        <PiecewiseFormula
+          bridge={segments}
+          failedIndex={failedIndex}
+          hasRanges
         />
-      ))}
-    </div>
+        <PhysicsVectors launch={{ speed, angle, gravity, restitution }} />
+      </div>
+
+      <Stats>{stats}</Stats>
+    </Overlay>
   );
 }
 
@@ -201,6 +167,7 @@ function LevelsButton() {
   return (
     <Button
       icon={LevelsIcon}
+      size="lg"
       onClick={() => {
         resetRun();
         setLevelSelectorOpen(true);

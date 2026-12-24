@@ -8,6 +8,7 @@ import {
   LaunchReadout,
   PhysicsReadout,
 } from './components/hud/EditReadout';
+import { GameMenu } from './components/hud/GameMenu';
 import { PiecewiseBackdropFormula } from './components/hud/PiecewiseBackdropFormula';
 import { ResultOverlay } from './components/hud/ResultOverlay';
 import { TopBar } from './components/hud/TopBar';
@@ -42,6 +43,7 @@ export function App() {
   const hasResult = useGameStore(
     ({ status }) => status === 'won' || status === 'failed'
   );
+  const isMenuOpen = useGameStore((s) => s.isMenuOpen);
   const isShort = useShortScreen();
   const isPortrait = usePortraitLock();
 
@@ -62,7 +64,7 @@ export function App() {
           <Suspense fallback={<TempleBackdrop />}>
             <GameScene />
           </Suspense>
-          {!hasResult && (
+          {!hasResult && !isMenuOpen && (
             <>
               <CameraDial />
               <EditReadout />
@@ -80,6 +82,7 @@ export function App() {
               )}
             </>
           )}
+          {isMenuOpen && <GameMenu />}
           <ResultOverlay />
         </main>
       )}

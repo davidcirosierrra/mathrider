@@ -10,7 +10,7 @@ import {
 } from '../../core/piecewise';
 import { useCurrentLevel, useGameStore } from '../../store/gameStore';
 import { getSegmentLimits } from '../../store/slices/bridgeSlice';
-import { playClickSound } from '../../utils/sound';
+import { Button } from '../ui/Button';
 import { KindIcon } from './KindIcon';
 
 function CompactSlider({
@@ -134,24 +134,19 @@ export function KindButtons({
 
   return (
     <div className={`flex items-center gap-1.5 ${className}`}>
-      {allowedKinds.map((kind) => {
-        const active = item.segment.kind === kind;
-        return (
-          <button
-            key={kind}
-            type="button"
-            aria-pressed={active}
-            onClick={() => {
-              playClickSound();
-              setSegmentKind(item.index, kind);
-            }}
-            className="retro-btn flex h-8 shrink-0 cursor-pointer items-center gap-1.5 px-2 text-[11px] font-bold uppercase [&>svg]:h-4 [&>svg]:w-4"
-          >
+      {allowedKinds.map((kind) => (
+        <Button
+          key={kind}
+          size="sm"
+          isSelected={item.segment.kind === kind}
+          onClick={() => setSegmentKind(item.index, kind)}
+        >
+          <span className="flex items-center gap-1.5 [&>svg]:h-4 [&>svg]:w-4">
             <KindIcon kind={kind} />
             {SEGMENT_META[kind].label}
-          </button>
-        );
-      })}
+          </span>
+        </Button>
+      ))}
     </div>
   );
 }

@@ -79,7 +79,7 @@ export function HomeScreen() {
             size="lg"
             onClick={() => setLevelSelectorOpen(true)}
           >
-            Seleccionar fase
+            Fases
           </Button>
         </div>
       </main>
