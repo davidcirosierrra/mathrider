@@ -30,13 +30,19 @@ describe('tutorial store', () => {
 
   it('waits for the finger to lift before moving on', () => {
     setTouching(true);
-    useGameStore.getState().setSegmentParam(0, 'y0', 3);
+    useGameStore.getState().setSegmentHeight(0, 3);
     vi.advanceTimersByTime(5000);
     expect(lesson()).toBe('height');
     setTouching(false);
     vi.advanceTimersByTime(1000);
     expect(lesson()).toBe('shape');
     expect(useTutorial.getState().handHidden).toBe(false);
+  });
+
+  it('does not take turning a ramp for raising it', () => {
+    useGameStore.getState().setSegmentShape(0, 'a', 0.5);
+    vi.advanceTimersByTime(1000);
+    expect(useTutorial.getState().seen).toEqual(['shape']);
   });
 
   it('brings the hand back 3 s after an idle touch', () => {
@@ -66,7 +72,7 @@ describe('tutorial store', () => {
   });
 
   it('does not count undo or a new level as practice', () => {
-    useGameStore.getState().setSegmentParam(0, 'y0', 3);
+    useGameStore.getState().setSegmentHeight(0, 3);
     vi.advanceTimersByTime(1000);
     restartTutorial();
     useGameStore.getState().undoSegments();

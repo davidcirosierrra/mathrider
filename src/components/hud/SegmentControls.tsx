@@ -5,6 +5,7 @@ import {
   getOrigin,
   getShiftLimit,
   HEIGHT_SLIDER,
+  recentre,
   SEGMENT_META,
   type EvaluatedSegment,
 } from '../../core/piecewise';
@@ -192,7 +193,8 @@ export function SegmentSliders({
   isVertical?: boolean;
 }) {
   const segments = useGameStore((s) => s.segments);
-  const setSegmentParam = useGameStore((s) => s.setSegmentParam);
+  const setSegmentHeight = useGameStore((s) => s.setSegmentHeight);
+  const setSegmentShape = useGameStore((s) => s.setSegmentShape);
   const setSegmentBounds = useGameStore((s) => s.setSegmentBounds);
   const setSegmentOrigin = useGameStore((s) => s.setSegmentOrigin);
 
@@ -203,6 +205,8 @@ export function SegmentSliders({
   const sliders = item.needsAnchorSlider
     ? [HEIGHT_SLIDER, ...SEGMENT_META[segment.kind].sliders]
     : SEGMENT_META[segment.kind].sliders;
+  // La forma se edita desde el centro, y así se enseña
+  const centred = recentre(segment);
 
   return (
     <div
@@ -216,12 +220,16 @@ export function SegmentSliders({
         <CompactSlider
           key={spec.key}
           label={spec.label}
-          value={segment[spec.key]}
+          value={spec.key === 'y0' ? segment.y0 : centred[spec.key]}
           min={spec.min}
           max={spec.max}
           step={spec.step}
           decimals={spec.decimals}
-          onChange={(v) => setSegmentParam(index, spec.key, v)}
+          onChange={(v) =>
+            spec.key === 'y0'
+              ? setSegmentHeight(index, v)
+              : setSegmentShape(index, spec.key, v)
+          }
         />
       ))}
       {canShift(item) && (

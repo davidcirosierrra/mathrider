@@ -143,10 +143,13 @@ export function practicedLessons(
       practiced.add('kind');
       return;
     }
-    if (old.y0 !== seg.y0) practiced.add('height');
+    // Cambiar la forma recoloca también x0, y0 y, en la parábola, b
     if (old.a !== seg.a) practiced.add('shape');
-    if (getOrigin(old) !== getOrigin(seg)) practiced.add('shift');
-    if (old.b !== seg.b) practiced.add('second');
+    else if (old.b !== seg.b) practiced.add('second');
+    else {
+      if (old.y0 !== seg.y0) practiced.add('height');
+      if (getOrigin(old) !== getOrigin(seg)) practiced.add('shift');
+    }
     const startMoved = old.xStart !== seg.xStart;
     const endMoved = old.xEnd !== seg.xEnd;
     if (startMoved || endMoved) {

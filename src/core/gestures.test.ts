@@ -85,6 +85,9 @@ describe('segment gestures', () => {
   it('follows the finger angle on lines and flips waves through zero', () => {
     expect(rotateShape(segment('line', 0), Math.PI / 6)).toBeCloseTo(0.58, 2);
     expect(rotateShape(segment('line', 0), Math.PI)).toBe(1.2);
+    // La parábola se inclina, como la recta
+    const flat = { ...segment('parabola', 0.1), b: 0 };
+    expect(rotateShape(flat, Math.PI / 6)).toBeCloseTo(0.58, 2);
     expect(rotateShape(segment('sin', 0.5), -0.8)).toBeLessThan(0);
     expect(rotateShape(segment('gap', 0), 1)).toBeNull();
     expect(rotateShape(segment('custom', 0), 1)).toBeNull();

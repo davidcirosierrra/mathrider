@@ -5,6 +5,7 @@ import {
   MOUSE_SLOP,
   pinchRange,
   rotateShape,
+  rotationKey,
   slideParam,
   stretchShape,
   TOUCH_SLOP,
@@ -27,7 +28,6 @@ import {
   getRingBase,
   getWeightAnchor,
 } from './launchPad';
-import { clamp } from './math';
 import {
   bounceToRestitution,
   hasPhysicsControls,
@@ -36,9 +36,11 @@ import {
   weightDropToGravity,
 } from './physicsControls';
 import {
-  nextKind,
+  clampFrom,
   getOrigin,
   HEIGHT_SLIDER,
+  nextKind,
+  recentre,
   type SegmentDef,
   type SegmentKind,
 } from './piecewise';
@@ -65,10 +67,13 @@ export interface GestureGame extends GestureScene {
   beginSegmentGesture: () => void;
   endSegmentGesture: () => void;
   setSegmentKind: (index: number, kind: SegmentKind) => void;
-  setSegmentParam: (
+  setSegmentHeight: (index: number, value: number) => void;
+  /** Con `from`, la forma se calcula desde ese tramo y no desde el actual. */
+  setSegmentShape: (
     index: number,
-    key: 'a' | 'b' | 'y0',
-    value: number
+    key: 'a' | 'b',
+    value: number,
+    from?: SegmentDef
   ) => void;
   setSegmentOrigin: (index: number, origin: number) => void;
   setSegmentBounds: (
@@ -272,10 +277,13 @@ export function createGestureController({
     const { index, segment, lateral } = g;
     const game = getGame();
     if (g.axis === 'height') {
-      const { min, max } = HEIGHT_SLIDER;
-      const y0 = clamp(segment.y0 + to.y - from.y, min, max);
+      const y0 = clampFrom(
+        segment.y0 + to.y - from.y,
+        segment.y0,
+        HEIGHT_SLIDER
+      );
       feedback.setEdit({ index, field: 'y0' });
-      game.setSegmentParam(index, 'y0', +y0.toFixed(2));
+      game.setSegmentHeight(index, +y0.toFixed(2));
       return;
     }
     const dx = to.x - from.x;
@@ -310,24 +318,29 @@ export function createGestureController({
 
     const from = midpoint(...g.fingers);
     const to = midpoint(...fingers);
-    const key = g.mode === 'second' ? 'b' : 'a';
+    // La inclinación de la parábola se mide en el centro, que es donde gira
+    const centred = recentre(segment);
+    let key: 'a' | 'b' = 'a';
     let value: number | null;
     switch (g.mode) {
       case 'rotate':
-        value = rotateShape(segment, g.angleDelta);
+        key = rotationKey(segment);
+        value = rotateShape(centred, g.angleDelta);
         break;
       case 'stretch':
-        value = stretchShape(segment, spread);
+        value = stretchShape(centred, spread);
         break;
       case 'shape':
-        value = slideParam(segment, 'a', from.y - to.y);
+        value = slideParam(centred, 'a', from.y - to.y);
         break;
       case 'second':
-        value = slideParam(segment, 'b', to.x - from.x);
+        key = 'b';
+        value = slideParam(centred, 'b', to.x - from.x);
     }
     if (value === null) return;
     feedback.setEdit({ index, field: key });
-    game.setSegmentParam(index, key, value);
+    // Desde el tramo de partida: deshacer el giro lo deja como estaba
+    game.setSegmentShape(index, key, value, segment);
   }
 
   /** Devuelve si el movimiento es de un gesto. */
@@ -454,8 +467,10 @@ export function createGestureController({
     const segment = game.segments[hit.index]!;
     game.selectSegment(hit.index);
     if (isShape) {
-      const a = rotateShape(segment, step * WHEEL_ANGLE);
-      if (a !== null) game.setSegmentParam(hit.index, 'a', a);
+      const value = rotateShape(recentre(segment), step * WHEEL_ANGLE);
+      if (value !== null) {
+        game.setSegmentShape(hit.index, rotationKey(segment), value);
+      }
     } else {
       game.setSegmentRange(
         hit.index,

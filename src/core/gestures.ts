@@ -1,5 +1,10 @@
 import { clamp } from './math';
-import { MIN_SEGMENT_WIDTH, SEGMENT_META, type SegmentDef } from './piecewise';
+import {
+  clampFrom,
+  MIN_SEGMENT_WIDTH,
+  SEGMENT_META,
+  type SegmentDef,
+} from './piecewise';
 
 export interface Point {
   x: number;
@@ -85,7 +90,7 @@ export function slideParam(
   const spec = findSpec(seg, key);
   if (!spec) return null;
   const raw = seg[key] + (px / FULL_TRAVEL) * (spec.max - spec.min);
-  return +clamp(raw, spec.min, spec.max).toFixed(2);
+  return +clampFrom(raw, seg[key], spec).toFixed(2);
 }
 
 /** Acentúa (px > 0) o aplana la forma sin cambiarle el signo. */
@@ -107,24 +112,28 @@ export function wrapAngle(angle: number): number {
   return Math.atan2(Math.sin(angle), Math.cos(angle));
 }
 
-/** New primary parameter after rotating, or null if the function has none. */
+/** Lo que cambia al girar: la inclinación si la tiene y, si no, la forma. */
+export function rotationKey({ kind }: SegmentDef): 'a' | 'b' {
+  return kind === 'parabola' ? 'b' : 'a';
+}
+
+/** Valor de `rotationKey` tras girar, o null si la función no tiene forma. */
 export function rotateShape(
   seg: SegmentDef,
   angleDelta: number
 ): number | null {
-  const spec = findSpec(seg, 'a');
+  const key = rotationKey(seg);
+  const spec = findSpec(seg, key);
   if (!spec) return null;
+  const current = seg[key];
 
-  const raw =
-    seg.kind === 'line'
-      ? Math.tan(
-          Math.max(
-            Math.atan(spec.min),
-            Math.min(Math.atan(spec.max), Math.atan(seg.a) + angleDelta)
-          )
-        )
-      : seg.a + (angleDelta / FULL_SWEEP) * (spec.max - spec.min);
-
+  if (seg.kind === 'line' || seg.kind === 'parabola') {
+    // Es una pendiente: sigue el ángulo de los dedos, sin pasar de la vertical
+    const limit = Math.PI / 2 - 0.01;
+    const angle = clamp(Math.atan(current) + angleDelta, -limit, limit);
+    return +clampFrom(Math.tan(angle), current, spec).toFixed(2);
+  }
+  const raw = current + (angleDelta / FULL_SWEEP) * (spec.max - spec.min);
   return +clamp(raw, spec.min, spec.max).toFixed(2);
 }
 

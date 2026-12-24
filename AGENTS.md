@@ -23,6 +23,7 @@ Lee antes el README: explica la arquitectura.
 
 - Se lanza tirando del orbe; no hay botón de ejecutar.
 - Un dedo edita el tramo; la cámara solo se mueve con el giroscopio (o el botón derecho).
+- Con dos dedos la forma cambia sin mover el centro del tramo (`reshape` en `core/piecewise.ts`); girar inclina rectas y parábolas.
 - El doble toque sobre un tramo cambia de función en círculo.
 - Sin imán en las uniones, y sin etiquetas, puntos ni flechas en los tramos.
 - Las ecuaciones de todos los tramos se ven siempre, en el mismo sitio; solo se ocultan bajo el resultado, que ya las enseña.

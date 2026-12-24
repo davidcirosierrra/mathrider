@@ -1,3 +1,4 @@
+import { clamp } from './math';
 import { compileMathExpression, isMathEngineReady } from './mathEngine';
 
 export type SegmentKind =
@@ -211,6 +212,15 @@ export const HEIGHT_SLIDER: SliderSpec = {
   decimals: 1,
 };
 
+/** Recorta al rango, sin tirar de un valor que ya estuviera fuera. */
+export function clampFrom(
+  value: number,
+  current: number,
+  { min, max }: Pick<SliderSpec, 'min' | 'max'>
+): number {
+  return clamp(value, Math.min(min, current), Math.max(max, current));
+}
+
 export interface EvaluatedSegment {
   segment: SegmentDef;
   index: number;
@@ -237,6 +247,53 @@ function evalLocalShape(seg: SegmentDef, u: number): number {
     case 'custom':
       return 0;
   }
+}
+
+const getCentre = ({ xStart, xEnd }: SegmentDef) => (xStart + xEnd) / 2;
+
+/**
+ * La misma curva, con la recta o la parábola escrita desde el centro del
+ * tramo. Las demás no se pueden escribir así sin cambiar de forma.
+ */
+export function recentre(seg: SegmentDef): SegmentDef {
+  if (seg.kind !== 'line' && seg.kind !== 'parabola') return seg;
+  const x0 = getCentre(seg);
+  const u = x0 - seg.x0;
+  return {
+    ...seg,
+    x0,
+    y0: seg.y0 + evalLocalShape(seg, u),
+    b: seg.kind === 'parabola' ? seg.b + 2 * seg.a * u : seg.b,
+  };
+}
+
+/**
+ * Cambia la forma sin que el centro del tramo cambie de altura, salvo que la
+ * altura llegue a su tope. En la parábola, `b` es la inclinación en el centro.
+ */
+export function reshape(
+  seg: SegmentDef,
+  key: 'a' | 'b',
+  value: number,
+  shiftLimit = Infinity
+): SegmentDef {
+  const base = recentre(seg);
+  if (base[key] === value) return seg;
+  const next = { ...base, [key]: value };
+  // Escritas desde el centro: ahí la forma vale 0 y la altura no depende de ella
+  if (seg.kind === 'line' || seg.kind === 'parabola') return next;
+
+  const centre = getCentre(seg);
+  if (key === 'b' && (seg.kind === 'sin' || seg.kind === 'cos')) {
+    // Misma fase en el centro: la onda se estira hacia los dos lados
+    const phase = seg.b * (centre - seg.x0);
+    const turns = Math.round(phase / (2 * Math.PI));
+    const x0 = centre - (phase - turns * 2 * Math.PI) / value;
+    next.x0 = clamp(x0, -shiftLimit, shiftLimit);
+  }
+  const height = seg.y0 + evalLocalShape(seg, centre - seg.x0);
+  const y0 = height - evalLocalShape(next, centre - next.x0);
+  return { ...next, y0: clampFrom(y0, seg.y0, HEIGHT_SLIDER) };
 }
 
 /** Una función Libre que no existe en ningún punto de su tramo. */

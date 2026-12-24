@@ -7,6 +7,7 @@ import type { Point } from '../core/gestures';
 import { getLaunchX, getLaunchY, getWeightAnchor } from '../core/launchPad';
 import { getLevelByIndex } from '../core/levels';
 import { gravityToWeightDrop } from '../core/physicsControls';
+import { evaluateSegments } from '../core/piecewise';
 import { useGameStore } from './gameStore';
 
 /** Cámara de juguete: 50 px por unidad, sin perspectiva. */
@@ -137,6 +138,41 @@ describe('gestures', () => {
     expect(segment(1).a).toBeGreaterThan(a);
     drag([20, 0], [-20, 0]);
     expect(segment(1).xEnd - segment(1).xStart).toBeLessThan(xEnd - xStart);
+  });
+
+  it('turns a ramp around its centre and back to where it was', () => {
+    const { down, move, up } = setup();
+    game().setSegmentKind(1, 'line');
+    const edits = game().segmentHistory.length;
+    const heightAt = (x: number) =>
+      evaluateSegments(game().segments)[1]!.evaluate(x)!;
+    const { xStart, xEnd } = segment(1);
+    const centre = (xStart + xEnd) / 2;
+    const before = [xStart, centre, xEnd].map(heightAt);
+    const finger = (sign: number, angle: number) =>
+      offset(middle, sign * 60 * Math.cos(angle), -sign * 60 * Math.sin(angle));
+    const turn = (angle: number) => {
+      move(finger(-1, angle), 1);
+      move(finger(1, angle), 2);
+    };
+
+    down(finger(-1, 0), 1);
+    down(finger(1, 0), 2);
+    for (let k = 1; k <= 10; k++) turn(k * 0.05);
+    expect(heightAt(centre)).toBeCloseTo(before[1]!, 6);
+    expect(heightAt(xEnd)).toBeGreaterThan(before[2]! + 0.5);
+    expect(heightAt(xStart)).toBeLessThan(before[0]! - 0.5);
+
+    const turned = segment(1);
+    for (let k = 9; k >= 0; k--) turn(k * 0.05);
+    [xStart, centre, xEnd].forEach((x, i) =>
+      expect(heightAt(x)).toBeCloseTo(before[i]!, 6)
+    );
+    turn(0.5);
+    expect(segment(1)).toEqual(turned);
+    up(finger(-1, 0.5), 1);
+    up(finger(1, 0.5), 2);
+    expect(game().segmentHistory).toHaveLength(edits + 1);
   });
 
   it('pulls the orb to launch and does nothing if it is cancelled', () => {

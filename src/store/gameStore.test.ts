@@ -158,9 +158,9 @@ describe('gameStore', () => {
 
   it('remembers the shape of each function when cycling through kinds', () => {
     const store = useGameStore.getState();
-    store.setSegmentParam(0, 'a', 0.7);
+    store.setSegmentShape(0, 'a', 0.7);
     store.setSegmentKind(0, 'sin');
-    store.setSegmentParam(0, 'a', -2);
+    store.setSegmentShape(0, 'a', -2);
     store.setSegmentKind(0, 'line');
     expect(useGameStore.getState().segments[0]).toMatchObject({
       kind: 'line',
@@ -182,8 +182,8 @@ describe('gameStore', () => {
     expect(useGameStore.getState().segmentHistory).toHaveLength(0);
 
     store.beginSegmentGesture();
-    store.setSegmentParam(0, 'y0', 2.5);
-    store.setSegmentParam(0, 'y0', 3);
+    store.setSegmentHeight(0, 2.5);
+    store.setSegmentHeight(0, 3);
     store.endSegmentGesture();
     expect(useGameStore.getState().segmentHistory).toHaveLength(1);
 
