@@ -24,6 +24,7 @@ import { Button, IconButton } from '../ui/Button';
 import { CurlyBrace } from '../ui/CurlyBrace';
 import { FunctionCurve } from '../ui/FunctionCurve';
 import { CloseIcon, HomeIcon, StarIcon } from '../ui/icons';
+import { LaunchFormula } from '../ui/LaunchFormula';
 import { WorldBackdrop } from '../ui/WorldBackdrop';
 
 const CURVE_MS = 2600;
@@ -162,9 +163,20 @@ function Stage({ level, record }: { level: LevelDef; record: LevelRecord }) {
       {record.bridge.length > 0 && (
         <div className="flex w-full items-center justify-center gap-10 short:gap-6">
           <div className="w-80 shrink-0 short:w-64">
-            <BridgeDrawing level={level} bridge={record.bridge} />
+            <BridgeDrawing
+              level={level}
+              bridge={record.bridge}
+              launch={record.launch}
+            />
           </div>
-          <Formula record={record} />
+          <div className="flex flex-col gap-2 text-lg font-bold short:gap-1 short:text-base">
+            <Formula record={record} />
+            {record.launch && (
+              <p className="text-cyan-200">
+                <LaunchFormula launch={record.launch} />
+              </p>
+            )}
+          </div>
         </div>
       )}
     </section>
@@ -174,7 +186,7 @@ function Stage({ level, record }: { level: LevelDef; record: LevelRecord }) {
 function Formula({ record }: { record: LevelRecord }) {
   return (
     <div
-      className="flex items-center gap-2 text-lg font-bold text-amber-100 italic short:text-base"
+      className="flex items-center gap-2 text-amber-100 italic"
       style={{ fontFamily: 'var(--font-math)' }}
     >
       <span className="shrink-0 text-amber-300">f(x) =</span>

@@ -1,19 +1,29 @@
+import { getLaunchX, getLaunchY } from '../../core/launchPad';
 import type { LevelDef } from '../../core/levels';
+import { launchVelocity, type LaunchSpec } from '../../core/physicsControls';
 import { evaluateSegments, type SegmentDef } from '../../core/piecewise';
 
 const WIDTH = 300;
 const HEIGHT = 130;
 const PAD = 14;
 const SAMPLES = 32;
+/** Largo de la flecha del tiro por cada m/s. */
+const ARROW_SCALE = 0.4;
+const ARROW_HEAD = 7;
 
-/** Dibujo del puente con el que se superó una fase, con sus reliquias. */
+/** Dibujo del puente con el que se superó una fase, con sus reliquias y su tiro. */
 export function BridgeDrawing({
   level,
   bridge,
+  launch,
 }: {
   level: LevelDef;
   bridge: SegmentDef[];
+  launch?: LaunchSpec;
 }) {
+  const start = { x: getLaunchX(level), y: getLaunchY(level) };
+  const [vx, vy] = launch ? launchVelocity(launch.speed, launch.angle) : [0, 0];
+  const tip = { x: start.x + vx * ARROW_SCALE, y: start.y + vy * ARROW_SCALE };
   const curves = evaluateSegments(bridge)
     .filter(({ segment }) => segment.kind !== 'gap')
     .map(({ segment: { id, xStart, xEnd }, evaluate }) => ({
@@ -27,6 +37,7 @@ export function BridgeDrawing({
   const all = [
     ...curves.flatMap(({ points }) => points),
     ...level.collectibles.map(([x, y]) => ({ x, y })),
+    ...(launch ? [start, tip] : []),
   ];
   const xs = all.map(({ x }) => x);
   const ys = all.map(({ y }) => y);
@@ -62,6 +73,20 @@ export function BridgeDrawing({
       {level.collectibles.map(([x, y]) => (
         <circle key={x} cx={toX(x)} cy={toY(y)} r={4.5} fill="#fef08a" />
       ))}
+      {launch && (
+        <g
+          transform={`translate(${toX(tip.x)} ${toY(tip.y)}) rotate(${(-Math.atan2(vy, vx) * 180) / Math.PI})`}
+          stroke="#67e8f9"
+          strokeWidth={2.5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          fill="none"
+        >
+          <path
+            d={`M${-Math.hypot(vx, vy) * ARROW_SCALE * scale} 0H0M${-ARROW_HEAD} ${-ARROW_HEAD * 0.6}L0 0L${-ARROW_HEAD} ${ARROW_HEAD * 0.6}`}
+          />
+        </g>
+      )}
     </svg>
   );
 }

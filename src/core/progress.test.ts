@@ -15,12 +15,39 @@ describe('progress', () => {
   });
 
   it('keeps the best of each value, and the bridge of the best score', () => {
-    const first = { time: 5, stars: 1, score: 1500, bridge: [] };
+    const launch = { speed: 6, angle: -0.1 };
+    const first = {
+      time: 5,
+      stars: 1,
+      score: 1500,
+      bridge: [],
+      launch: { speed: 3, angle: 0 },
+    };
     const bridge = createSegmentsForLevel([-5, 5], 2, 2);
-    const slowerButFull = { time: 8, stars: 3, score: 2100, bridge };
-    const best = { time: 5, stars: 3, score: 2100, bridge };
+    const slowerButFull = { time: 8, stars: 3, score: 2100, bridge, launch };
+    const best = { time: 5, stars: 3, score: 2100, bridge, launch };
     expect(mergeRecord(first, slowerButFull)).toEqual(best);
     expect(mergeRecord(best, first)).toEqual(best);
+  });
+
+  it('fills in the shot of older records along with its bridge', () => {
+    const bridge = createSegmentsForLevel([-5, 5], 2, 2);
+    const old = parseProgress({ ok: { time: 4, stars: 3, score: 2300 } }).ok!;
+    expect(old.launch).toBeUndefined();
+    const launch = { speed: 6, angle: -0.1 };
+    const run = { time: 6, stars: 1, score: 1400, bridge, launch };
+    expect(mergeRecord(old, run)).toEqual({
+      time: 4,
+      stars: 3,
+      score: 2300,
+      bridge,
+      launch,
+    });
+    expect(parseProgress({ ok: run })).toEqual({ ok: run });
+    expect(
+      parseProgress({ ok: { ...run, launch: { speed: 'x', angle: 0 } } }).ok!
+        .launch
+    ).toBeUndefined();
   });
 
   it('reads back a saved bridge, whole or not at all', () => {

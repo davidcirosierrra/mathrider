@@ -4,6 +4,7 @@ import {
   bounceToRestitution,
   gravityToWeightDrop,
   launchArrows,
+  launchVector,
   launchVelocity,
   MAX_ARROWS,
   MAX_LAUNCH_ANGLE,
@@ -18,6 +19,16 @@ describe('physicsControls', () => {
   it('cancels the slingshot when released near Möbius or pulled forward', () => {
     expect(pullToLaunch(-0.1, 0)).toBeNull();
     expect(pullToLaunch(0.5, 0)).toBeNull();
+  });
+
+  it('writes the shot as a vector in exponential form', () => {
+    const at = (angle: number) => launchVector({ speed: 6.2, angle });
+    expect(at(0)).toEqual({ modulus: '7.6', exponent: '0i' });
+    // Redondeado a cero, tampoco lleva signo
+    expect(at(-0.01).exponent).toBe('0i');
+    expect(at(0.157).exponent).toBe('0.05πi');
+    expect(at(-0.157).exponent).toBe('−0.05πi');
+    expect(at(-9).exponent).toBe('−0.11πi');
   });
 
   it('maps backwards pull to speed and clamps launch angle to ±20 degrees', () => {
