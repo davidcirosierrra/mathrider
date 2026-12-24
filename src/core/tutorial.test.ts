@@ -68,9 +68,8 @@ describe('tutorial', () => {
     expect(lessonAt(5, beforePhysics)).toBe('gravity');
   });
 
-  it('explains zones and counted pieces where they first appear', () => {
-    expect(lessonAt(3, BASIC_LESSONS)).toBe('pieces');
-    const seen: LessonId[] = [...BASIC_LESSONS, 'pieces'];
+  it('explains zones where they first appear', () => {
+    const seen = BASIC_LESSONS;
     expect(lessonAt(5, seen, 0, { zones: ['sticky'] })).toBe('sticky');
     expect(lessonAt(7, seen, 0, { zones: ['boost'] })).toBe('boost');
     const untilGravity = ALL_LESSONS.filter(

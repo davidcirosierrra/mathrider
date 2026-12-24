@@ -3,8 +3,8 @@ import { getBridgeDomain } from '../../core/launchPad';
 import { getLevelByIndex, type LevelDef } from '../../core/levels';
 import { clamp } from '../../core/math';
 import { isMathEngineReady, loadMathEngine } from '../../core/mathEngine';
-import { placePiece } from '../../core/pieces';
 import {
+  changeKind,
   createSegmentsForLevel,
   evaluateSegments,
   getFirstSegmentError,
@@ -91,18 +91,9 @@ function editSegment(
   tag: string,
   edit: (seg: SegmentDef) => SegmentDef
 ): Partial<BridgeState> {
-  return commitEdit(
-    state,
-    state.segments.map((seg, i) => (i === index ? edit(seg) : seg)),
-    tag
+  const segments = state.segments.map((seg, i) =>
+    i === index ? edit(seg) : seg
   );
-}
-
-function commitEdit(
-  state: BridgeState,
-  segments: SegmentDef[],
-  tag: string
-): Partial<BridgeState> {
   const at = Date.now();
   const { lastEdit, gestureStart } = state;
   const isSameEdit =
@@ -139,12 +130,13 @@ export const createBridgeSlice =
       })),
 
     setSegmentKind: (index, kind) =>
-      set((state) => {
-        const { pieces } = getLevelByIndex(state.currentLevelIndex);
-        const segments = placePiece(pieces, state.segments, index, kind);
-        if (segments === state.segments) return state;
-        return commitEdit(state, segments, `kind-${index}-${kind}`);
-      }),
+      set((state) =>
+        state.segments[index]?.kind === kind
+          ? state
+          : editSegment(state, index, `kind-${index}-${kind}`, (seg) =>
+              changeKind(seg, kind)
+            )
+      ),
 
     setSegmentParam: (index, key, value) =>
       set((state) =>
@@ -201,8 +193,8 @@ export const createBridgeSlice =
       ),
 
     prepareCustomKind: async () => {
-      const { pieces } = getLevelByIndex(get().currentLevelIndex);
-      if (isMathEngineReady() || !pieces.custom) return;
+      const { allowedKinds } = getLevelByIndex(get().currentLevelIndex);
+      if (isMathEngineReady() || !allowedKinds.includes('custom')) return;
       await loadMathEngine();
       // Lista nueva con los mismos tramos: obliga a volver a evaluarlos
       set(({ segments }) => {

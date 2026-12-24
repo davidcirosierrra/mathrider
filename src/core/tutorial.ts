@@ -20,7 +20,6 @@ export type LessonId =
   | 'width'
   | 'gravity'
   | 'bounce'
-  | 'pieces'
   | 'sticky'
   | 'boost';
 
@@ -33,7 +32,6 @@ const LESSONS: { id: LessonId; fromLevel: number; zone?: ZoneKind }[] = [
   { id: 'shape', fromLevel: 1 },
   { id: 'launch', fromLevel: 1 },
   // Lo nuevo de la fase va antes que los gestos sueltos
-  { id: 'pieces', fromLevel: 3 },
   { id: 'sticky', fromLevel: 1, zone: 'sticky' },
   { id: 'boost', fromLevel: 1, zone: 'boost' },
   { id: 'retry', fromLevel: 1 },
@@ -51,7 +49,7 @@ const LESSONS: { id: LessonId; fromLevel: number; zone?: ZoneKind }[] = [
 const WITHOUT_SEGMENT: LessonId[] = ['launch', 'camera', 'gravity', 'bounce'];
 
 /** Solo se leen: no hay gesto que practicar ni que señalar. */
-export const READ_ONLY_LESSONS: LessonId[] = ['pieces', 'sticky', 'boost'];
+export const READ_ONLY_LESSONS: LessonId[] = ['sticky', 'boost'];
 
 export const ALL_LESSONS: LessonId[] = LESSONS.map((lesson) => lesson.id);
 
@@ -204,8 +202,6 @@ export function lessonText(
       return isRingOpen
         ? 'Sube el aro: más rebote'
         : 'Toca a Moebius: cambia su rebote';
-    case 'pieces':
-      return 'Funciones contadas: si no quedan, se cambian entre tramos';
     case 'sticky':
       return 'Resina: frena a Moebius y no lo deja saltar';
     case 'boost':

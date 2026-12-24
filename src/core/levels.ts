@@ -1,6 +1,5 @@
 import { clamp } from './math';
-import type { Pieces } from './pieces';
-import type { SegmentDef } from './piecewise';
+import type { SegmentDef, SegmentKind } from './piecewise';
 import type { ZoneDef } from './zones';
 
 export type WorldId =
@@ -49,8 +48,7 @@ export interface LevelDef {
   goalY: number;
   initialSpeed: number;
   segmentCount: number;
-  /** Funciones que da la fase, contadas. */
-  pieces: Pieces;
+  allowedKinds: SegmentKind[];
   zones?: ZoneDef[];
   isGravityLocked?: boolean;
   initialSegments?: Partial<
@@ -125,7 +123,7 @@ export const LEVELS: LevelDef[] = [
     goalY: 0.8,
     initialSpeed: 3.2,
     segmentCount: 2,
-    pieces: { line: 1, sin: 1 },
+    allowedKinds: ['line', 'sin'],
     initialSegments: [
       { kind: 'line', a: -0.15, y0: 2.0 },
       { kind: 'sin', a: 1.2, b: 0.57, y0: 0 },
@@ -152,7 +150,7 @@ export const LEVELS: LevelDef[] = [
     goalY: 0.6,
     initialSpeed: 3.6,
     segmentCount: 2,
-    pieces: { sin: 2 },
+    allowedKinds: ['line', 'sin'],
     initialSegments: [
       { kind: 'sin', a: 0.4, b: 0.5, y0: 2.1 },
       { kind: 'sin', a: 0.4, b: 0.5, y0: 1.2 },
@@ -169,7 +167,7 @@ export const LEVELS: LevelDef[] = [
     ],
   },
 
-  // Mundo 2: funciones contadas y pasos estrechos
+  // Mundo 2: pasos estrechos
   {
     id: 'fractal-1',
     number: 3,
@@ -182,7 +180,7 @@ export const LEVELS: LevelDef[] = [
     goalY: 0.9,
     initialSpeed: 3.8,
     segmentCount: 3,
-    pieces: { line: 1, sin: 1, cos: 1 },
+    allowedKinds: ['line', 'sin', 'cos', 'gap'],
     initialSegments: [{ kind: 'line' }, { kind: 'cos' }, { kind: 'sin' }],
     collectibles: [
       [-3.8, 1.5],
@@ -207,7 +205,7 @@ export const LEVELS: LevelDef[] = [
     goalY: 0.3,
     initialSpeed: 3.9,
     segmentCount: 3,
-    pieces: { sin: 1, cos: 1, line: 1, gap: 1 },
+    allowedKinds: ['line', 'sin', 'cos', 'gap'],
     initialSegments: [{ kind: 'sin' }, { kind: 'line' }, { kind: 'cos' }],
     collectibles: [
       [-4.2, 3.7],
@@ -234,7 +232,7 @@ export const LEVELS: LevelDef[] = [
     goalY: 0.8,
     initialSpeed: 4.1,
     segmentCount: 3,
-    pieces: { parabola: 2, line: 1 },
+    allowedKinds: ['line', 'sin', 'cos', 'parabola', 'gap'],
     initialSegments: [
       { kind: 'line' },
       { kind: 'parabola' },
@@ -264,7 +262,7 @@ export const LEVELS: LevelDef[] = [
     goalY: 1.7,
     initialSpeed: 4.5,
     segmentCount: 3,
-    pieces: { parabola: 1, sin: 1, line: 1 },
+    allowedKinds: ['line', 'sin', 'cos', 'parabola', 'gap'],
     initialSegments: [{ kind: 'parabola' }, { kind: 'line' }, { kind: 'sin' }],
     collectibles: [
       [-3.8, 1.5],
@@ -292,7 +290,7 @@ export const LEVELS: LevelDef[] = [
     goalY: 5.0,
     initialSpeed: 4.2,
     segmentCount: 4,
-    pieces: { tanh: 2, line: 1, sin: 1 },
+    allowedKinds: ['line', 'sin', 'cos', 'parabola', 'tanh', 'gap'],
     initialSegments: [
       { kind: 'line' },
       { kind: 'tanh' },
@@ -324,7 +322,7 @@ export const LEVELS: LevelDef[] = [
     goalY: 5.6,
     initialSpeed: 4.4,
     segmentCount: 4,
-    pieces: { sin: 2, tanh: 1, parabola: 1 },
+    allowedKinds: ['line', 'sin', 'cos', 'parabola', 'tanh', 'gap'],
     initialSegments: [
       { kind: 'sin' },
       { kind: 'sin' },
@@ -359,7 +357,7 @@ export const LEVELS: LevelDef[] = [
     goalY: 3.6,
     initialSpeed: 4.6,
     segmentCount: 4,
-    pieces: { parabola: 1, sin: 1, tanh: 1, line: 1, custom: 1 },
+    allowedKinds: ['line', 'sin', 'cos', 'parabola', 'tanh', 'gap', 'custom'],
     initialSegments: [
       { kind: 'line' },
       { kind: 'parabola' },
@@ -395,7 +393,7 @@ export const LEVELS: LevelDef[] = [
     goalY: 6.6,
     initialSpeed: 4.9,
     segmentCount: 4,
-    pieces: { sin: 1, tanh: 1, parabola: 1, cos: 1, custom: 1 },
+    allowedKinds: ['line', 'sin', 'cos', 'parabola', 'tanh', 'gap', 'custom'],
     initialSegments: [
       { kind: 'cos' },
       { kind: 'sin' },

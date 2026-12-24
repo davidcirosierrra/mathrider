@@ -35,8 +35,8 @@ import {
   pullToLaunch,
   weightDropToGravity,
 } from './physicsControls';
-import { nextPiece } from './pieces';
 import {
+  nextKind,
   getOrigin,
   HEIGHT_SLIDER,
   type SegmentDef,
@@ -391,7 +391,7 @@ export function createGestureController({
     lastTap = isDouble ? null : { index, at, p };
     if (!isDouble) return false;
     const { level, segments, setSegmentKind } = getGame();
-    setSegmentKind(index, nextPiece(level.pieces, segments[index]!.kind));
+    setSegmentKind(index, nextKind(level.allowedKinds, segments[index]!.kind));
     return true;
   }
 

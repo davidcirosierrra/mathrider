@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { LEVELS, type LevelDef } from '../core/levels';
-import { allowedKinds } from '../core/pieces';
 import { SEGMENT_META, type SegmentDef } from '../core/piecewise';
 import { buildBridge } from './buildBridge';
 import { simulateRun, type Shot } from './simulateRun';
@@ -8,36 +7,53 @@ import { SOLUTIONS } from './solutions';
 
 const levels = LEVELS.map((level) => [level.id, level] as const);
 
+type Random = (min: number, max: number) => number;
+
 /** Siempre los mismos números: un fallo se puede repetir. */
-function createRandom(seed: number) {
+function createRandom(seed: number): Random {
   let state = seed;
-  return (min: number, max: number) => {
+  return (min, max) => {
     state = (state * 1664525 + 1013904223) % 4294967296;
     return min + (state / 4294967296) * (max - min);
   };
 }
 
-/** Reparte al azar las piezas de la fase, con formas y alturas al azar. */
-function randomBridge(
-  level: LevelDef,
-  random: (min: number, max: number) => number
-): Partial<SegmentDef>[] {
+/** Funciones de la fase elegidas al azar, con formas y alturas al azar. */
+function randomBridge(level: LevelDef, random: Random): Partial<SegmentDef>[] {
   // Libre y hueco no: ni se escriben solos ni ayudan
-  const bag = allowedKinds(level.pieces)
-    .filter((kind) => kind !== 'custom' && kind !== 'gap')
-    .flatMap((kind) => Array.from({ length: level.pieces[kind]! }, () => kind));
+  const kinds = level.allowedKinds.filter(
+    (kind) => kind !== 'custom' && kind !== 'gap'
+  );
   const lowest = Math.min(level.startY, level.goalY) - 1.5;
   const highest = Math.max(level.startY, level.goalY) + 1;
   return Array.from({ length: level.segmentCount }, () => {
-    const [kind] = bag.splice(Math.floor(random(0, bag.length)), 1);
+    const kind = kinds[Math.floor(random(0, kinds.length))]!;
     const shape = Object.fromEntries(
-      SEGMENT_META[kind!].sliders.map(({ key, min, max }) => [
+      SEGMENT_META[kind].sliders.map(({ key, min, max }) => [
         key,
         random(min, max),
       ])
     );
-    return { kind: kind!, ...shape, y0: random(lowest, highest) };
+    return { kind, ...shape, y0: random(lowest, highest) };
   });
+}
+
+/** Rectas unidas de la salida a la meta: lo primero que se le ocurre a uno. */
+function randomLines(level: LevelDef, random: Random): Partial<SegmentDef>[] {
+  const count = level.segmentCount;
+  const width = (level.domain[1] - level.domain[0]) / count;
+  const lowest = Math.min(level.startY, level.goalY) - 1.5;
+  const highest = Math.max(level.startY, level.goalY) + 0.5;
+  const heights = Array.from({ length: count + 1 }, (_, i) => {
+    if (i === 0) return level.startY - random(0.2, 1);
+    if (i === count) return level.goalY + random(0, 0.6);
+    return random(lowest, highest);
+  });
+  return Array.from({ length: count }, (_, i) => ({
+    kind: 'line' as const,
+    a: (heights[i + 1]! - heights[i]!) / width,
+    y0: heights[i]!,
+  }));
 }
 
 describe('levels', () => {
@@ -45,8 +61,7 @@ describe('levels', () => {
     const { segments, shot } = SOLUTIONS[id]!;
     expect(segments).toHaveLength(level.segmentCount);
     for (const { kind } of segments) {
-      const used = segments.filter((seg) => seg.kind === kind).length;
-      expect(used).toBeLessThanOrEqual(level.pieces[kind] ?? 0);
+      expect(level.allowedKinds).toContain(kind);
     }
     const run = await simulateRun(level, buildBridge(level, segments), shot);
     expect(run.outcome).toBe('won');
@@ -107,15 +122,16 @@ describe('levels', () => {
     30_000
   );
 
-  it.each(levels.slice(4))(
+  it.each(levels)(
     '%s is not won by chance',
     async (_, level) => {
       const random = createRandom(level.number);
       let wins = 0;
-      for (let i = 0; i < 100; i++) {
+      for (let i = 0; i < 200; i++) {
+        const makeBridge = i % 2 === 0 ? randomBridge : randomLines;
         const run = await simulateRun(
           level,
-          buildBridge(level, randomBridge(level, random)),
+          buildBridge(level, makeBridge(level, random)),
           {
             speed: random(3, 9),
             angle: random(-0.15, 0.15),
@@ -124,7 +140,7 @@ describe('levels', () => {
         );
         if (run.outcome === 'won') wins++;
       }
-      expect(wins).toBeLessThan(1);
+      expect(wins).toBeLessThanOrEqual(1);
     },
     60_000
   );

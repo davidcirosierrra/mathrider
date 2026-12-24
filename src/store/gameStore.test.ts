@@ -136,6 +136,19 @@ describe('gameStore', () => {
     expect(useGameStore.getState().segments[1]!.x0).toBe(9.5);
   });
 
+  it('changes only the edited segment, and lets functions repeat', () => {
+    const store = useGameStore.getState();
+    store.selectLevel(6);
+    const before = useGameStore.getState().segments;
+    for (const kind of ['tanh', 'sin', 'tanh'] as const) {
+      store.setSegmentKind(0, kind);
+      const after = useGameStore.getState().segments;
+      expect(after[0]!.kind).toBe(kind);
+      // Los mismos objetos, no solo iguales
+      after.slice(1).forEach((seg, i) => expect(seg).toBe(before[i + 1]));
+    }
+  });
+
   it('remembers the shape of each function when cycling through kinds', () => {
     const store = useGameStore.getState();
     store.setSegmentParam(0, 'a', 0.7);
