@@ -373,7 +373,8 @@ input[type='range'].mr-dual-slider::-moz-range-thumb {
 
 /* El texto con degradado es transparente: su sombra taparía el relleno */
 .over-image .arcade-score,
-.over-image .indy-title {
+.over-image .indy-title,
+.over-image .defeat-title {
   text-shadow: none;
 }
 

@@ -6,7 +6,8 @@ import type { WinSummary } from '../../store/slices/runSlice';
 import { formatRecordTime } from '../../utils/format';
 import { Button } from '../ui/Button';
 import { LevelsIcon, NextIcon, RetryIcon, StarIcon } from '../ui/icons';
-import { EquationBlock } from './EquationBlock';
+import { PhysicsVectors } from '../ui/PhysicsVectors';
+import { PiecewiseFormula } from '../ui/PiecewiseFormula';
 
 export function ResultOverlay() {
   const status = useGameStore((s) => s.status);
@@ -22,6 +23,7 @@ function Defeat() {
   const attempts = useGameStore((s) => s.attempts);
   const elapsedTime = useGameStore((s) => s.elapsedTime);
   const relics = useGameStore((s) => s.collectedRelics.filter(Boolean).length);
+  const failedIndex = useGameStore((s) => s.activeRunSegmentIndex);
   const resetRun = useGameStore((s) => s.resetRun);
 
   useEffect(() => {
@@ -30,42 +32,25 @@ function Defeat() {
   }, []);
 
   return (
-    <div className="fixed inset-0 z-40 flex items-center veil justify-center p-2 sm:p-4 short:p-2">
-      <div className="retro-box defeat-shake flex max-h-full w-full max-w-md flex-col p-3.5 text-center sm:p-6 short:max-w-lg short:p-3">
-        <div className="min-h-0 flex-1 overflow-y-auto">
-          <p className="text-[10px] font-bold tracking-[0.26em] text-red-400 uppercase sm:text-xs [@media(max-height:340px)]:hidden">
-            ¡CAMINO FALLIDO!
-          </p>
-          <h2 className="defeat-title mt-0.5 text-3xl font-black uppercase italic sm:mt-1 sm:text-4xl short:mt-0 short:text-2xl">
-            ¡DERROTA!
-          </h2>
-          <p className="mt-0.5 text-[10px] font-bold tracking-wider text-amber-300 uppercase sm:mt-1 sm:text-xs short:mt-0">
-            FASE {String(level.number).padStart(2, '0')} · {level.name}
-          </p>
-
-          <EquationBlock result="failed" />
-
-          <div className="grid grid-cols-3 gap-2 border-y border-amber-800/70 py-2 sm:py-3.5 short:py-1.5">
-            <Stat label="INTENTOS" isCompact>
-              {attempts}
-            </Stat>
-            <Stat label="RELIQUIAS" isCompact>
-              {relics}/{level.collectibles.length}
-            </Stat>
-            <Stat label="TIEMPO" isCompact>
-              {formatRecordTime(elapsedTime)}
-            </Stat>
-          </div>
-        </div>
-
-        <Actions className="mt-3 sm:mt-5">
-          <LevelsButton />
-          <Button icon={RetryIcon} isPrimary onClick={resetRun}>
-            Reintentar
-          </Button>
-        </Actions>
-      </div>
-    </div>
+    <Result
+      isShaking
+      title={<h2 className={`defeat-title ${TITLE}`}>¡DERROTA!</h2>}
+      failedIndex={failedIndex}
+      stats={
+        <>
+          <Stat label="Intentos">{attempts}</Stat>
+          <Stat label="Reliquias">
+            {relics}/{level.collectibles.length}
+          </Stat>
+          <Stat label="Tiempo">{formatRecordTime(elapsedTime)}</Stat>
+        </>
+      }
+    >
+      <LevelsButton />
+      <Button icon={RetryIcon} isPrimary onClick={resetRun}>
+        Reintentar
+      </Button>
+    </Result>
   );
 }
 
@@ -81,151 +66,131 @@ function Victory({ win }: { win: WinSummary }) {
     win.isGameCompleted || (isAllDone && level.number === LEVELS.length);
 
   return (
-    <div className="fixed inset-0 z-40 flex items-center veil justify-center p-4 short:p-2">
-      <div className="retro-box flex max-h-full w-full max-w-lg flex-col p-6 text-center short:max-w-lg short:p-3">
-        <div className="min-h-0 flex-1 overflow-y-auto">
-          {/* En móvil, título y estrellas van en la misma fila */}
-          <div className="short:flex short:items-center short:justify-between short:gap-4 short:px-1">
-            <div className="short:text-left">
-              <p className="text-xs font-bold tracking-[0.28em] text-emerald-400 uppercase short:text-[10px] [@media(max-height:340px)]:hidden">
-                ¡ENHORABUENA, EXPLORADOR!
-              </p>
-              <h2 className="indy-title mt-1 text-4xl font-black uppercase italic short:mt-0 short:text-2xl">
-                ¡FASE COMPLETA!
-              </h2>
-              <p className="mt-1 text-xs font-bold tracking-wider text-amber-300 uppercase short:mt-0 short:text-[10px]">
-                FASE {String(level.number).padStart(2, '0')} · {level.name}
-              </p>
+    <Result
+      title={
+        <>
+          <h2 className={`indy-title ${TITLE}`}>¡FASE COMPLETA!</h2>
+          <Stars earned={win.stars} />
+        </>
+      }
+      stats={
+        <>
+          <Stat label="Puntos">+{win.score}</Stat>
+          <Stat label="Reliquias">
+            {win.relics}/{level.collectibles.length}
+          </Stat>
+          <Stat label="Tiempo">{formatRecordTime(win.time)}</Stat>
+          {win.isNewRecord && <span className="text-yellow-300">¡Récord!</span>}
+        </>
+      }
+    >
+      <Button icon={RetryIcon} onClick={resetRun}>
+        Repetir
+      </Button>
+      <LevelsButton />
+      <Button
+        icon={NextIcon}
+        isPrimary
+        isForward
+        onClick={() => {
+          if (!showEnding) return nextLevel();
+          resetRun();
+          setScreen('ending');
+        }}
+      >
+        {showEnding ? 'Ver el final' : 'Siguiente'}
+      </Button>
+    </Result>
+  );
+}
+
+const TITLE =
+  'text-6xl leading-tight font-black uppercase italic short:text-4xl short:leading-tight';
+
+/** Lo común a ganar y perder: la jugada entera, suelta sobre la escena. */
+function Result({
+  title,
+  stats,
+  failedIndex,
+  isShaking = false,
+  children,
+}: {
+  title: ReactNode;
+  stats: ReactNode;
+  failedIndex?: number | null;
+  isShaking?: boolean;
+  /** Botones, fuera del scroll para que siempre se vean. */
+  children: ReactNode;
+}) {
+  const level = useCurrentLevel();
+  const segments = useGameStore((s) => s.segments);
+  const speed = useGameStore((s) => s.initialSpeed);
+  const angle = useGameStore((s) => s.launchAngle);
+  const gravity = useGameStore((s) => s.gravity);
+  const restitution = useGameStore((s) => s.restitution);
+
+  return (
+    <div className="veil home-enter fixed inset-0 z-40 pr-[calc(16px+var(--safe-right))] pl-[calc(16px+var(--safe-left))]">
+      <div
+        className={`over-image flex h-full flex-col items-center justify-center gap-7 py-4 short:gap-3 short:py-2 ${isShaking ? 'defeat-shake' : ''}`}
+      >
+        <div className="flex min-h-0 max-w-full flex-col items-center gap-6 overflow-y-auto p-1 short:gap-2.5">
+          <div className="text-center">
+            <div className="flex items-center justify-center gap-5 short:gap-4">
+              {title}
             </div>
-            <Stars earned={win.stars} />
+            <p className="text-sm font-bold tracking-wider text-amber-300 uppercase short:text-xs">
+              Fase {String(level.number).padStart(2, '0')} · {level.name}
+            </p>
           </div>
 
-          {win.isNewRecord && (
-            <div className="inline-block short:hidden bg-yellow-400 px-3 py-0.5 text-xs font-black tracking-widest text-[#120c08] uppercase">
-              ¡NUEVO RÉCORD DE TIEMPO!
-            </div>
-          )}
+          <div className="flex flex-col gap-3 text-xl font-bold short:gap-1.5 short:text-base">
+            <PiecewiseFormula
+              bridge={segments}
+              failedIndex={failedIndex}
+              hasRanges
+            />
+            <PhysicsVectors launch={{ speed, angle, gravity, restitution }} />
+          </div>
 
-          <EquationBlock result="won" />
-
-          <div className="grid grid-cols-3 gap-2 border-y border-amber-800/70 py-4 short:py-1.5">
-            <Stat label="PUNTOS">+{win.score}</Stat>
-            <Stat label="RELIQUIAS">
-              {win.relics}/{level.collectibles.length}
-            </Stat>
-            <Stat
-              label="TIEMPO"
-              badge={
-                win.isNewRecord && (
-                  <span className="ml-1.5 hidden bg-yellow-400 px-1 text-[#120c08] short:inline">
-                    ¡RÉCORD!
-                  </span>
-                )
-              }
-            >
-              {formatRecordTime(win.time)}
-            </Stat>
+          <div className="flex flex-wrap items-baseline justify-center gap-x-7 text-xs font-bold tracking-wider uppercase short:gap-x-5">
+            {stats}
           </div>
         </div>
 
-        <Actions className="mt-5">
-          <Button icon={RetryIcon} onClick={resetRun}>
-            Repetir
-          </Button>
-          <LevelsButton />
-          <Button
-            icon={NextIcon}
-            isPrimary
-            isForward
-            onClick={() => {
-              if (!showEnding) return nextLevel();
-              resetRun();
-              setScreen('ending');
-            }}
-          >
-            {showEnding ? 'Ver el final' : 'Siguiente'}
-          </Button>
-        </Actions>
+        <div className="flex shrink-0 justify-center gap-2.5">{children}</div>
       </div>
     </div>
   );
 }
 
-function Stat({
-  label,
-  badge,
-  isCompact = false,
-  children,
-}: {
-  label: string;
-  badge?: ReactNode;
-  /** Menos aire y letra menor en pantallas estrechas. */
-  isCompact?: boolean;
-  children: ReactNode;
-}) {
+function Stat({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div
-      className={`border border-amber-800/60 bg-[#120c08] short:p-1 ${isCompact ? 'p-1.5 sm:p-2.5' : 'p-2.5'}`}
-    >
-      <div
-        className={`font-bold tracking-wider text-amber-400/80 uppercase ${isCompact ? 'text-[9px] sm:text-[10px]' : 'text-[10px]'}`}
-      >
-        {label}
-        {badge}
-      </div>
-      <div
-        className={`arcade-score mt-0.5 short:mt-0 short:text-lg ${isCompact ? 'text-lg sm:text-2xl' : 'text-2xl'}`}
-      >
-        {children}
-      </div>
-    </div>
+    <p>
+      <span className="text-amber-300">{label} </span>
+      <span className="arcade-score text-2xl short:text-xl">{children}</span>
+    </p>
   );
 }
 
 function Stars({ earned }: { earned: number }) {
   return (
-    <div className="my-4 flex items-center justify-center gap-4 short:my-0 short:gap-2">
-      {[1, 2, 3].map((star) => {
-        const isEarned = star <= earned;
-        const isMiddle = star === 2;
-        return (
-          <div
-            key={star}
-            className={`flex items-center justify-center border-2 ${
-              isMiddle
-                ? '-mt-4 h-16 w-16 short:mt-0 short:h-9 short:w-9'
-                : 'h-14 w-14 short:h-8 short:w-8'
-            } ${
-              isEarned
-                ? 'border-yellow-300 bg-[#3d2514] shadow-[3px_3px_0_#000]'
-                : 'border-amber-900/60 bg-[#120c08] opacity-40'
-            }`}
-          >
-            <StarIcon
-              className={`${isMiddle ? 'h-9 w-9 short:h-6 short:w-6' : 'h-7 w-7 short:h-5 short:w-5'} ${
-                isEarned ? 'fill-yellow-400 text-yellow-300' : 'text-amber-800'
-              }`}
-            />
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
-/** Botones, fuera del scroll para que siempre se vean. */
-function Actions({
-  className,
-  children,
-}: {
-  className: string;
-  children: ReactNode;
-}) {
-  return (
     <div
-      className={`flex shrink-0 justify-center gap-2.5 short:mt-2.5 ${className}`}
+      className="flex gap-1"
+      role="img"
+      aria-label={`${earned} de 3 estrellas`}
     >
-      {children}
+      {[1, 2, 3].map((star) => (
+        <StarIcon
+          key={star}
+          aria-hidden="true"
+          className={`h-9 w-9 drop-shadow-[0_2px_2px_#000] short:h-7 short:w-7 ${
+            star <= earned
+              ? 'fill-yellow-400 text-yellow-400'
+              : 'fill-black/60 text-amber-700'
+          }`}
+        />
+      ))}
     </div>
   );
 }

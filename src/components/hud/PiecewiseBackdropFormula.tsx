@@ -51,6 +51,9 @@ export function PiecewiseBackdropFormula({
   const status = useGameStore((s) => s.status);
   const edit = useEditFeedback((s) => s.edit);
 
+  // El resultado ya enseña la ecuación: detrás saldría repetida
+  if (status === 'won' || status === 'failed') return null;
+
   const evaluated = evaluateSegments(segments);
 
   const lineSize = !isShort
