@@ -64,11 +64,11 @@ export function LaunchPlate({ glowColor }: { glowColor: string }) {
 
     const t = clock.elapsedTime;
     const level = power.current * (1 + Math.sin(t * 2.6) * 0.06);
-    if (beamRef.current) beamRef.current.opacity = Math.min(1, 0.4 * level);
-    if (haloRef.current) haloRef.current.opacity = Math.min(1, 0.55 * level);
+    if (beamRef.current) beamRef.current.opacity = Math.min(1, 0.2 * level);
+    if (haloRef.current) haloRef.current.opacity = Math.min(1, 0.3 * level);
     if (rimRef.current)
-      rimRef.current.opacity = Math.min(1, 0.55 + 0.4 * level);
-    if (lightRef.current) lightRef.current.intensity = 2.2 * level;
+      rimRef.current.opacity = Math.min(1, 0.35 + 0.3 * level);
+    if (lightRef.current) lightRef.current.intensity = 0.8 * level;
     if (mistRef.current) mistRef.current.rotation.y += delta * 0.5;
     if (ringsRef.current) {
       ringsRef.current.scale.setScalar(1 + tension * 0.12);
@@ -110,9 +110,9 @@ export function LaunchPlate({ glowColor }: { glowColor: string }) {
       {/* Plato: el mismo cristal y la misma bruma que la esfera de la meta */}
       <mesh geometry={plate}>
         <meshStandardMaterial
-          color="#fde9b0"
+          color="#d9a441"
           emissive={glowColor}
-          emissiveIntensity={1.1}
+          emissiveIntensity={0.7}
           transparent
           opacity={0.45}
           roughness={0.12}
@@ -124,7 +124,7 @@ export function LaunchPlate({ glowColor }: { glowColor: string }) {
         <meshBasicMaterial
           map={mistTex}
           transparent
-          opacity={0.85}
+          opacity={0.4}
           blending={THREE.AdditiveBlending}
           side={THREE.DoubleSide}
           depthWrite={false}
@@ -133,7 +133,7 @@ export function LaunchPlate({ glowColor }: { glowColor: string }) {
 
       <mesh position={[0, 0.03, 0]} rotation={[Math.PI / 2, 0, 0]}>
         <torusGeometry args={[RADIUS, 0.028, 10, 64]} />
-        <meshBasicMaterial ref={rimRef} color="#ffe9b0" transparent />
+        <meshBasicMaterial ref={rimRef} color="#e8b85c" transparent />
       </mesh>
       <group ref={ringsRef}>
         {[

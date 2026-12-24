@@ -208,7 +208,7 @@ export function lessonText(
     case 'sticky':
       return 'Resina: frena a Moebius y no lo deja saltar';
     case 'boost':
-      return 'Runas: empujan a Moebius en la dirección del puente';
+      return 'Constantes: empujan a Moebius en la dirección del puente';
   }
 }
 

@@ -271,9 +271,9 @@ export function createEngravedBronzeTexture(): THREE.CanvasTexture {
   if (ctx) {
     // Aged hammered bronze base
     const grad = ctx.createLinearGradient(0, 0, 0, 128);
-    grad.addColorStop(0, '#8f5f28');
-    grad.addColorStop(0.5, '#d99f42');
-    grad.addColorStop(1, '#7d511f');
+    grad.addColorStop(0, '#7a4f20');
+    grad.addColorStop(0.5, '#bd8636');
+    grad.addColorStop(1, '#6a4319');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 512, 128);
 
@@ -490,56 +490,81 @@ function createTileTexture(
   return texture;
 }
 
-/** Runas encendidas de las zonas de impulso. */
-export function createRuneTexture(): THREE.CanvasTexture {
-  return createTileTexture((ctx) => {
-    ctx.fillStyle = '#06262e';
-    ctx.fillRect(0, 0, 256, 256);
-    // Más luz hacia un lado: al moverse se nota hacia dónde corre
-    const glow = ctx.createLinearGradient(0, 0, 256, 0);
+const CONSTANTS = ['π', '∞', 'e', 'Σ', 'φ', '∫', 'i', 'Δ', '√2', 'λ', '∂', 'ζ'];
+/** Lo que mide la tira de constantes, en baldosas de las demás franjas. */
+export const CONSTANTS_TILES = 4;
+
+function paintConstants(ctx: CanvasRenderingContext2D) {
+  const { width, height } = ctx.canvas;
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = '#06262e';
+  ctx.fillRect(0, 0, width, height);
+  // Más luz hacia un lado: al moverse se nota hacia dónde corre
+  const tile = width / CONSTANTS_TILES;
+  for (let x = 0; x < width; x += tile) {
+    const glow = ctx.createLinearGradient(x, 0, x + tile, 0);
     glow.addColorStop(0, 'rgba(34, 211, 238, 0)');
-    glow.addColorStop(0.85, 'rgba(34, 211, 238, 0.75)');
+    glow.addColorStop(0.85, 'rgba(34, 211, 238, 0.5)');
     glow.addColorStop(1, 'rgba(34, 211, 238, 0)');
     ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, 256, 256);
+    ctx.fillRect(x, 0, tile, height);
+  }
 
-    ctx.strokeStyle = '#cffafe';
-    ctx.shadowColor = '#22d3ee';
-    ctx.shadowBlur = 14;
-    ctx.lineWidth = 13;
-    ctx.lineCap = 'round';
-    const runes: [number, number][][] = [
-      [
-        [0, 1],
-        [0, 0],
-        [0.6, 0.35],
-        [0, 0.6],
-      ],
-      [
-        [0.3, 1],
-        [0.3, 0],
-        [0.7, 0.3],
-        [0.3, 0.5],
-        [0, 0.3],
-      ],
-      [
-        [0, 0],
-        [0.6, 0.5],
-        [0, 1],
-        [0.6, 1],
-      ],
-    ];
-    runes.forEach((rune, i) => {
-      ctx.beginPath();
-      rune.forEach(([x, y], k) => {
-        const px = 26 + i * 85 + x * 58;
-        const py = (i % 2 === 0 ? 40 : 86) + y * 130;
-        if (k === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-      });
-      ctx.stroke();
-    });
+  ctx.font = 'italic 700 100px "STIX Two Text", Georgia, serif';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#e6fdff';
+  ctx.shadowColor = '#22d3ee';
+  ctx.shadowBlur = 14;
+  const step = width / CONSTANTS.length;
+  CONSTANTS.forEach((symbol, i) => {
+    // Al mismo alto todos y estrechos: el puente se ve casi de canto
+    const box = ctx.measureText(symbol);
+    const left = box.actualBoundingBoxLeft;
+    const symbolWidth = left + box.actualBoundingBoxRight;
+    const symbolHeight =
+      box.actualBoundingBoxAscent + box.actualBoundingBoxDescent;
+    const scaleY = (height * 0.74) / symbolHeight;
+    const scaleX = Math.min(scaleY * 0.62, (step * 0.72) / symbolWidth);
+    ctx.save();
+    ctx.translate((i + 0.5) * step, height / 2);
+    ctx.scale(scaleX, scaleY);
+    ctx.fillText(
+      symbol,
+      left - symbolWidth / 2,
+      box.actualBoundingBoxAscent - symbolHeight / 2
+    );
+    ctx.restore();
   });
+}
+
+/** Constantes y símbolos encendidos de las zonas de impulso. */
+export function createConstantsTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 2048;
+  canvas.height = 256;
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.repeat.x = 1 / CONSTANTS_TILES;
+  // En el puente, v crece hacia la cámara: sin esto se leerían boca abajo
+  texture.flipY = false;
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 16;
+
+  const ctx = canvas.getContext('2d');
+  const paintWithFont = async () => {
+    if (!ctx) return;
+    paintConstants(ctx);
+    // El lienzo no espera a la fuente: se repinta cuando llega
+    await document.fonts.load(
+      'italic 700 100px "STIX Two Text"',
+      CONSTANTS.join('')
+    );
+    paintConstants(ctx);
+    texture.needsUpdate = true;
+  };
+  void paintWithFont();
+  return texture;
 }
 
 /** Resina de ámbar de las zonas pegajosas. */

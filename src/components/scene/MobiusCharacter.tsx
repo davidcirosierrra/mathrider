@@ -74,7 +74,7 @@ const BRONZE = {
   metalness: 0.2,
   roughness: 0.36,
   emissive: '#ffb765',
-  emissiveIntensity: 0.1,
+  emissiveIntensity: 0.05,
 };
 
 /** Möbius: su dibujo, la puntería y, durante el tiro, la bola física. */
@@ -211,7 +211,7 @@ export function MobiusCharacter() {
         <pointLight
           position={[-0.3, 0.7, 1.5]}
           color="#ffe0b0"
-          intensity={1.3}
+          intensity={0.9}
           distance={3.6}
           decay={1.6}
         />

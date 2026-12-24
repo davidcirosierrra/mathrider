@@ -11,12 +11,16 @@ import {
 } from '../../core/terrainGeometry';
 import type { ZoneDef, ZoneKind } from '../../core/zones';
 import { useCurrentLevel, useGameStore } from '../../store/gameStore';
-import { createResinTexture, createRuneTexture } from './textures';
+import {
+  CONSTANTS_TILES,
+  createConstantsTexture,
+  createResinTexture,
+} from './textures';
 
 /** Lo justo por encima del puente para que no parpadeen juntos. */
 const RAISE = 0.05;
 const MIN_WIDTH = 0.05;
-const RUNE_SPEED = 0.9;
+const CONSTANTS_SPEED = 0.9 / CONSTANTS_TILES;
 
 function createStrip(
   item: EvaluatedSegment,
@@ -55,19 +59,23 @@ function Strip({
   kind: ZoneKind;
   texture: THREE.Texture;
 }) {
-  const runesRef = useRef<THREE.MeshBasicMaterial>(null);
+  const constantsRef = useRef<THREE.MeshBasicMaterial>(null);
   useEffect(() => () => geometry.dispose(), [geometry]);
 
-  // Las runas corren hacia donde empujan
+  // Las constantes corren hacia donde empujan
   useFrame(({ clock }) => {
-    const offset = runesRef.current?.map?.offset;
-    if (offset) offset.x = -((clock.elapsedTime * RUNE_SPEED) % 1);
+    const offset = constantsRef.current?.map?.offset;
+    if (offset) offset.x = -((clock.elapsedTime * CONSTANTS_SPEED) % 1);
   });
 
   return (
     <mesh geometry={geometry}>
       {kind === 'boost' ? (
-        <meshBasicMaterial ref={runesRef} map={texture} toneMapped={false} />
+        <meshBasicMaterial
+          ref={constantsRef}
+          map={texture}
+          toneMapped={false}
+        />
       ) : (
         <meshStandardMaterial
           map={texture}
@@ -81,12 +89,12 @@ function Strip({
   );
 }
 
-/** Resina y runas: franjas fijas de la fase, pintadas sobre el puente. */
+/** Resina y constantes: franjas fijas de la fase, pintadas sobre el puente. */
 export function BridgeZones() {
   const segments = useGameStore((s) => s.segments);
   const level = useCurrentLevel();
   const textures = useMemo(
-    () => ({ boost: createRuneTexture(), sticky: createResinTexture() }),
+    () => ({ boost: createConstantsTexture(), sticky: createResinTexture() }),
     []
   );
   useEffect(

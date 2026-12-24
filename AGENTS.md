@@ -34,6 +34,6 @@ Lee antes el README: explica la arquitectura.
 - Gravedad (pesa) y rebote (aro) forman parte de la escena, no son sliders.
 - El tiro, la gravedad y el rebote se escriben como vectores en forma exponencial (`ui/VectorFormula`).
 - Editar un tramo no toca los demás: las funciones se pueden repetir, sin recuento.
-- La resina y las runas (`core/zones`) son franjas fijas de la fase, no del tramo, y no llevan flechas.
+- La resina y las constantes que empujan (`core/zones`) son franjas fijas de la fase, no del tramo, y no llevan flechas.
 - Ninguna fase se gana con una sola recta: lo comprueba `src/test/levels.test.ts`.
 - Iconos desde `ui/icons`, botones desde `ui/Button` y solo los tres fondos de `index.css`.
