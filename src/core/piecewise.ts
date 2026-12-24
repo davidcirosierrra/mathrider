@@ -458,7 +458,7 @@ export function formatSegmentFormula(seg: SegmentDef, anchorY: number): string {
     case 'gap':
       return 'Hueco (sin puente · salto libre)';
     case 'custom':
-      return `${(seg.customExpr || '0').replace(FREE_X, uLabel)} ${fmtSigned(anchorY)}`;
+      return `${(seg.customExpr || '0').replace(FREE_X, (x) => (x.toLowerCase() === 'x' ? uLabel : `(${shift})`))} ${fmtSigned(anchorY)}`;
     case 'line':
       if (Math.abs(seg.a) < 0.005) return `${anchorY.toFixed(1)}`;
       return `${seg.a.toFixed(2)}·${uLabel} ${fmtSigned(anchorY)}`;

@@ -24,6 +24,13 @@ const MIN_POLAR = Math.PI * 0.25;
 const MAX_POLAR = Math.PI * 0.56;
 const MAX_AZIMUTH = Math.PI * 0.28;
 
+/** Alto en px que ocupan en móvil cuatro ecuaciones y la barra de arriba. */
+const FORMULAS_PX = 108;
+const TOP_BAR_PX = 46;
+/** Lo que baja el puente de la peana más baja y sube la meta sobre la suya. */
+const BRIDGE_DIP = 1.5;
+const GOAL_RISE = 1.5;
+
 function ResponsiveCameraRig() {
   const { camera, size } = useThree();
   const controlsRef = useRef<ComponentRef<typeof OrbitControls> | null>(null);
@@ -45,6 +52,17 @@ function ResponsiveCameraRig() {
         2 * Math.tan(HALF_FOV) * (size.width / size.height);
       targetZ = Math.max(12.2, (span + 8) / visiblePerUnit, tallZ);
       lookY = 1.6 + lift;
+      if (level.segmentCount > 3) {
+        // Que las cuatro ecuaciones no tapen el puente ni la meta toque la barra
+        const pxPerUnit = size.height / (2 * Math.tan(HALF_FOV) * targetZ);
+        const half = size.height / 2;
+        const lowest = Math.min(level.startY, level.goalY) - BRIDGE_DIP;
+        const highest = Math.max(level.startY, level.goalY) + GOAL_RISE;
+        lookY = Math.max(
+          Math.min(lookY, lowest + (half - FORMULAS_PX) / pxPerUnit),
+          highest - (half - TOP_BAR_PX) / pxPerUnit
+        );
+      }
       centerX = -0.9;
       targetY = lookY + 2.2;
     } else {

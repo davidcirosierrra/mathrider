@@ -84,6 +84,12 @@ describe('piecewise math engine', () => {
 
     const free = make({ kind: 'custom', customExpr: 'max(x, 2x)' });
     expect(formatSegmentFormula(free, 0)).toBe('max(x, 2x) + 0.0');
+    // Los paréntesis de una llamada se quedan
+    const call = make({ kind: 'custom', customExpr: 'sin( x ) + x' });
+    expect(formatSegmentFormula(call, 0)).toBe('sin(x) + x + 0.0');
+    expect(formatSegmentFormula(withOrigin(call, -1), 0)).toBe(
+      'sin(x + 1.0) + (x + 1.0) + 0.0'
+    );
     expect(formatSegmentFormula(withOrigin(free, -1), 0)).toBe(
       'max((x + 1.0), 2(x + 1.0)) + 0.0'
     );
