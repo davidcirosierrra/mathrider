@@ -13,7 +13,7 @@ export const DEMO_PROGRESS: Progress = Object.fromEntries(
       {
         time,
         stars,
-        score: scoreRun(time, [true, true, stars === 3]),
+        score: scoreRun(time, stars),
         bridge: buildBridge(level, SOLUTIONS[level.id]!.segments),
       },
     ];
