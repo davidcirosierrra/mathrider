@@ -25,7 +25,7 @@ export const createAppSlice: StateCreator<GameState, [], [], AppSlice> = (
   set,
   get
 ) => ({
-  screen: 'splash',
+  screen: 'ending',
   currentLevelIndex: 0,
   levelSelectorOpen: false,
   audioEnabled: true,

@@ -1,5 +1,6 @@
-import { parseProgress, type Progress } from '../../core/progress';
-import { readStored, writeStored } from '../storage';
+import type { Progress } from '../../core/progress';
+import { DEMO_PROGRESS } from '../demoProgress';
+import { writeStored } from '../storage';
 
 /**
  * Las fases se rehicieron con la v3: los récords de antes (v1 y v2) son de
@@ -16,5 +17,5 @@ export function saveProgress(progress: Progress): void {
 }
 
 export const createProgressSlice = (): ProgressSlice => ({
-  progress: parseProgress(readStored(STORAGE_KEY)),
+  progress: DEMO_PROGRESS,
 });
