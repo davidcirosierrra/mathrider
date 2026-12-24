@@ -1,8 +1,6 @@
 import * as THREE from 'three';
 
-export function createStoneBridgeTexture(
-  withBronzeTrim = true
-): THREE.CanvasTexture {
+export function createStoneBridgeTexture(): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
   canvas.height = 256;
@@ -51,16 +49,72 @@ export function createStoneBridgeTexture(
     }
 
     // Worn broken bronze edge trim
-    if (withBronzeTrim) {
-      ctx.fillStyle = '#8a6024';
-      ctx.fillRect(0, 0, 512, 10);
-      ctx.fillRect(0, 246, 512, 10);
-    }
+    ctx.fillStyle = '#8a6024';
+    ctx.fillRect(0, 0, 512, 10);
+    ctx.fillRect(0, 246, 512, 10);
   }
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.wrapS = THREE.RepeatWrapping;
   texture.wrapT = THREE.ClampToEdgeWrapping;
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 4;
+  return texture;
+}
+
+/** Sillares grandes de piedra pálida: solo para trampas, nunca en el puente. */
+export function createTrapStoneTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d');
+
+  if (ctx) {
+    ctx.fillStyle = '#4a4d55';
+    ctx.fillRect(0, 0, 512, 512);
+    const rows = 4;
+    const tileH = 512 / rows;
+    for (let r = 0; r < rows; r++) {
+      const offset = (r % 2) * 128;
+      for (let c = -1; c < 2; c++) {
+        const x = c * 256 + offset;
+        const y = r * tileH;
+        // El mismo sillar a los dos lados del corte: la textura se repite
+        const hash = Math.abs(Math.sin(r * 12.9 + ((c + 2) % 2) * 41.3));
+        const shade = Math.round(hash * 34);
+        ctx.fillStyle = `rgb(${158 + shade}, ${163 + shade}, ${170 + shade})`;
+        ctx.fillRect(x + 5, y + 5, 246, tileH - 10);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+        ctx.fillRect(x + 5, y + 5, 246, 6);
+        ctx.fillStyle = 'rgba(52, 58, 72, 0.28)';
+        ctx.fillRect(x + 5, y + tileH - 15, 246, 10);
+        // Picado de la piedra
+        for (let i = 0; i < 26; i++) {
+          const px = Math.abs(Math.sin(i * 7.1 + hash * 90)) * 225;
+          const py = Math.abs(Math.sin(i * 3.3 + hash * 50)) * (tileH - 32);
+          ctx.fillStyle =
+            i % 3 === 0 ? 'rgba(235, 240, 248, 0.22)' : 'rgba(48, 54, 68, 0.2)';
+          ctx.fillRect(
+            x + 10 + px,
+            y + 12 + py,
+            5 + (i % 4) * 4,
+            4 + (i % 3) * 2
+          );
+        }
+        ctx.strokeStyle = 'rgba(60, 64, 76, 0.6)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(x + 40 + hash * 120, y + 5);
+        ctx.lineTo(x + 60 + hash * 110, y + tileH * 0.4);
+        ctx.lineTo(x + 40 + hash * 150, y + tileH * 0.62);
+        ctx.stroke();
+      }
+    }
+  }
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapT = THREE.RepeatWrapping;
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 4;
   return texture;
@@ -123,7 +177,7 @@ export function createAncientTempleStoneTexture(): THREE.CanvasTexture {
 }
 
 function paintRust(ctx: CanvasRenderingContext2D, size: number): void {
-  ctx.fillStyle = '#7d7468';
+  ctx.fillStyle = '#b4b6ba';
   ctx.fillRect(0, 0, size, size);
   for (let i = 0; i < 260; i++) {
     const x = (i * 97 + ((i * i) % 53)) % size;
@@ -173,11 +227,11 @@ export function createSawbladeTexture(): THREE.CanvasTexture {
     ring(236, 44, 'rgba(226, 218, 200, 0.6)');
     ring(204, 5, 'rgba(38, 24, 14, 0.8)');
 
-    // Engraved bronze band with the same diamonds as the Möbius relic
-    ring(150, 58, '#a87530');
-    ring(180, 5, '#3b230d');
-    ring(120, 5, '#3b230d');
-    ctx.strokeStyle = '#3b230d';
+    // Banda de acero claro: el bronce queda para la reliquia
+    ring(150, 58, '#c3c7cf');
+    ring(180, 5, '#23262e');
+    ring(120, 5, '#23262e');
+    ctx.strokeStyle = '#8f1d14';
     ctx.lineWidth = 5;
     for (let i = 0; i < 12; i++) {
       ctx.save();
@@ -207,13 +261,13 @@ export function createOldWoodTexture(): THREE.CanvasTexture {
   const ctx = canvas.getContext('2d');
 
   if (ctx) {
-    ctx.fillStyle = '#6b4626';
+    ctx.fillStyle = '#a39a8c';
     ctx.fillRect(0, 0, 128, 512);
     for (let i = 0; i < 90; i++) {
       const x = (i * 37) % 128;
       const y = (i * 149) % 512;
       ctx.fillStyle =
-        i % 3 === 0 ? 'rgba(172, 122, 70, 0.3)' : 'rgba(28, 15, 6, 0.38)';
+        i % 3 === 0 ? 'rgba(226, 218, 204, 0.3)' : 'rgba(52, 46, 42, 0.26)';
       ctx.fillRect(x, y, 2 + (i % 3), 90 + (i % 5) * 40);
     }
     // Iron straps

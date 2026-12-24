@@ -22,7 +22,7 @@ function getGame(): GestureGame {
   return {
     ...state,
     level: getLevelByIndex(state.currentLevelIndex),
-    canEdit: state.status !== 'running' && state.status !== 'won',
+    canEdit: state.status === 'idle' || state.status === 'failed',
   };
 }
 

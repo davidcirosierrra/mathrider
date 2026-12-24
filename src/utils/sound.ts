@@ -65,6 +65,12 @@ export function playFailSound(): void {
   playTone(180, 0.26, 'sine', 0.07, 0.12);
 }
 
+/** Golpe seco contra una trampa; la derrota suena después. */
+export function playCrashSound(): void {
+  playTone(95, 0.16, 'square', 0.09, 0);
+  playTone(58, 0.24, 'triangle', 0.16, 0.02);
+}
+
 export function playClickSound(): void {
   playTone(580, 0.06, 'sine', 0.04, 0);
 }

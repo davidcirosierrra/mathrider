@@ -40,8 +40,9 @@ async function preloadGameScene() {
 export function App() {
   const screen = useGameStore((s) => s.screen);
   const isMapOpen = useGameStore((s) => s.levelSelectorOpen);
-  const hasResult = useGameStore(
-    ({ status }) => status === 'won' || status === 'failed'
+  const isRunOver = useGameStore(
+    ({ status }) =>
+      status === 'crashed' || status === 'won' || status === 'failed'
   );
   const isMenuOpen = useGameStore((s) => s.isMenuOpen);
   const isShort = useShortScreen();
@@ -64,7 +65,7 @@ export function App() {
           <Suspense fallback={<TempleBackdrop />}>
             <GameScene />
           </Suspense>
-          {!hasResult && !isMenuOpen && (
+          {!isRunOver && !isMenuOpen && (
             <>
               <CameraDial />
               <EditReadout />

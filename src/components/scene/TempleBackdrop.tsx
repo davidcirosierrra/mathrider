@@ -13,9 +13,9 @@ export function TempleBackdrop() {
       <img
         src={bgUrl}
         alt=""
-        className="h-full w-full object-cover object-center transition-opacity duration-500"
+        className="h-full w-full object-cover object-center brightness-90 saturate-[.85] transition-opacity duration-500"
       />
-      {/* Subtle dark vignette so 3D platforms, bridge and Möbius pop clearly */}
+      {/* Más apagado que la escena, para que tramos y trampas se recorten */}
       <div
         className="absolute inset-0"
         style={{

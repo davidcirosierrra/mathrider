@@ -14,7 +14,6 @@ import {
   START_LEDGE_WIDTH,
 } from '../../core/world';
 import { useCurrentLevel, useGameStore } from '../../store/gameStore';
-import { playFailSound } from '../../utils/sound';
 import {
   createAncientTempleStoneTexture,
   createGoalEmblemTexture,
@@ -249,7 +248,6 @@ function GoalMathEmblem({
 
 export function FloatingIslands() {
   const friction = useGameStore((s) => s.friction);
-  const failRun = useGameStore((s) => s.failRun);
   const level = useCurrentLevel();
   const theme = WORLDS[level.worldId];
 
@@ -263,13 +261,6 @@ export function FloatingIslands() {
       stoneTex.dispose();
     };
   }, [stoneTex]);
-
-  const handleTrapHit = () => {
-    // El store y no el render: puede haber acabado en este mismo fotograma
-    if (useGameStore.getState().status !== 'running') return;
-    failRun();
-    playFailSound();
-  };
 
   return (
     <group>
@@ -312,11 +303,7 @@ export function FloatingIslands() {
         />
       </RigidBody>
 
-      <Traps
-        levelId={level.id}
-        obstacles={level.obstacles ?? []}
-        onHit={handleTrapHit}
-      />
+      <Traps levelId={level.id} obstacles={level.obstacles ?? []} />
     </group>
   );
 }

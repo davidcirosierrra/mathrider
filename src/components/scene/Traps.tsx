@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef } from 'react';
+import { Edges, Outlines } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import {
   BallCollider,
   CuboidCollider,
   RigidBody,
   useBeforePhysicsStep,
+  type CollisionEnterPayload,
   type RapierRigidBody,
 } from '@react-three/rapier';
 import * as THREE from 'three';
@@ -28,14 +30,18 @@ import {
   WALL_HEIGHT,
   WALL_WIDTH,
 } from '../../core/world';
+import { getContactPoint } from '../../core/trapContact';
 import { useGameStore } from '../../store/gameStore';
+import { playCrashSound } from '../../utils/sound';
+import { CrashFlash } from './CrashFlash';
+import { ExposedTraps } from './ExposedTraps';
 import {
   createChainTexture,
   createEngravedBronzeTexture,
   createOldWoodTexture,
   createRustedIronTexture,
   createSawbladeTexture,
-  createStoneBridgeTexture,
+  createTrapStoneTexture,
 } from './textures';
 
 const SAW_OFFSET_Z = 0.7;
@@ -62,9 +68,8 @@ function useTrapMotion(obs: ObstacleDef) {
 }
 
 function createTrapTextures() {
-  const wall = createStoneBridgeTexture(false);
-  wall.wrapT = THREE.RepeatWrapping;
-  wall.repeat.set(0.37, 0.9);
+  const wall = createTrapStoneTexture();
+  wall.repeat.set(0.42, 0.42);
 
   // ExtrudeGeometry UVs are shape coordinates, so map [-r, r] to [0, 1].
   const saw = createSawbladeTexture();
@@ -85,6 +90,52 @@ function createTrapTextures() {
 }
 
 type TrapTextures = ReturnType<typeof createTrapTextures>;
+
+interface TrapProps {
+  obs: ObstacleDef;
+  tex: TrapTextures;
+  /** Contra esta chocó el último tiro. */
+  isHit: boolean;
+  onHit: (payload: CollisionEnterPayload) => void;
+}
+
+const DANGER = '#ef2b1d';
+
+/** Tiñe de rojo el material de la trampa del choque. */
+const hitGlow = (isHit: boolean) => ({
+  color: isHit ? '#ff6a55' : '#ffffff',
+  emissive: isHit ? DANGER : '#000000',
+  emissiveIntensity: isHit ? 0.45 : 0,
+});
+
+/** Contorno oscuro y filo claro: se recorta en fondos claros y oscuros. */
+function TrapOutline({
+  isHit,
+  hasEdges = true,
+}: {
+  isHit: boolean;
+  hasEdges?: boolean;
+}) {
+  return (
+    <>
+      {/* Con `screenspace`, pese al nombre, el grosor va en unidades de la escena */}
+      <Outlines
+        screenspace
+        thickness={0.075}
+        color={isHit ? '#5c0a05' : '#07080c'}
+      />
+      {hasEdges && (
+        <Edges
+          threshold={35}
+          lineWidth={1.2}
+          color={isHit ? '#ffb4a8' : '#ffffff'}
+          transparent
+          opacity={0.75}
+        />
+      )}
+    </>
+  );
+}
 
 function createSawGeometry(): THREE.BufferGeometry {
   const teeth = 16;
@@ -114,20 +165,23 @@ function createSawGeometry(): THREE.BufferGeometry {
   return geo;
 }
 
-/** Ruined masonry chunk whose highest course sits at y = 0. */
+/**
+ * Muro en ruinas. Por arriba y por los lados altos sigue su caja de choque:
+ * nada de lo que mata puede quedar sin dibujar.
+ */
 function createBrokenWallGeometry(): THREE.BufferGeometry {
   const w = WALL_WIDTH / 2;
   const h = WALL_HEIGHT;
   const outline: [number, number][] = [
-    [-w, -0.22],
-    [-w + 0.24, -0.2],
-    [-w + 0.27, 0],
-    [0.08, -0.02],
-    [0.12, -0.14],
-    [0.34, -0.11],
-    [0.38, -0.3],
-    [w, -0.34],
-    [w + 0.03, -1.15],
+    [-w, -0.05],
+    [-w + 0.05, 0],
+    [-0.12, 0],
+    [-0.08, -0.05],
+    [0.02, -0.04],
+    [0.06, 0],
+    [w - 0.07, 0],
+    [w, -0.06],
+    [w, -1.15],
     [w - 0.1, -1.3],
     [w, -1.75],
     [w - 0.2, -2.05],
@@ -139,7 +193,7 @@ function createBrokenWallGeometry(): THREE.BufferGeometry {
     [-w + 0.12, -2.3],
     [-w + 0.06, -1.7],
     [-w, -1.55],
-    [-w + 0.05, -0.9],
+    [-w, -0.9],
   ];
   const shape = new THREE.Shape(
     outline.map(([x, y]) => new THREE.Vector2(x, y))
@@ -226,15 +280,7 @@ function Chain({
   );
 }
 
-function Sawblade({
-  obs,
-  tex,
-  onHit,
-}: {
-  obs: ObstacleDef;
-  tex: TrapTextures;
-  onHit: () => void;
-}) {
+function Sawblade({ obs, tex, isHit, onHit }: TrapProps) {
   const bladeRef = useRef<THREE.Group | null>(null);
   const { bodyRef } = useTrapMotion(obs);
   const position = useMemo<[number, number, number]>(
@@ -267,16 +313,18 @@ function Sawblade({
           >
             <meshStandardMaterial
               map={tex.saw}
-              metalness={0.15}
-              roughness={0.55}
+              metalness={0.1}
+              roughness={0.45}
+              {...hitGlow(isHit)}
             />
+            <TrapOutline isHit={isHit} hasEdges={false} />
           </mesh>
         ))}
         <mesh rotation={[Math.PI / 2, 0, 0]} castShadow>
           <cylinderGeometry args={[0.3, 0.3, SAW_OFFSET_Z * 2, 10]} />
           <meshStandardMaterial
             map={tex.iron}
-            color="#b59a7c"
+            color="#dcdce0"
             roughness={0.75}
           />
         </mesh>
@@ -296,7 +344,7 @@ function Sawblade({
               <coneGeometry args={[0.09, 0.34, 6]} />
               <meshStandardMaterial
                 map={tex.iron}
-                color="#e8dcc6"
+                color="#ffffff"
                 roughness={0.6}
               />
             </mesh>
@@ -314,15 +362,7 @@ function Sawblade({
   );
 }
 
-function BrokenWall({
-  obs,
-  tex,
-  onHit,
-}: {
-  obs: ObstacleDef;
-  tex: TrapTextures;
-  onHit: () => void;
-}) {
+function BrokenWall({ obs, tex, isHit, onHit }: TrapProps) {
   const geometry = useMemo(() => createBrokenWallGeometry(), []);
   useEffect(() => () => geometry.dispose(), [geometry]);
 
@@ -337,24 +377,16 @@ function BrokenWall({
       <mesh geometry={geometry} castShadow receiveShadow>
         <meshStandardMaterial
           map={tex.wall}
-          color="#f5e6cc"
           roughness={0.85}
-          metalness={0.04}
+          {...hitGlow(isHit)}
         />
+        <TrapOutline isHit={isHit} />
       </mesh>
     </RigidBody>
   );
 }
 
-function Guillotine({
-  obs,
-  tex,
-  onHit,
-}: {
-  obs: ObstacleDef;
-  tex: TrapTextures;
-  onHit: () => void;
-}) {
+function Guillotine({ obs, tex, isHit, onHit }: TrapProps) {
   const { bodyRef, getY } = useTrapMotion(obs);
   const ropeRef = useRef<THREE.Mesh | null>(null);
   const blade = useMemo(() => createBladeGeometry(), []);
@@ -394,15 +426,17 @@ function Guillotine({
         <mesh geometry={blade.body} castShadow>
           <meshStandardMaterial
             map={tex.iron}
-            metalness={0.15}
-            roughness={0.6}
+            metalness={0.1}
+            roughness={0.5}
+            {...hitGlow(isHit)}
           />
+          <TrapOutline isHit={isHit} />
         </mesh>
         <mesh geometry={blade.edge} castShadow>
           <meshStandardMaterial
-            color="#d8d2c4"
-            metalness={0.2}
+            metalness={0.1}
             roughness={0.35}
+            {...hitGlow(isHit)}
           />
         </mesh>
         <mesh position={[0, BLADE_HEIGHT, 0]} castShadow>
@@ -436,6 +470,7 @@ function Guillotine({
             >
               <boxGeometry args={[0.15, postHeight, 0.2]} />
               <meshStandardMaterial map={tex.wood} roughness={0.9} />
+              <TrapOutline isHit={false} />
             </mesh>
           ))}
           <Chain
@@ -447,27 +482,26 @@ function Guillotine({
       <mesh position={[obs.x, beamY + 0.1, 0]} castShadow>
         <boxGeometry args={[0.75, 0.28, SUPPORT_Z * 2 + 0.4]} />
         <meshStandardMaterial map={tex.wood} roughness={0.9} />
+        <TrapOutline isHit={false} />
       </mesh>
     </group>
   );
 }
 
-/** Columna de piedra que cuelga del techo y acaba en punta rota. */
+/** Columna que cuelga del techo; por abajo sigue su caja, como el muro. */
 function createColumnGeometry(): THREE.BufferGeometry {
   const w = COLUMN_WIDTH / 2;
   const h = COLUMN_HEIGHT;
   const outline: [number, number][] = [
     [-w, h],
-    [-w, 0.5],
-    [-w + 0.1, 0.34],
-    [-w + 0.08, 0.08],
-    [-0.3, 0.12],
-    [-0.12, 0],
-    [0.16, 0.03],
-    [0.26, 0.2],
-    [w - 0.08, 0.16],
-    [w - 0.04, 0.46],
-    [w, 0.7],
+    [-w, 0.06],
+    [-w + 0.06, 0],
+    [-0.2, 0],
+    [-0.14, 0.05],
+    [-0.02, 0.04],
+    [0.03, 0],
+    [w - 0.05, 0],
+    [w, 0.05],
     [w, h],
   ];
   const geo = new THREE.ExtrudeGeometry(
@@ -485,15 +519,7 @@ function createColumnGeometry(): THREE.BufferGeometry {
   return geo;
 }
 
-function Column({
-  obs,
-  tex,
-  onHit,
-}: {
-  obs: ObstacleDef;
-  tex: TrapTextures;
-  onHit: () => void;
-}) {
+function Column({ obs, tex, isHit, onHit }: TrapProps) {
   const geometry = useMemo(() => createColumnGeometry(), []);
   useEffect(() => () => geometry.dispose(), [geometry]);
 
@@ -508,10 +534,10 @@ function Column({
       <mesh geometry={geometry} castShadow receiveShadow>
         <meshStandardMaterial
           map={tex.wall}
-          color="#f5e6cc"
           roughness={0.85}
-          metalness={0.04}
+          {...hitGlow(isHit)}
         />
+        <TrapOutline isHit={isHit} />
       </mesh>
       <mesh position={[0, 0.95, 0]} castShadow>
         <boxGeometry args={[COLUMN_WIDTH + 0.14, 0.2, WALL_DEPTH + 0.14]} />
@@ -535,17 +561,27 @@ const TRAPS = {
 export function Traps({
   levelId,
   obstacles,
-  onHit,
 }: {
   levelId: string;
   obstacles: ObstacleDef[];
-  onHit: () => void;
 }) {
   const tex = useMemo(() => createTrapTextures(), []);
   useEffect(
     () => () => Object.values(tex).forEach((texture) => texture.dispose()),
     [tex]
   );
+  const hitIndex = useGameStore((s) => s.crash?.obstacle);
+
+  const handleHit = (index: number, payload: CollisionEnterPayload) => {
+    const ball = payload.other.rigidBody?.translation();
+    const trap = payload.target.rigidBody?.translation();
+    // El store y no el render: puede haber acabado en este mismo fotograma
+    const { status, crashRun } = useGameStore.getState();
+    if (status !== 'running' || !ball || !trap) return;
+    const point = getContactPoint(obstacles[index]!, trap.y, ball);
+    crashRun({ obstacle: index, ...point });
+    playCrashSound();
+  };
 
   return (
     <>
@@ -556,10 +592,13 @@ export function Traps({
             key={`${levelId}-trap-${idx}`}
             obs={obs}
             tex={tex}
-            onHit={onHit}
+            isHit={hitIndex === idx}
+            onHit={(payload) => handleHit(idx, payload)}
           />
         );
       })}
+      <ExposedTraps obstacles={obstacles} />
+      <CrashFlash />
     </>
   );
 }
