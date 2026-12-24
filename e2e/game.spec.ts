@@ -180,7 +180,8 @@ test('con todas las fases superadas se puede ver el final', async ({
   ];
   await page.addInitScript((saved) => {
     const ids = ['sine', 'fractal', 'gravity', 'infinite', 'chaos'];
-    const record = { time: 5, stars: 3, score: 2000, bridge: saved };
+    const launch = { speed: 6.2, angle: -0.157 };
+    const record = { time: 5, stars: 3, score: 2000, bridge: saved, launch };
     const all = ids.flatMap((id) => [`${id}-1`, `${id}-2`]);
     localStorage.setItem(
       'mathrider_progress_v3',
@@ -192,6 +193,7 @@ test('con todas las fases superadas se puede ver el final', async ({
   await page.getByRole('button', { name: 'Ver el final' }).click();
   await expect(page.getByText('¡Enhorabuena!')).toBeVisible();
   await expect(page.getByText('1.1·sin(0.50·x) + 1.5')).toHaveCount(10);
+  await expect(page.getByText('v = 7.6·e−0.05πi')).toHaveCount(10);
 
   // Un toque lo acelera y sube solo hasta el fin
   await page.getByText('¡Enhorabuena!').click();

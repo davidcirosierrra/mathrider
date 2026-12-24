@@ -1,4 +1,5 @@
 import type { LevelDef } from './levels';
+import type { LaunchSpec } from './physicsControls';
 import { SEGMENT_META, type SegmentDef } from './piecewise';
 
 /** Lo mejor conseguido en una fase; puede venir de tiros distintos. */
@@ -8,6 +9,8 @@ export interface LevelRecord {
   score: number;
   /** Puente del tiro con más puntos, para el final del juego. */
   bridge: SegmentDef[];
+  /** Ese mismo tiro; falta en los récords de antes de guardarlo. */
+  launch?: LaunchSpec;
 }
 
 /** Fases superadas, por id. */
@@ -36,11 +39,15 @@ export function mergeRecord(
   run: LevelRecord
 ): LevelRecord {
   if (!previous) return run;
+  // Puente y tiro van siempre juntos: por separado no contarían nada
+  const { bridge, launch } =
+    run.score > previous.score || !previous.launch ? run : previous;
   return {
     time: Math.min(previous.time, run.time),
     stars: Math.max(previous.stars, run.stars),
     score: Math.max(previous.score, run.score),
-    bridge: run.score > previous.score ? run.bridge : previous.bridge,
+    bridge,
+    launch,
   };
 }
 
@@ -78,6 +85,14 @@ function parseBridge(value: unknown): SegmentDef[] {
   return Array.isArray(value) && value.every(isSegment) ? value : [];
 }
 
+function parseLaunch(value: unknown): LaunchSpec | undefined {
+  if (!isRecord(value)) return undefined;
+  const { speed, angle } = value;
+  if (!isPositive(speed)) return undefined;
+  if (typeof angle !== 'number' || !Number.isFinite(angle)) return undefined;
+  return { speed, angle };
+}
+
 /** Lee lo guardado descartando lo que no tenga sentido. */
 export function parseProgress(saved: unknown): Progress {
   if (!isRecord(saved)) return {};
@@ -86,7 +101,13 @@ export function parseProgress(saved: unknown): Progress {
     if (!isRecord(entry)) continue;
     const { time, stars, score } = entry;
     if (isPositive(time) && isPositive(stars) && isPositive(score)) {
-      progress[id] = { time, stars, score, bridge: parseBridge(entry.bridge) };
+      progress[id] = {
+        time,
+        stars,
+        score,
+        bridge: parseBridge(entry.bridge),
+        launch: parseLaunch(entry.launch),
+      };
     }
   }
   return progress;

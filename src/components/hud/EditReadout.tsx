@@ -1,7 +1,8 @@
-import { LAUNCH_BOOST, pullToLaunch } from '../../core/physicsControls';
+import { pullToLaunch } from '../../core/physicsControls';
 import { formatShift, SEGMENT_META } from '../../core/piecewise';
 import { useEditFeedback } from '../../store/editFeedback';
 import { useGameStore } from '../../store/gameStore';
+import { LaunchFormula } from '../ui/LaunchFormula';
 
 const BOX =
   'hud-surface pointer-events-none fixed top-36 left-1/2 z-20 -translate-x-1/2 px-3 py-1 text-sm font-bold whitespace-nowrap short:top-2';
@@ -12,12 +13,16 @@ export function LaunchReadout() {
   if (!pull) return null;
 
   const launch = pullToLaunch(pull.dx, pull.dy);
-  const degrees = launch ? Math.round((launch.angle * 180) / Math.PI) : 0;
   return (
     <div className={`${BOX} text-cyan-200`}>
-      {launch
-        ? `${(launch.speed + LAUNCH_BOOST).toFixed(1)} m/s${degrees ? ` · ${degrees}°` : ''}`
-        : 'Soltar = cancelar'}
+      {launch ? (
+        // El exponente es lo que hay que leer mientras se apunta
+        <span className="text-xl">
+          <LaunchFormula launch={launch} />
+        </span>
+      ) : (
+        'Soltar = cancelar'
+      )}
     </div>
   );
 }

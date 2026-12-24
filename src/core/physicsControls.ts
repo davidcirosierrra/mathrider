@@ -71,6 +71,20 @@ export function launchVelocity(
   return [Math.cos(angle) * v, Math.sin(angle) * v, 0];
 }
 
+/** El tiro como vector: `modulus`·e^(`exponent`), con el ángulo en partes de π. */
+export function launchVector({ speed, angle }: LaunchSpec): {
+  modulus: string;
+  exponent: string;
+} {
+  const turns = clampLaunchAngle(angle) / Math.PI;
+  const hundredths = Math.abs(turns).toFixed(2);
+  const sign = turns < 0 ? '−' : '';
+  return {
+    modulus: (speed + LAUNCH_BOOST).toFixed(1),
+    exponent: hundredths === '0.00' ? '0i' : `${sign}${hundredths}πi`,
+  };
+}
+
 /** Fase desde la que se pueden tocar la gravedad y el rebote. */
 const PHYSICS_FROM_LEVEL = 5;
 
