@@ -15,6 +15,7 @@ export const DEMO_PROGRESS: Progress = Object.fromEntries(
         stars,
         score: scoreRun(time, stars),
         bridge: buildBridge(level, SOLUTIONS[level.id]!.segments),
+        launch: SOLUTIONS[level.id]!.shot,
       },
     ];
   })
