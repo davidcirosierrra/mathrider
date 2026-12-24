@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   bounceAt,
   bounceToRestitution,
+  bounceVector,
   gravityToWeightDrop,
+  gravityVector,
   launchArrows,
   launchVector,
   launchVelocity,
@@ -29,6 +31,11 @@ describe('physicsControls', () => {
     expect(at(0.157).exponent).toBe('0.05πi');
     expect(at(-0.157).exponent).toBe('−0.05πi');
     expect(at(-9).exponent).toBe('−0.11πi');
+  });
+
+  it('points gravity down and the bounce up', () => {
+    expect(gravityVector(9.81)).toEqual({ modulus: '9.8', exponent: '−πi/2' });
+    expect(bounceVector(0.3)).toEqual({ modulus: '0.30', exponent: 'πi/2' });
   });
 
   it('maps backwards pull to speed and clamps launch angle to ±20 degrees', () => {

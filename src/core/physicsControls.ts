@@ -18,6 +18,12 @@ export interface LaunchSpec {
   angle: number;
 }
 
+/** Todo lo que decide un tiro, además del puente. */
+export interface RunPhysics extends LaunchSpec {
+  gravity: number;
+  restitution: number;
+}
+
 function clampLaunchAngle(angle: number): number {
   return clamp(angle, -MAX_LAUNCH_ANGLE, MAX_LAUNCH_ANGLE);
 }
@@ -71,11 +77,14 @@ export function launchVelocity(
   return [Math.cos(angle) * v, Math.sin(angle) * v, 0];
 }
 
-/** El tiro como vector: `modulus`·e^(`exponent`), con el ángulo en partes de π. */
-export function launchVector({ speed, angle }: LaunchSpec): {
+/** Vector en forma exponencial: `modulus`·e^(`exponent`). */
+export interface ExponentialVector {
   modulus: string;
   exponent: string;
-} {
+}
+
+/** El tiro, con el ángulo en partes de π. */
+export function launchVector({ speed, angle }: LaunchSpec): ExponentialVector {
   const turns = clampLaunchAngle(angle) / Math.PI;
   const hundredths = Math.abs(turns).toFixed(2);
   const sign = turns < 0 ? '−' : '';
@@ -83,6 +92,19 @@ export function launchVector({ speed, angle }: LaunchSpec): {
     modulus: (speed + LAUNCH_BOOST).toFixed(1),
     exponent: hundredths === '0.00' ? '0i' : `${sign}${hundredths}πi`,
   };
+}
+
+/** La gravedad, siempre hacia abajo. */
+export function gravityVector(gravity: number): ExponentialVector {
+  return { modulus: gravity.toFixed(1), exponent: '−πi/2' };
+}
+
+/**
+ * El rebote como vector: la velocidad que devuelve un suelo llano al caer a
+ * 1 m/s. El puente y Möbius rebotan igual, así que es justo la restitución.
+ */
+export function bounceVector(restitution: number): ExponentialVector {
+  return { modulus: restitution.toFixed(2), exponent: 'πi/2' };
 }
 
 /** Fase desde la que se pueden tocar la gravedad y el rebote. */

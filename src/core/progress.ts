@@ -1,5 +1,5 @@
 import type { LevelDef } from './levels';
-import type { LaunchSpec } from './physicsControls';
+import type { RunPhysics } from './physicsControls';
 import { SEGMENT_META, type SegmentDef } from './piecewise';
 
 /** Lo mejor conseguido en una fase; puede venir de tiros distintos. */
@@ -9,8 +9,8 @@ export interface LevelRecord {
   score: number;
   /** Puente del tiro con más puntos, para el final del juego. */
   bridge: SegmentDef[];
-  /** Ese mismo tiro; falta en los récords de antes de guardarlo. */
-  launch?: LaunchSpec;
+  /** El tiro, la gravedad y el rebote de esa jugada; falta en los récords de antes de guardarlo. */
+  launch?: RunPhysics;
 }
 
 /** Fases superadas, por id. */
@@ -67,8 +67,11 @@ export function getTotalScore(progress: Progress): number {
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
+const isFiniteNumber = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isFinite(value);
+
 const isPositive = (value: unknown): value is number =>
-  typeof value === 'number' && Number.isFinite(value) && value > 0;
+  isFiniteNumber(value) && value > 0;
 
 const NUMBERS = ['xStart', 'xEnd', 'x0', 'a', 'b', 'y0', 'exprX0'] as const;
 
@@ -85,12 +88,13 @@ function parseBridge(value: unknown): SegmentDef[] {
   return Array.isArray(value) && value.every(isSegment) ? value : [];
 }
 
-function parseLaunch(value: unknown): LaunchSpec | undefined {
+function parseLaunch(value: unknown): RunPhysics | undefined {
   if (!isRecord(value)) return undefined;
-  const { speed, angle } = value;
-  if (!isPositive(speed)) return undefined;
-  if (typeof angle !== 'number' || !Number.isFinite(angle)) return undefined;
-  return { speed, angle };
+  const { speed, angle, gravity, restitution } = value;
+  if (!isPositive(speed) || !isPositive(gravity)) return undefined;
+  // Estos sí pueden ser cero: tiro horizontal y sin rebote
+  if (!isFiniteNumber(angle) || !isFiniteNumber(restitution)) return undefined;
+  return { speed, angle, gravity, restitution };
 }
 
 /** Lee lo guardado descartando lo que no tenga sentido. */
