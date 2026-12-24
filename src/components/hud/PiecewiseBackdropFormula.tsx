@@ -2,6 +2,7 @@ import { evaluateSegments, formatSegmentFormula } from '../../core/piecewise';
 import { useEditFeedback, type EditedField } from '../../store/editFeedback';
 import { useGameStore } from '../../store/gameStore';
 import { CurlyBrace } from '../ui/CurlyBrace';
+import { CentredFormula } from './CentredFormula';
 
 /** Número de la fórmula que corresponde a cada parámetro editable. */
 const FIELD_PATTERN: Partial<Record<EditedField, RegExp>> = {
@@ -37,8 +38,8 @@ function RangeEnd({ value, active }: { value: number; active: boolean }) {
 }
 
 /**
- * Función a trozos completa. En móvil (`isShort`) va siempre en el mismo sitio,
- * junto al menú y por delante de la escena para que ningún muro la tape.
+ * Función a trozos completa, siempre centrada: abajo en móvil (`isShort`), por
+ * delante de la escena para que ningún muro la tape, y arriba en escritorio.
  */
 export function PiecewiseBackdropFormula({
   isShort = false,
@@ -48,6 +49,7 @@ export function PiecewiseBackdropFormula({
   const segments = useGameStore((s) => s.segments);
   const selectedSegmentIndex = useGameStore((s) => s.selectedSegmentIndex);
   const activeRunSegmentIndex = useGameStore((s) => s.activeRunSegmentIndex);
+  const levelIndex = useGameStore((s) => s.currentLevelIndex);
   const status = useGameStore((s) => s.status);
   const isMenuOpen = useGameStore((s) => s.isMenuOpen);
   const edit = useEditFeedback((s) => s.edit);
@@ -64,13 +66,14 @@ export function PiecewiseBackdropFormula({
       : 'text-base leading-snug md:text-xl';
 
   return (
-    <div
-      className={`pointer-events-none flex w-max items-center gap-2 select-none md:gap-3 ${
+    // Con otra fase se monta de nuevo: sale centrada, sin deslizarse
+    <CentredFormula
+      key={levelIndex}
+      className={
         isShort
-          ? 'absolute bottom-2 left-[calc(64px+var(--safe-left))] opacity-90 [@media(max-height:393px)]:left-[calc(104px+var(--safe-left))]'
-          : 'fixed top-11 left-1/2 z-10 -translate-x-1/2 md:top-14'
-      }`}
-      style={{ fontFamily: 'var(--font-math)' }}
+          ? 'absolute inset-x-[calc(104px+max(var(--safe-left),var(--safe-right)))] bottom-2 opacity-90'
+          : 'fixed inset-x-24 top-11 z-10 md:top-14'
+      }
     >
       {/* Left "f(x) =" */}
       <div
@@ -139,6 +142,6 @@ export function PiecewiseBackdropFormula({
           );
         })}
       </div>
-    </div>
+    </CentredFormula>
   );
 }

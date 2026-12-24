@@ -26,7 +26,7 @@ Lee antes el README: explica la arquitectura.
 - Con dos dedos la forma cambia sin mover el centro del tramo (`reshape` en `core/piecewise.ts`); girar inclina rectas y parábolas.
 - El doble toque sobre un tramo cambia de función en círculo.
 - Sin imán en las uniones, y sin etiquetas, puntos ni flechas en los tramos.
-- Las ecuaciones de todos los tramos se ven siempre, en el mismo sitio; solo se ocultan bajo el resultado, que ya las enseña.
+- Las ecuaciones de todos los tramos se ven siempre, centradas en el mismo sitio y quietas mientras se edita; solo se ocultan bajo el resultado, que ya las enseña.
 - Gravedad (pesa) y rebote (aro) forman parte de la escena, no son sliders.
 - El tiro, la gravedad y el rebote se escriben como vectores en forma exponencial (`ui/VectorFormula`).
 - Editar un tramo no toca los demás: las funciones se pueden repetir, sin recuento.
