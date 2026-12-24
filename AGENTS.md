@@ -23,7 +23,8 @@ Lee antes el README: explica la arquitectura.
 
 - Se lanza tirando del orbe; no hay botón de ejecutar.
 - Un dedo edita el tramo; la cámara solo se mueve con el giroscopio (o el botón derecho).
-- Las trampas son de piedra o metal pálidos con contorno, y los tramos de ladrillo cálido; el rojo queda para lo que atraviesa un tramo y para el fallo.
+- Las trampas son de piedra gastada o metal viejo con contorno oscuro y la vegetación de su mundo (`trapTextures.ts`); el ladrillo es solo de los tramos.
+- El rojo queda para el corte de un tramo con una trampa, dentro del material (`cutGlow.ts`) y nunca como pieza encima, y para el fallo.
 - El dibujo de una trampa sigue su caja de choque de `core/world.ts`: nada de lo que mata queda sin dibujar.
 - Con dos dedos la forma cambia sin mover el centro del tramo (`reshape` en `core/piecewise.ts`); girar inclina rectas y parábolas.
 - El doble toque sobre un tramo cambia de función en círculo.

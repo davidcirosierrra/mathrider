@@ -10,7 +10,7 @@ import {
   type RapierRigidBody,
 } from '@react-three/rapier';
 import * as THREE from 'three';
-import type { ObstacleDef } from '../../core/levels';
+import type { ObstacleDef, WorldId } from '../../core/levels';
 import { evaluateSegments } from '../../core/piecewise';
 import { PHYSICS_STEP } from '../../core/run';
 import {
@@ -31,18 +31,24 @@ import {
   WALL_WIDTH,
 } from '../../core/world';
 import { getContactPoint } from '../../core/trapContact';
-import { useGameStore } from '../../store/gameStore';
+import { useCurrentLevel, useGameStore } from '../../store/gameStore';
 import { playCrashSound } from '../../utils/sound';
 import { CrashFlash } from './CrashFlash';
-import { ExposedTraps } from './ExposedTraps';
+import { useCutGlow } from './cutGlow';
 import {
   createChainTexture,
   createEngravedBronzeTexture,
   createOldWoodTexture,
   createRustedIronTexture,
   createSawbladeTexture,
-  createTrapStoneTexture,
 } from './textures';
+import {
+  applyTrapUvs,
+  COLUMN_RANGE,
+  createTrapStoneTexture,
+  createVinesTexture,
+  WALL_RANGE,
+} from './trapTextures';
 
 const SAW_OFFSET_Z = 0.7;
 // The bridge is 2.5 wide, so supports at +/- this depth stand clear of it.
@@ -67,10 +73,10 @@ function useTrapMotion(obs: ObstacleDef) {
   return { bodyRef, getY };
 }
 
-function createTrapTextures() {
-  const wall = createTrapStoneTexture();
-  wall.repeat.set(0.42, 0.42);
+const WALL_VINES = 3.4;
+const COLUMN_VINES = 6;
 
+function createTrapTextures(worldId: WorldId) {
   // ExtrudeGeometry UVs are shape coordinates, so map [-r, r] to [0, 1].
   const saw = createSawbladeTexture();
   saw.repeat.set(0.5 / SAW_RADIUS, 0.5 / SAW_RADIUS);
@@ -80,7 +86,10 @@ function createTrapTextures() {
   chain.repeat.set(1, 24);
 
   return {
-    wall,
+    wall: createTrapStoneTexture(worldId, WALL_RANGE, [-0.3]),
+    column: createTrapStoneTexture(worldId, COLUMN_RANGE, [1.75, 5.2]),
+    wallVines: createVinesTexture(worldId, WALL_VINES, 9),
+    columnVines: createVinesTexture(worldId, COLUMN_VINES, 11),
     saw,
     chain,
     iron: createRustedIronTexture(),
@@ -127,13 +136,40 @@ function TrapOutline({
       {hasEdges && (
         <Edges
           threshold={35}
-          lineWidth={1.2}
-          color={isHit ? '#ffb4a8' : '#ffffff'}
+          lineWidth={1}
+          color={isHit ? '#ffb4a8' : '#e6d9bd'}
           transparent
-          opacity={0.75}
+          opacity={isHit ? 0.7 : 0.28}
         />
       )}
     </>
+  );
+}
+
+/** Lianas sobre la cara de delante. No chocan: son solo dibujo. */
+function Vines({
+  tex,
+  top,
+  height,
+  z = WALL_DEPTH / 2 + 0.06,
+  width = 1.5,
+}: {
+  tex: THREE.Texture;
+  top: number;
+  height: number;
+  z?: number;
+  width?: number;
+}) {
+  return (
+    <mesh position={[0, top - height / 2, z]}>
+      <planeGeometry args={[width, height]} />
+      <meshStandardMaterial
+        map={tex}
+        transparent
+        depthWrite={false}
+        roughness={1}
+      />
+    </mesh>
   );
 }
 
@@ -219,6 +255,7 @@ function createBrokenWallGeometry(): THREE.BufferGeometry {
     bevelSegments: 1,
   });
   geo.translate(0, 0, -WALL_DEPTH / 2);
+  applyTrapUvs(geo, WALL_RANGE);
   return geo;
 }
 
@@ -283,6 +320,7 @@ function Chain({
 function Sawblade({ obs, tex, isHit, onHit }: TrapProps) {
   const bladeRef = useRef<THREE.Group | null>(null);
   const { bodyRef } = useTrapMotion(obs);
+  const cut = useCutGlow(obs);
   const position = useMemo<[number, number, number]>(
     () => [obs.x, obs.y, 0],
     [obs.x, obs.y]
@@ -316,6 +354,7 @@ function Sawblade({ obs, tex, isHit, onHit }: TrapProps) {
               metalness={0.1}
               roughness={0.45}
               {...hitGlow(isHit)}
+              {...cut}
             />
             <TrapOutline isHit={isHit} hasEdges={false} />
           </mesh>
@@ -363,6 +402,7 @@ function Sawblade({ obs, tex, isHit, onHit }: TrapProps) {
 }
 
 function BrokenWall({ obs, tex, isHit, onHit }: TrapProps) {
+  const cut = useCutGlow(obs);
   const geometry = useMemo(() => createBrokenWallGeometry(), []);
   useEffect(() => () => geometry.dispose(), [geometry]);
 
@@ -379,9 +419,11 @@ function BrokenWall({ obs, tex, isHit, onHit }: TrapProps) {
           map={tex.wall}
           roughness={0.85}
           {...hitGlow(isHit)}
+          {...cut}
         />
         <TrapOutline isHit={isHit} />
       </mesh>
+      <Vines tex={tex.wallVines} top={-0.12} height={WALL_VINES} />
     </RigidBody>
   );
 }
@@ -484,6 +526,15 @@ function Guillotine({ obs, tex, isHit, onHit }: TrapProps) {
         <meshStandardMaterial map={tex.wood} roughness={0.9} />
         <TrapOutline isHit={false} />
       </mesh>
+      <group position={[obs.x, beamY, 0]}>
+        <Vines
+          tex={tex.wallVines}
+          top={0.2}
+          height={2.4}
+          width={0.95}
+          z={SUPPORT_Z + 0.3}
+        />
+      </group>
     </group>
   );
 }
@@ -516,10 +567,12 @@ function createColumnGeometry(): THREE.BufferGeometry {
     }
   );
   geo.translate(0, 0, -WALL_DEPTH / 2);
+  applyTrapUvs(geo, COLUMN_RANGE);
   return geo;
 }
 
 function Column({ obs, tex, isHit, onHit }: TrapProps) {
+  const cut = useCutGlow(obs);
   const geometry = useMemo(() => createColumnGeometry(), []);
   useEffect(() => () => geometry.dispose(), [geometry]);
 
@@ -533,9 +586,10 @@ function Column({ obs, tex, isHit, onHit }: TrapProps) {
       <CuboidCollider args={COLUMN_BOX.half} position={COLUMN_BOX.at} />
       <mesh geometry={geometry} castShadow receiveShadow>
         <meshStandardMaterial
-          map={tex.wall}
+          map={tex.column}
           roughness={0.85}
           {...hitGlow(isHit)}
+          {...cut}
         />
         <TrapOutline isHit={isHit} />
       </mesh>
@@ -547,6 +601,13 @@ function Column({ obs, tex, isHit, onHit }: TrapProps) {
           roughness={0.5}
         />
       </mesh>
+      {/* Acaban antes que la piedra: el borde que mata queda a la vista */}
+      <Vines
+        tex={tex.columnVines}
+        top={COLUMN_VINES + 0.15}
+        height={COLUMN_VINES}
+        z={WALL_DEPTH / 2 + 0.1}
+      />
     </RigidBody>
   );
 }
@@ -565,7 +626,8 @@ export function Traps({
   levelId: string;
   obstacles: ObstacleDef[];
 }) {
-  const tex = useMemo(() => createTrapTextures(), []);
+  const { worldId } = useCurrentLevel();
+  const tex = useMemo(() => createTrapTextures(worldId), [worldId]);
   useEffect(
     () => () => Object.values(tex).forEach((texture) => texture.dispose()),
     [tex]
@@ -597,7 +659,6 @@ export function Traps({
           />
         );
       })}
-      <ExposedTraps obstacles={obstacles} />
       <CrashFlash />
     </>
   );

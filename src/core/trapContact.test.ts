@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ObstacleDef } from './levels';
 import { createSegmentsForLevel, evaluateSegments } from './piecewise';
-import { getContactPoint, getExposedOutlines } from './trapContact';
+import { getContactPoint, getCutHeights, NO_CUT } from './trapContact';
 
 const bridge = (y0: number, a = 0) =>
   // y0 es la altura en x = 0; el tramo empieza en -5
@@ -27,24 +27,27 @@ describe('trap contact', () => {
     expect(point.y).toBeCloseTo(3 - 0.78);
   });
 
-  it('marks only what sticks out above the bridge', () => {
-    expect(getExposedOutlines(wall, bridge(2.1))).toEqual([]);
-    const [outline, ...others] = getExposedOutlines(wall, bridge(1.7));
-    expect(others).toEqual([]);
-    expect(Math.min(...outline!.map((p) => p.y))).toBeCloseTo(1.7);
-    expect(Math.max(...outline!.map((p) => p.y))).toBeCloseTo(2);
+  const cuts = (obstacle: ObstacleDef, deck: ReturnType<typeof bridge>) =>
+    getCutHeights(obstacle, deck).heights;
+  const isClear = (heights: number[]) => heights.every((y) => y === NO_CUT);
+
+  it('finds where the bridge cuts through a trap', () => {
+    expect(isClear(cuts(wall, bridge(2.1)))).toBe(true);
+    for (const y of cuts(wall, bridge(1.7))) expect(y).toBeCloseTo(1.7);
     // En cuesta solo asoma un lado
-    const [corner] = getExposedOutlines(wall, bridge(2, 0.5));
-    expect(Math.max(...corner!.map((p) => p.x))).toBeLessThan(0);
+    const slope = cuts(wall, bridge(2, 0.5));
+    expect(slope[0]).toBeCloseTo(1.7);
+    expect(slope.at(-1)).toBe(NO_CUT);
   });
 
   it('ignores traps clear of the bridge or crossing it on purpose', () => {
     const column: ObstacleDef = { kind: 'column', x: 0, y: 3 };
-    expect(getExposedOutlines(column, bridge(2))).toEqual([]);
-    expect(getExposedOutlines(column, bridge(3.2))).toHaveLength(1);
+    expect(isClear(cuts(column, bridge(2)))).toBe(true);
+    expect(cuts(column, bridge(3.2))).not.toContain(NO_CUT);
     // El puente pasa por debajo del muro
-    expect(getExposedOutlines(wall, bridge(-2))).toEqual([]);
+    expect(isClear(cuts(wall, bridge(-2)))).toBe(true);
     const moving: ObstacleDef = { kind: 'sawblade', x: 0, y: 2, travel: 1 };
-    expect(getExposedOutlines(moving, bridge(2))).toEqual([]);
+    expect(isClear(cuts(moving, bridge(2)))).toBe(true);
+    expect(isClear(cuts(wall, []))).toBe(true);
   });
 });

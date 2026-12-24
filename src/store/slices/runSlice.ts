@@ -37,7 +37,6 @@ interface RunState {
   activeRunSegmentIndex: number | null;
   collectedRelics: boolean[];
   lastWin: WinSummary | null;
-  /** Se conserva al volver a editar, hasta el siguiente tiro. */
   crash: Crash | null;
   gravity: number;
   friction: number;
@@ -140,6 +139,7 @@ export const createRunSlice =
     resetRun: () =>
       set((state) => ({
         status: 'idle',
+        crash: null,
         runId: state.runId + 1,
         elapsedTime: 0,
         activeRunSegmentIndex: null,
