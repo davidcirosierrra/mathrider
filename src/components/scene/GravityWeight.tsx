@@ -6,7 +6,7 @@ import {
 } from '../../core/physicsControls';
 import { useCurrentLevel, useGameStore } from '../../store/gameStore';
 
-/** Pesa que cuelga de la peana: bajarla da más gravedad. */
+/** Pesa que cuelga del plato de salida: bajarla da más gravedad. */
 export function GravityWeight() {
   const gravity = useGameStore((s) => s.gravity);
 

@@ -10,8 +10,6 @@ import {
   GOAL_LEDGE_BOXES,
   LEDGE_DEPTH,
   START_LEDGE,
-  START_LEDGE_CENTER,
-  START_LEDGE_WIDTH,
 } from '../../core/world';
 import { useCurrentLevel, useGameStore } from '../../store/gameStore';
 import {
@@ -19,6 +17,7 @@ import {
   createGoalEmblemTexture,
   createOrbMistTexture,
 } from './textures';
+import { LaunchPlate } from './LaunchPlate';
 import { Traps } from './Traps';
 
 /**
@@ -28,38 +27,23 @@ import { Traps } from './Traps';
 function createBrokenSlabGeometry(
   width: number,
   depth: number,
-  thickness: number,
-  breakSide: 'left' | 'right'
+  thickness: number
 ): THREE.BufferGeometry {
   const hw = width / 2;
   const hd = depth / 2;
   const shape = new THREE.Shape();
 
-  if (breakSide === 'left') {
-    shape.moveTo(-hw + 0.14, -hd + 0.1);
-    shape.lineTo(-hw - 0.12, -hd * 0.45);
-    shape.lineTo(-hw + 0.08, -hd * 0.1);
-    shape.lineTo(-hw - 0.16, hd * 0.25);
-    shape.lineTo(-hw + 0.06, hd * 0.65);
-    shape.lineTo(-hw + 0.22, hd - 0.05);
-    shape.lineTo(hw - 0.08, hd - 0.04);
-    shape.lineTo(hw, hd - 0.22);
-    shape.lineTo(hw, -hd + 0.18);
-    shape.lineTo(hw - 0.14, -hd + 0.02);
-    shape.closePath();
-  } else {
-    shape.moveTo(-hw, -hd + 0.16);
-    shape.lineTo(-hw, hd - 0.18);
-    shape.lineTo(-hw + 0.12, hd - 0.04);
-    shape.lineTo(hw - 0.2, hd - 0.06);
-    shape.lineTo(hw + 0.1, hd * 0.55);
-    shape.lineTo(hw - 0.08, hd * 0.18);
-    shape.lineTo(hw + 0.14, -hd * 0.2);
-    shape.lineTo(hw - 0.06, -hd * 0.62);
-    shape.lineTo(hw - 0.22, -hd + 0.04);
-    shape.lineTo(-hw + 0.1, -hd + 0.02);
-    shape.closePath();
-  }
+  shape.moveTo(-hw, -hd + 0.16);
+  shape.lineTo(-hw, hd - 0.18);
+  shape.lineTo(-hw + 0.12, hd - 0.04);
+  shape.lineTo(hw - 0.2, hd - 0.06);
+  shape.lineTo(hw + 0.1, hd * 0.55);
+  shape.lineTo(hw - 0.08, hd * 0.18);
+  shape.lineTo(hw + 0.14, -hd * 0.2);
+  shape.lineTo(hw - 0.06, -hd * 0.62);
+  shape.lineTo(hw - 0.22, -hd + 0.04);
+  shape.lineTo(-hw + 0.1, -hd + 0.02);
+  shape.closePath();
 
   const geo = new THREE.ExtrudeGeometry(shape, {
     depth: thickness,
@@ -74,18 +58,10 @@ function createBrokenSlabGeometry(
   return geo;
 }
 
-function BrokenLedgeVisual({
-  stoneTex,
-  breakSide,
-  width = 1.95,
-}: {
-  stoneTex: THREE.CanvasTexture;
-  breakSide: 'left' | 'right';
-  width?: number;
-}) {
+function BrokenLedgeVisual({ stoneTex }: { stoneTex: THREE.CanvasTexture }) {
   const slabGeo = useMemo(
-    () => createBrokenSlabGeometry(width, LEDGE_DEPTH, 0.28, breakSide),
-    [breakSide, width]
+    () => createBrokenSlabGeometry(1.95, LEDGE_DEPTH, 0.28),
+    []
   );
 
   useEffect(() => {
@@ -94,16 +70,13 @@ function BrokenLedgeVisual({
     };
   }, [slabGeo]);
 
-  // Las piedras de debajo se reparten a lo ancho de la losa
-  const dir = (breakSide === 'left' ? -1 : 1) * (width / 1.95);
-
   return (
     <group>
       <mesh geometry={slabGeo} castShadow receiveShadow>
         <meshStandardMaterial map={stoneTex} roughness={0.94} />
       </mesh>
       <mesh
-        position={[dir * 0.62, -0.36, 0.58]}
+        position={[0.62, -0.36, 0.58]}
         rotation={[0.3, 0.5, -0.25]}
         castShadow
       >
@@ -111,14 +84,14 @@ function BrokenLedgeVisual({
         <meshStandardMaterial map={stoneTex} color="#826a4f" roughness={0.96} />
       </mesh>
       <mesh
-        position={[dir * 0.45, -0.44, -0.52]}
+        position={[0.45, -0.44, -0.52]}
         rotation={[-0.2, 0.4, 0.35]}
         castShadow
       >
         <dodecahedronGeometry args={[0.18, 0]} />
         <meshStandardMaterial map={stoneTex} color="#6f583f" roughness={0.96} />
       </mesh>
-      <mesh position={[-dir * 0.38, -0.34, 0.72]} rotation={[0.2, -0.4, 0.15]}>
+      <mesh position={[-0.38, -0.34, 0.72]} rotation={[0.2, -0.4, 0.15]}>
         <dodecahedronGeometry args={[0.15, 0]} />
         <meshStandardMaterial map={stoneTex} color="#7a6248" roughness={0.96} />
       </mesh>
@@ -264,7 +237,7 @@ export function FloatingIslands() {
 
   return (
     <group>
-      {/* COMPACT BROKEN START LEDGE (Left) */}
+      {/* Salida: caja invisible con el plato de luz */}
       <RigidBody
         key={`${level.id}-start-${level.startY}-${startX}`}
         type="fixed"
@@ -276,13 +249,7 @@ export function FloatingIslands() {
         {START_LEDGE.boxes.map(({ half, at }, i) => (
           <CuboidCollider key={i} args={half} position={at} />
         ))}
-        <group position={[START_LEDGE_CENTER, 0, 0]}>
-          <BrokenLedgeVisual
-            stoneTex={stoneTex}
-            breakSide="left"
-            width={START_LEDGE_WIDTH}
-          />
-        </group>
+        <LaunchPlate glowColor={theme.accentColor} />
       </RigidBody>
 
       {/* COMPACT BROKEN GOAL LEDGE (Right) with level-specific math emblem */}
@@ -296,7 +263,7 @@ export function FloatingIslands() {
         {GOAL_LEDGE_BOXES.map(({ half, at }, i) => (
           <CuboidCollider key={i} args={half} position={at} />
         ))}
-        <BrokenLedgeVisual stoneTex={stoneTex} breakSide="right" />
+        <BrokenLedgeVisual stoneTex={stoneTex} />
         <GoalMathEmblem
           symbol={level.goalSymbol}
           glowColor={theme.accentColor}

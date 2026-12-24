@@ -69,6 +69,14 @@ function createMobiusBandGeometry(): THREE.BufferGeometry {
   return geo;
 }
 
+/** Poco metálico: la escena no tiene nada que reflejar y saldría negro. */
+const BRONZE = {
+  metalness: 0.2,
+  roughness: 0.36,
+  emissive: '#ffb765',
+  emissiveIntensity: 0.1,
+};
+
 /** Möbius: su dibujo, la puntería y, durante el tiro, la bola física. */
 export function MobiusCharacter() {
   const status = useGameStore((s) => s.status);
@@ -154,8 +162,8 @@ export function MobiusCharacter() {
             <torusGeometry args={[0.42, 0.15, 20, 48]} />
             <meshStandardMaterial
               map={bronzeTex}
-              metalness={0.72}
-              roughness={0.42}
+              {...BRONZE}
+              emissiveMap={bronzeTex}
             />
           </mesh>
 
@@ -163,9 +171,8 @@ export function MobiusCharacter() {
           <mesh geometry={mobiusGeo} castShadow>
             <meshStandardMaterial
               map={bronzeTex}
-              color="#d4a048"
-              metalness={0.75}
-              roughness={0.35}
+              {...BRONZE}
+              emissiveMap={bronzeTex}
               side={THREE.DoubleSide}
             />
           </mesh>
@@ -179,8 +186,8 @@ export function MobiusCharacter() {
             >
               <boxGeometry args={[0.18, 0.08, 0.34]} />
               <meshStandardMaterial
-                color="#472d16"
-                metalness={0.65}
+                color="#6b4522"
+                metalness={0.2}
                 roughness={0.5}
               />
             </mesh>
@@ -200,12 +207,23 @@ export function MobiusCharacter() {
           </mesh>
         </group>
 
+        {/* Luz propia: que no se apague en las zonas oscuras */}
+        <pointLight
+          position={[-0.3, 0.7, 1.5]}
+          color="#ffe0b0"
+          intensity={1.3}
+          distance={3.6}
+          decay={1.6}
+        />
+
         {/* Thin spinning brass astrolabe ring */}
         <mesh ref={astrolabeRef} rotation={[Math.PI / 3, 0, 0]}>
           <torusGeometry args={[0.24, 0.018, 8, 28]} />
           <meshStandardMaterial
-            color="#d99b26"
-            metalness={0.85}
+            color="#ffc94d"
+            emissive="#b06a10"
+            emissiveIntensity={0.6}
+            metalness={0.2}
             roughness={0.25}
           />
         </mesh>

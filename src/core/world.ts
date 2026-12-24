@@ -18,9 +18,9 @@ export interface BoxSpec {
 export const BALL = { density: 1.2, linearDamping: 0.04, angularDamping: 0.06 };
 
 export const LEDGE_DEPTH = 2.7;
-export const START_LEDGE_WIDTH = LEDGE_BACK + LEDGE_EDGE;
+const START_LEDGE_WIDTH = LEDGE_BACK + LEDGE_EDGE;
 /** La peana es más corta por delante, para poder tirar hacia abajo. */
-export const START_LEDGE_CENTER = (LEDGE_EDGE - LEDGE_BACK) / 2;
+const START_LEDGE_CENTER = (LEDGE_EDGE - LEDGE_BACK) / 2;
 
 export const START_LEDGE = {
   friction: 0.04,

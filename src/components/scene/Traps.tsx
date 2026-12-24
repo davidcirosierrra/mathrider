@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { Edges, Outlines } from '@react-three/drei';
+import { Outlines } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import {
   BallCollider,
@@ -43,10 +43,13 @@ import {
   createSawbladeTexture,
 } from './textures';
 import {
+  applyTrapLight,
   applyTrapUvs,
   COLUMN_RANGE,
   createTrapStoneTexture,
   createVinesTexture,
+  GROWTH,
+  VINES_RIM,
   WALL_RANGE,
 } from './trapTextures';
 
@@ -88,8 +91,9 @@ function createTrapTextures(worldId: WorldId) {
   return {
     wall: createTrapStoneTexture(worldId, WALL_RANGE, [-0.3]),
     column: createTrapStoneTexture(worldId, COLUMN_RANGE, [1.75, 5.2]),
-    wallVines: createVinesTexture(worldId, WALL_VINES, 9),
-    columnVines: createVinesTexture(worldId, COLUMN_VINES, 11),
+    outline: GROWTH[worldId].outline,
+    wallVines: createVinesTexture(worldId, WALL_VINES, 8, true),
+    columnVines: createVinesTexture(worldId, COLUMN_VINES, 11, false),
     saw,
     chain,
     iron: createRustedIronTexture(),
@@ -117,32 +121,11 @@ const hitGlow = (isHit: boolean) => ({
   emissiveIntensity: isHit ? 0.45 : 0,
 });
 
-/** Contorno oscuro y filo claro: se recorta en fondos claros y oscuros. */
-function TrapOutline({
-  isHit,
-  hasEdges = true,
-}: {
-  isHit: boolean;
-  hasEdges?: boolean;
-}) {
+/** Contorno fino del tono más oscuro del mundo; la luz ya está en la piedra. */
+function TrapOutline({ color, isHit }: { color: string; isHit: boolean }) {
   return (
-    <>
-      {/* Con `screenspace`, pese al nombre, el grosor va en unidades de la escena */}
-      <Outlines
-        screenspace
-        thickness={0.075}
-        color={isHit ? '#5c0a05' : '#07080c'}
-      />
-      {hasEdges && (
-        <Edges
-          threshold={35}
-          lineWidth={1}
-          color={isHit ? '#ffb4a8' : '#e6d9bd'}
-          transparent
-          opacity={isHit ? 0.7 : 0.28}
-        />
-      )}
-    </>
+    // Con `screenspace`, pese al nombre, el grosor va en unidades de la escena
+    <Outlines screenspace thickness={0.045} color={isHit ? '#5c0a05' : color} />
   );
 }
 
@@ -256,6 +239,7 @@ function createBrokenWallGeometry(): THREE.BufferGeometry {
   });
   geo.translate(0, 0, -WALL_DEPTH / 2);
   applyTrapUvs(geo, WALL_RANGE);
+  applyTrapLight(geo);
   return geo;
 }
 
@@ -356,7 +340,7 @@ function Sawblade({ obs, tex, isHit, onHit }: TrapProps) {
               {...hitGlow(isHit)}
               {...cut}
             />
-            <TrapOutline isHit={isHit} hasEdges={false} />
+            <TrapOutline color={tex.outline} isHit={isHit} />
           </mesh>
         ))}
         <mesh rotation={[Math.PI / 2, 0, 0]} castShadow>
@@ -417,13 +401,16 @@ function BrokenWall({ obs, tex, isHit, onHit }: TrapProps) {
       <mesh geometry={geometry} castShadow receiveShadow>
         <meshStandardMaterial
           map={tex.wall}
-          roughness={0.85}
+          bumpMap={tex.wall}
+          bumpScale={4}
+          vertexColors
+          roughness={0.9}
           {...hitGlow(isHit)}
           {...cut}
         />
-        <TrapOutline isHit={isHit} />
+        <TrapOutline color={tex.outline} isHit={isHit} />
       </mesh>
-      <Vines tex={tex.wallVines} top={-0.12} height={WALL_VINES} />
+      <Vines tex={tex.wallVines} top={VINES_RIM - 0.04} height={WALL_VINES} />
     </RigidBody>
   );
 }
@@ -472,7 +459,7 @@ function Guillotine({ obs, tex, isHit, onHit }: TrapProps) {
             roughness={0.5}
             {...hitGlow(isHit)}
           />
-          <TrapOutline isHit={isHit} />
+          <TrapOutline color={tex.outline} isHit={isHit} />
         </mesh>
         <mesh geometry={blade.edge} castShadow>
           <meshStandardMaterial
@@ -512,7 +499,7 @@ function Guillotine({ obs, tex, isHit, onHit }: TrapProps) {
             >
               <boxGeometry args={[0.15, postHeight, 0.2]} />
               <meshStandardMaterial map={tex.wood} roughness={0.9} />
-              <TrapOutline isHit={false} />
+              <TrapOutline color={tex.outline} isHit={false} />
             </mesh>
           ))}
           <Chain
@@ -524,7 +511,7 @@ function Guillotine({ obs, tex, isHit, onHit }: TrapProps) {
       <mesh position={[obs.x, beamY + 0.1, 0]} castShadow>
         <boxGeometry args={[0.75, 0.28, SUPPORT_Z * 2 + 0.4]} />
         <meshStandardMaterial map={tex.wood} roughness={0.9} />
-        <TrapOutline isHit={false} />
+        <TrapOutline color={tex.outline} isHit={false} />
       </mesh>
       <group position={[obs.x, beamY, 0]}>
         <Vines
@@ -568,6 +555,7 @@ function createColumnGeometry(): THREE.BufferGeometry {
   );
   geo.translate(0, 0, -WALL_DEPTH / 2);
   applyTrapUvs(geo, COLUMN_RANGE);
+  applyTrapLight(geo);
   return geo;
 }
 
@@ -587,11 +575,14 @@ function Column({ obs, tex, isHit, onHit }: TrapProps) {
       <mesh geometry={geometry} castShadow receiveShadow>
         <meshStandardMaterial
           map={tex.column}
-          roughness={0.85}
+          bumpMap={tex.column}
+          bumpScale={4}
+          vertexColors
+          roughness={0.9}
           {...hitGlow(isHit)}
           {...cut}
         />
-        <TrapOutline isHit={isHit} />
+        <TrapOutline color={tex.outline} isHit={isHit} />
       </mesh>
       <mesh position={[0, 0.95, 0]} castShadow>
         <boxGeometry args={[COLUMN_WIDTH + 0.14, 0.2, WALL_DEPTH + 0.14]} />
@@ -629,7 +620,10 @@ export function Traps({
   const { worldId } = useCurrentLevel();
   const tex = useMemo(() => createTrapTextures(worldId), [worldId]);
   useEffect(
-    () => () => Object.values(tex).forEach((texture) => texture.dispose()),
+    () => () =>
+      Object.values(tex).forEach((item) => {
+        if (item instanceof THREE.Texture) item.dispose();
+      }),
     [tex]
   );
   const hitIndex = useGameStore((s) => s.crash?.obstacle);

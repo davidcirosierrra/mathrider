@@ -271,9 +271,9 @@ export function createEngravedBronzeTexture(): THREE.CanvasTexture {
   if (ctx) {
     // Aged hammered bronze base
     const grad = ctx.createLinearGradient(0, 0, 0, 128);
-    grad.addColorStop(0, '#7c5321');
-    grad.addColorStop(0.5, '#c89238');
-    grad.addColorStop(1, '#684319');
+    grad.addColorStop(0, '#8f5f28');
+    grad.addColorStop(0.5, '#d99f42');
+    grad.addColorStop(1, '#7d511f');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 512, 128);
 
@@ -354,6 +354,47 @@ export function createEulerRelicTexture(): THREE.CanvasTexture {
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 4;
   return texture;
+}
+
+/** Resplandor redondo y haz que se apaga hacia arriba, en blanco. */
+export function createGlowTexture(): {
+  halo: THREE.CanvasTexture;
+  beam: THREE.CanvasTexture;
+} {
+  const paint = (
+    width: number,
+    height: number,
+    fill: (ctx: CanvasRenderingContext2D) => CanvasGradient
+  ) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      ctx.fillStyle = fill(ctx);
+      ctx.fillRect(0, 0, width, height);
+    }
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    return texture;
+  };
+  return {
+    halo: paint(256, 256, (ctx) => {
+      const gradient = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
+      gradient.addColorStop(0, 'rgba(255, 255, 255, 0.75)');
+      gradient.addColorStop(0.35, 'rgba(255, 255, 255, 0.36)');
+      gradient.addColorStop(0.7, 'rgba(255, 255, 255, 0.08)');
+      gradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      return gradient;
+    }),
+    beam: paint(4, 128, (ctx) => {
+      const gradient = ctx.createLinearGradient(0, 128, 0, 0);
+      gradient.addColorStop(0, 'rgba(255, 255, 255, 0.6)');
+      gradient.addColorStop(0.4, 'rgba(255, 255, 255, 0.18)');
+      gradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      return gradient;
+    }),
+  };
 }
 
 export function createGoalEmblemTexture(
