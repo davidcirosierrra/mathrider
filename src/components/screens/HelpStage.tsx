@@ -17,7 +17,7 @@ import { useCoarsePointer } from '../../hooks/useCoarsePointer';
 import { useShortScreen } from '../../hooks/useShortScreen';
 import { FormulaText, RangeText } from '../ui/FormulaText';
 import { VectorFormula } from '../ui/VectorFormula';
-import type { HelpInput } from '../scene/helpPointers';
+import type { HelpInput } from '../scene/helpGesture';
 
 // Three.js va en su chunk, que ya se precarga con la portada
 const HelpScene = lazy(async () => ({
@@ -33,9 +33,9 @@ const INSETS = {
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 function getInput(step: HelpStepId, isTouch: boolean): HelpInput {
-  if (isTouch) return 'touch';
+  if (isTouch) return 'point';
   if (step === 'shape' || step === 'width') return 'wheel';
-  return step === 'frequency' ? 'none' : 'mouse';
+  return step === 'frequency' ? 'none' : 'point';
 }
 
 /** Una demostración en marcha y, debajo, lo que está cambiando. */

@@ -17,11 +17,9 @@ describe('demostraciones de la ayuda', () => {
   it.each(steps)('%s acaba como empieza, sin dedos en pantalla', (id) => {
     const first = getHelpFrame(id, 0);
     const last = getHelpFrame(id, helpSeconds(id));
-    for (const { pointers } of [first, last]) {
-      for (const { opacity, isDown } of pointers) {
-        expect(opacity).toBeCloseTo(0);
-        expect(isDown).toBe(false);
-      }
+    for (const { gesture } of [first, last]) {
+      expect(gesture.opacity).toBeCloseTo(0);
+      expect(gesture.isDown).toBe(false);
     }
     // El doble toque da la vuelta al ciclo de funciones
     if (id !== 'kind') expect(last.segment.kind).toBe(first.segment.kind);
@@ -39,6 +37,26 @@ describe('demostraciones de la ayuda', () => {
         expect(evaluate(x)).toBeLessThan(4.5);
       }
     }
+  });
+
+  it('el vector de un dedo mide lo mismo que cambia el tramo', () => {
+    const { segment, gesture } = getHelpFrame('height', helpStillAt('height'));
+    const { y0 } = getHelpFrame('height', 0).segment;
+    expect(gesture.points[0].y - gesture.from!.y).toBeCloseTo(segment.y0 - y0);
+    const pinch = getHelpFrame('width', helpStillAt('width'));
+    const start = getHelpFrame('width', 0);
+    const spread = ({ gesture: { points } }: typeof pinch) =>
+      points[1]!.x - points[0].x;
+    const width = ({ segment: { xStart, xEnd } }: typeof pinch) =>
+      xEnd - xStart;
+    expect(spread(pinch) - spread(start)).toBeCloseTo(
+      width(pinch) - width(start)
+    );
+  });
+
+  it('el doble toque da dos ondas', () => {
+    expect(getHelpFrame('kind', 1.3).gesture.ripples).toHaveLength(2);
+    expect(getHelpFrame('height', 1.3).gesture.ripples).toHaveLength(0);
   });
 
   it('tirar apunta y, al soltar, lleva a Möbius hasta la meta', () => {

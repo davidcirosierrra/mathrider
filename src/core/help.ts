@@ -198,21 +198,39 @@ const EDITED: SegmentDef = {
 };
 const KINDS: SegmentKind[] = ['sin', 'parabola', 'tanh'];
 
-/** Un dedo recorre esto por unidad de mundo al cambiar la forma. */
-const PX_PER_UNIT = 60;
-/** Los dedos van por debajo del tramo: no lo tapan y el gesto vale igual. */
-const FINGER_Y = 0.35;
+/** Menos que en un móvil: exagera el recorrido para que se vea el vector. */
+const PX_PER_UNIT = 30;
+/** Media separación entre dos dedos juntos. */
+const PAIR = 0.45;
+/** Lo que tarda en apagarse la onda de un toque. */
+const RIPPLE_SECONDS = 0.55;
 const START_GRAVITY = 6;
 const START_RESTITUTION = 0.15;
 const BOUNCE_SECONDS = 0.9;
 
 export type HelpField = 'y0' | 'x0' | 'a' | 'b' | 'xEnd' | 'range';
 
-export interface HelpPointer {
+export interface HelpPoint {
   x: number;
   y: number;
-  /** Dedos juntos; un pellizco son dos punteros de uno. */
-  fingers: 1 | 2;
+}
+
+/** Un gesto dibujado como geometría: cada dedo es un punto. */
+export interface HelpGesture {
+  /** Uno por dedo; si son dos, los une un segmento. */
+  points: [HelpPoint] | [HelpPoint, HelpPoint];
+  /** Dónde empezó: de ahí al punto (o al medio de los dos) va el vector. */
+  from?: HelpPoint;
+  /** Goma de Möbius al dedo, al tirar. */
+  anchor?: HelpPoint;
+  /** Lo que cambia: el desplazamiento o la distancia entre los dos puntos. */
+  label?: 'Δx' | 'Δy' | 'd';
+  /** Lado libre para la etiqueta: 1 es a la derecha o debajo. */
+  side: 1 | -1;
+  /** De −1 a 1, para dibujarlo como giro de rueda en escritorio. */
+  turn: number;
+  /** Ondas de los toques, de 0 a 1 según se abren. */
+  ripples: number[];
   isDown: boolean;
   opacity: number;
 }
@@ -221,7 +239,7 @@ export interface HelpPointer {
 export interface HelpFrame {
   segment: SegmentDef;
   field?: HelpField;
-  pointers: HelpPointer[];
+  gesture: HelpGesture;
   launch: LaunchSpec | null;
   gravity: number;
   restitution: number;
@@ -244,6 +262,13 @@ function ramp(t: number, from: number, to: number): number {
 
 /** Va a 1, pasa a −1 y vuelve a 0: cada vuelta empieza como acabó. */
 const sway = (t: number) => Math.sin(2 * Math.PI * ramp(t, 0.8, 3.7));
+
+/** Ondas de los toques dados en esos instantes. */
+function ripplesAt(t: number, taps: number[]): number[] {
+  return taps
+    .map((tap) => (t - tap) / RIPPLE_SECONDS)
+    .filter((progress) => progress > 0 && progress < 1);
+}
 
 const PULL = { dx: -2, dy: -0.35 };
 const RELEASE_AT = 2.4;
@@ -291,15 +316,13 @@ function pullFrame(t: number, base: HelpFrame): HelpFrame {
   const isDown = t > 0.6 && t < RELEASE_AT;
   const pulled = ramp(t, 0.7, 1.9);
   const pull = { dx: PULL.dx * pulled, dy: PULL.dy * pulled };
-  const pointers: HelpPointer[] = [
-    {
-      x: x + pull.dx,
-      y: y + pull.dy,
-      fingers: 1,
-      isDown,
-      opacity: ramp(t, 0.1, 0.5) - ramp(t, RELEASE_AT, RELEASE_AT + 0.3),
-    },
-  ];
+  const gesture: HelpGesture = {
+    ...base.gesture,
+    points: [{ x: x + pull.dx, y: y + pull.dy }],
+    anchor: isDown ? { x, y } : undefined,
+    isDown,
+    opacity: ramp(t, 0.1, 0.5) - ramp(t, RELEASE_AT, RELEASE_AT + 0.3),
+  };
   const step = Math.floor((t - RELEASE_AT) / ROLL_STEP);
   const rolled = ROLL[clamp(step, 0, ROLL.length - 1)]!;
   const mobius =
@@ -308,7 +331,7 @@ function pullFrame(t: number, base: HelpFrame): HelpFrame {
       : { ...rolled, opacity: 1 - ramp(t, ARRIVE_AT, ARRIVE_AT + 0.25) };
   return {
     ...base,
-    pointers,
+    gesture,
     launch: isDown ? pullToLaunch(pull.dx, pull.dy) : null,
     mobius,
     goalFlash:
@@ -324,14 +347,13 @@ function gravityFrame(t: number, base: HelpFrame): HelpFrame {
   return {
     ...base,
     gravity: weightDropToGravity(drop),
-    pointers: [
-      {
-        x: anchor.x, // Por la punta: la mano no la tapa
-        y: anchor.y - drop - 0.4,
-        fingers: 1,
-        ...touching(t, 0.7, 3.7),
-      },
-    ],
+    gesture: {
+      ...base.gesture,
+      points: [{ x: anchor.x, y: anchor.y - drop }],
+      from: { x: anchor.x, y: anchor.y - from },
+      label: 'Δy',
+      ...touching(t, 0.7, 3.7),
+    },
   };
 }
 
@@ -355,15 +377,15 @@ function bounceFrame(t: number, base: HelpFrame): HelpFrame {
     restitution,
     isRingOpen,
     mobius: { ...base.mobius, y: base.mobius.y + height },
-    pointers: [
-      {
-        x,
-        y,
-        fingers: 1,
-        isDown: (t > 0.7 && t < 0.95) || (t > 1.75 && t < 3.4),
-        opacity: ramp(t, 0.1, 0.4) - ramp(t, 3.5, 3.8),
-      },
-    ],
+    gesture: {
+      ...base.gesture,
+      points: [{ x, y }],
+      from: t > 1.75 ? { x, y: ring + from } : undefined,
+      label: 'Δy',
+      ripples: ripplesAt(t, [0.75]),
+      isDown: (t > 0.7 && t < 0.95) || (t > 1.75 && t < 3.4),
+      opacity: ramp(t, 0.1, 0.4) - ramp(t, 3.5, 3.8),
+    },
   };
 }
 
@@ -381,74 +403,111 @@ function segmentFrame(
 ): HelpFrame {
   const move = sway(t);
   const touch = touching(t, 0.7, 3.8);
-  const finger: HelpPointer = { x: 0, y: FINGER_Y, fingers: 1, ...touch };
+  // En su centro el tramo vale siempre `y0`: ahí se apoya el dedo
+  const centre = { x: 0, y: EDITED.y0 };
+  const gesture: HelpGesture = {
+    ...base.gesture,
+    ...touch,
+    points: [centre],
+    from: centre,
+    turn: move,
+  };
   const show = (
     segment: SegmentDef,
     field: HelpField,
-    ...pointers: HelpPointer[]
+    changes: Partial<HelpGesture>
   ): HelpFrame => ({
     ...base,
     segment,
     field: touch.isDown ? field : undefined,
-    pointers,
+    gesture: { ...gesture, ...changes },
   });
+  const pair = (x: number, y: number, reach: number): HelpGesture['points'] => [
+    { x: x - reach, y },
+    { x: x + reach, y },
+  ];
+  /** El lado al que no va la curva al desplazarse a derecha o izquierda. */
+  const side = move < 0 ? -1 : 1;
   const slide = (key: 'a' | 'b', px: number) =>
     reshape(EDITED, key, slideParam(recentre(EDITED), key, px) ?? EDITED[key]);
 
   switch (id) {
     case 'height': {
-      const dy = move * 0.7;
-      return show({ ...EDITED, y0: EDITED.y0 + dy }, 'y0', {
-        ...finger,
-        y: FINGER_Y + dy,
+      const y = EDITED.y0 + move * 0.95;
+      return show({ ...EDITED, y0: y }, 'y0', {
+        points: [{ x: 0, y }],
+        label: 'Δy',
+        side,
       });
     }
     case 'edge': {
       const dx = move * 1.2;
-      const x = EDITED.xEnd - 0.4 + dx;
+      const x = EDITED.xEnd - 0.4;
+      const y = evaluateSegments([EDITED])[0]!.evaluate(x) ?? EDITED.y0;
       return show({ ...EDITED, xEnd: EDITED.xEnd + dx }, 'xEnd', {
-        ...finger,
-        x,
+        points: [{ x: x + dx, y }],
+        from: { x, y },
+        label: 'Δx',
+        // Aquí la curva baja: el hueco queda al revés que en el centro
+        side: move < 0 ? 1 : -1,
       });
     }
     case 'shift': {
       const x = move * 1.2;
       return show(withOrigin(EDITED, getOrigin(EDITED) + x), 'x0', {
-        ...finger,
-        x,
+        points: [{ x, y: EDITED.y0 }],
+        label: 'Δx',
+        side,
       });
     }
     case 'shape': {
       const px = move * 28;
-      const y = FINGER_Y + px / PX_PER_UNIT;
-      // Bajo la cresta: en el centro la curva pasaría por encima
-      return show(slide('a', px), 'a', { ...finger, fingers: 2, x: 1.7, y });
+      return show(slide('a', px), 'a', {
+        points: pair(0, EDITED.y0 + px / PX_PER_UNIT, PAIR),
+        label: 'Δy',
+        side: -1,
+      });
     }
     case 'frequency': {
       const px = move * 32;
       const x = px / PX_PER_UNIT;
-      return show(slide('b', px), 'b', { ...finger, fingers: 2, x });
+      return show(slide('b', px), 'b', {
+        // Uno sobre otro: de lado taparían el vector
+        points: [
+          { x, y: EDITED.y0 + PAIR },
+          { x, y: EDITED.y0 - PAIR },
+        ],
+        label: 'Δx',
+        side,
+      });
     }
     case 'width': {
       const spread = move * 1.6;
       const [xStart, xEnd] = pinchRange(EDITED, spread);
-      const reach = 1.6 + spread / 2;
-      return show(
-        { ...EDITED, xStart, xEnd },
-        'range',
-        { ...finger, x: -reach },
-        { ...finger, x: reach }
-      );
+      return show({ ...EDITED, xStart, xEnd }, 'range', {
+        points: pair(0, EDITED.y0, 1.6 + spread / 2),
+        from: undefined,
+        label: 'd',
+      });
     }
     case 'kind': {
       let segment = EDITED;
-      let isDown = false;
-      for (const at of [0.9, 2.5]) {
-        isDown ||= [at, at + 0.24].some((tap) => t > tap && t < tap + 0.12);
+      const doubles = [0.9, 2.5];
+      const taps = doubles.flatMap((at) => [at, at + 0.24]);
+      for (const at of doubles) {
         if (t < at + 0.36) continue;
         segment = changeKind(segment, nextKind(KINDS, segment.kind));
       }
-      return { ...base, segment, pointers: [{ ...finger, isDown }] };
+      return {
+        ...base,
+        segment,
+        gesture: {
+          ...gesture,
+          from: undefined,
+          isDown: taps.some((tap) => t > tap && t < tap + 0.12),
+          ripples: ripplesAt(t, taps),
+        },
+      };
     }
   }
 }
@@ -458,7 +517,14 @@ export function getHelpFrame(id: HelpStepId, t: number): HelpFrame {
   const isLaunch = id === 'pull' || id === 'gravity' || id === 'bounce';
   const base: HelpFrame = {
     segment: isLaunch ? LAUNCH_BRIDGE : EDITED,
-    pointers: [],
+    gesture: {
+      points: [{ x: getLaunchX(HELP_LEVEL), y: getLaunchY(HELP_LEVEL) }],
+      side: 1,
+      turn: 0,
+      ripples: [],
+      isDown: false,
+      opacity: 0,
+    },
     launch: null,
     gravity: START_GRAVITY,
     restitution: START_RESTITUTION,

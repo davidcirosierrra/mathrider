@@ -36,5 +36,6 @@ Lee antes el README: explica la arquitectura.
 - Editar un tramo no toca los demás: las funciones se pueden repetir, sin recuento.
 - La resina y las constantes que empujan (`core/zones`) son franjas fijas de la fase, no del tramo, y no llevan flechas.
 - Ninguna fase se gana con una sola recta: lo comprueba `src/test/levels.test.ts`.
-- La ayuda va en sus dos pantallas (`HelpScreen`), nunca dentro de la fase; se mueve un solo gesto cada vez y los dedos no tapan el tramo.
+- La ayuda va en sus dos pantallas (`HelpScreen`), nunca dentro de la fase; se mueve un solo gesto cada vez.
+- Los gestos de la ayuda son geometría: cada dedo un punto, su movimiento un vector Δx o Δy y el pellizco la distancia d. Nada de manos ni cursores.
 - Iconos desde `ui/icons`, botones desde `ui/Button` y solo los tres fondos de `index.css`.

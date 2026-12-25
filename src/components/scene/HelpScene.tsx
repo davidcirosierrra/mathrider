@@ -17,7 +17,7 @@ import {
 import { getGoalX, getLaunchX } from '../../core/launchPad';
 import { WORLDS } from '../../core/levels';
 import { evaluateSegments, type SegmentDef } from '../../core/piecewise';
-import { drawPointers, prepareCanvas, type HelpInput } from './helpPointers';
+import { drawGesture, prepareCanvas, type HelpInput } from './helpGesture';
 import { RingVisual } from './BounceRing';
 import { GoalVisual } from './GoalVisual';
 import { WeightVisual } from './GravityWeight';
@@ -79,8 +79,8 @@ function HelpCamera({
   return null;
 }
 
-/** Los dedos, en un lienzo encima, con la proyección de la cámara. */
-function Pointers({
+/** El gesto, en un lienzo encima, con la proyección de la cámara. */
+function Gesture({
   canvas,
   frame,
   input,
@@ -99,7 +99,7 @@ function Pointers({
       const p = new THREE.Vector3(x, y, 0).project(camera);
       return [((p.x + 1) / 2) * width, ((1 - p.y) / 2) * height];
     };
-    drawPointers(ctx, toScreen, frame.pointers, input);
+    drawGesture(ctx, toScreen, frame.gesture, input);
   }, [camera, canvas, frame, height, input, width]);
 
   return null;
@@ -184,7 +184,7 @@ export function HelpScene({
   input: HelpInput;
   insets: Insets;
 }) {
-  const pointersRef = useRef<HTMLCanvasElement>(null);
+  const gestureRef = useRef<HTMLCanvasElement>(null);
   return (
     <>
       <Canvas
@@ -197,9 +197,9 @@ export function HelpScene({
         <HelpCamera page={page} insets={insets} />
         <Bridge page={page} segment={frame.segment} />
         {page === 'launch' && <Launch frame={frame} />}
-        <Pointers canvas={pointersRef} frame={frame} input={input} />
+        <Gesture canvas={gestureRef} frame={frame} input={input} />
       </Canvas>
-      <canvas ref={pointersRef} className="absolute inset-0 h-full w-full" />
+      <canvas ref={gestureRef} className="absolute inset-0 h-full w-full" />
     </>
   );
 }
