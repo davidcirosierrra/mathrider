@@ -1,3 +1,4 @@
+import type { FamousEquation } from './equations';
 import { clamp } from './math';
 import type { SegmentDef, SegmentKind } from './piecewise';
 import type { ZoneDef } from './zones';
@@ -42,6 +43,8 @@ export interface LevelDef {
   name: string;
   /** Fórmula que flota dentro del orbe de la meta. */
   goalSymbol: string;
+  /** Se completa cogiendo todas las reliquias en el mismo tiro. */
+  equation: FamousEquation;
   defaultPhysics: PhysicsDefaults;
   domain: [number, number];
   startY: number;
@@ -117,6 +120,10 @@ export const LEVELS: LevelDef[] = [
     worldId: 'sine-temple',
     name: 'El puente del seno',
     goalSymbol: 'sin(x)',
+    equation: {
+      name: 'Identidad de Pitágoras',
+      parts: ['sin^{2}x', '+ cos^{2}x', '= 1'],
+    },
     defaultPhysics: { gravity: 9.81, friction: 0.35, restitution: 0.1 },
     domain: [-5.5, 5.5],
     startY: 2.3,
@@ -144,6 +151,10 @@ export const LEVELS: LevelDef[] = [
     worldId: 'sine-temple',
     name: 'El arco de resonancia',
     goalSymbol: 'cos(x)',
+    equation: {
+      name: 'Fórmula de Euler',
+      parts: ['e^{ix}', '= cos x', '+ i sin x'],
+    },
     defaultPhysics: { gravity: 9.81, friction: 0.28, restitution: 0.1 },
     domain: [-6.6, 6.6],
     startY: 2.5,
@@ -174,6 +185,10 @@ export const LEVELS: LevelDef[] = [
     worldId: 'fractal-jungle',
     name: 'Armónicos en la selva',
     goalSymbol: '∑ sin(2ⁿx)',
+    equation: {
+      name: 'Problema de Basilea',
+      parts: ['Σ_{n=1}^{∞}', '1/n^{2}', '= π^{2}/6'],
+    },
     defaultPhysics: { gravity: 9.81, friction: 0.26, restitution: 0.12 },
     domain: [-7.4, 7.4],
     startY: 2.6,
@@ -199,6 +214,10 @@ export const LEVELS: LevelDef[] = [
     worldId: 'fractal-jungle',
     name: 'El paso de Weierstrass',
     goalSymbol: 'z² + c',
+    equation: {
+      name: 'Conjunto de Mandelbrot',
+      parts: ['z_{n+1}', '= z_{n}^{2}', '+ c'],
+    },
     defaultPhysics: { gravity: 9.81, friction: 0.24, restitution: 0.1 },
     domain: [-7.8, 7.8],
     startY: 2.9,
@@ -226,6 +245,10 @@ export const LEVELS: LevelDef[] = [
     worldId: 'gravity-chamber',
     name: 'El valle parabólico',
     goalSymbol: '½ g t²',
+    equation: {
+      name: 'Gravitación universal',
+      parts: ['F = G', 'm_{1}m_{2}', '/ r^{2}'],
+    },
     defaultPhysics: { gravity: 11.2, friction: 0.14, restitution: 0.12 },
     domain: [-8.0, 8.0],
     startY: 3.7,
@@ -256,6 +279,10 @@ export const LEVELS: LevelDef[] = [
     worldId: 'gravity-chamber',
     name: 'La honda orbital',
     goalSymbol: 'F = m·g',
+    equation: {
+      name: 'Equivalencia masa-energía',
+      parts: ['E', '= m', 'c^{2}'],
+    },
     defaultPhysics: { gravity: 11.8, friction: 0.1, restitution: 0.1 },
     domain: [-8.2, 8.2],
     startY: 3.5,
@@ -284,6 +311,10 @@ export const LEVELS: LevelDef[] = [
     worldId: 'infinite-bridge',
     name: 'El vuelo asintótico',
     goalSymbol: 'lim x→∞',
+    equation: {
+      name: 'El número e',
+      parts: ['lim_{n→∞}', '(1 + 1/n)^{n}', '= e'],
+    },
     defaultPhysics: { gravity: 9.81, friction: 0.2, restitution: 0.1 },
     domain: [-9.2, 9.2],
     startY: 0.6,
@@ -316,6 +347,10 @@ export const LEVELS: LevelDef[] = [
     worldId: 'infinite-bridge',
     name: 'El horizonte del sinc',
     goalSymbol: 'sin(x)/x',
+    equation: {
+      name: 'Integral de Dirichlet',
+      parts: ['∫_{−∞}^{∞}', 'sin(x)/x dx', '= π'],
+    },
     defaultPhysics: { gravity: 9.81, friction: 0.18, restitution: 0.1 },
     domain: [-9.4, 9.4],
     startY: 1.6,
@@ -351,6 +386,7 @@ export const LEVELS: LevelDef[] = [
     worldId: 'chaos-ruins',
     name: 'El valle del atractor',
     goalSymbol: 'dx/dt',
+    equation: { name: 'Atractor de Lorenz', parts: ['ẋ =', 'σ', '(y − x)'] },
     defaultPhysics: { gravity: 10.4, friction: 0.16, restitution: 0.1 },
     domain: [-10.5, 10.5],
     startY: 4.2,
@@ -387,6 +423,7 @@ export const LEVELS: LevelDef[] = [
     worldId: 'chaos-ruins',
     name: 'El gran círculo final',
     goalSymbol: '∮ f(x)dx',
+    equation: { name: 'Identidad de Euler', parts: ['e^{iπ}', '+ 1', '= 0'] },
     defaultPhysics: { gravity: 10.6, friction: 0.14, restitution: 0.1 },
     domain: [-10.8, 10.8],
     startY: 0.4,

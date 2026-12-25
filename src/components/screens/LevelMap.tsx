@@ -12,6 +12,7 @@ import { useGameStore } from '../../store/gameStore';
 import { formatRecordTime } from '../../utils/format';
 import { playClickSound } from '../../utils/sound';
 import { Button, IconButton } from '../ui/Button';
+import { FamousEquation } from '../ui/FamousEquation';
 import { CurveBall, CurveLine } from '../ui/FunctionCurve';
 import { CloseIcon, StarIcon, StartIcon } from '../ui/icons';
 import { Stars } from '../ui/Stars';
@@ -179,6 +180,13 @@ export function LevelMap() {
             {selected.name}
           </p>
         </div>
+        {/* Tres estrellas son todas las reliquias en un tiro */}
+        {progress[selected.id]?.stars === 3 && (
+          <FamousEquation
+            equation={selected.equation}
+            className="mb-1 text-2xl short:text-xl"
+          />
+        )}
         <div className="flex shrink-0 items-center gap-5">
           <p className="text-xs font-bold tracking-wider uppercase">
             <span className="text-amber-300">Récord </span>

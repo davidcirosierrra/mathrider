@@ -4,8 +4,9 @@ import { useCurrentLevel, useGameStore } from '../../store/gameStore';
 import { formatRecordTime } from '../../utils/format';
 import { getTotalScore } from '../../core/progress';
 import { Button, IconButton } from '../ui/Button';
+import { FamousEquation } from '../ui/FamousEquation';
 import { RunTime } from './RunTime';
-import { HomeIcon, LevelsIcon, StarIcon } from '../ui/icons';
+import { HomeIcon, LevelsIcon } from '../ui/icons';
 
 export function TopBar() {
   const attempts = useGameStore((s) => s.attempts);
@@ -37,12 +38,11 @@ export function TopBar() {
 
       {/* Center: Classic Arcade Numeric Counters */}
       <div className="flex shrink-0 items-center gap-3 md:gap-5">
-        <div className="flex items-baseline gap-1">
-          <StarIcon className="h-3.5 w-3.5 self-center fill-yellow-400 text-yellow-400" />
-          <span className="arcade-score text-sm md:text-lg">
-            {collectedRelics.filter(Boolean).length}/{level.collectibles.length}
-          </span>
-        </div>
+        <FamousEquation
+          equation={level.equation}
+          found={collectedRelics}
+          className="text-base normal-case md:text-lg"
+        />
 
         <div className="flex items-baseline gap-1">
           <span className="text-[10px] font-bold text-amber-400/80">PTS</span>

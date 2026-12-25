@@ -1,7 +1,8 @@
 import { evaluateSegments } from '../../core/piecewise';
 import { useCurrentLevel, useGameStore } from '../../store/gameStore';
 import { Button, IconButton } from '../ui/Button';
-import { MenuIcon, StarIcon, StopIcon, UndoIcon } from '../ui/icons';
+import { FamousEquation } from '../ui/FamousEquation';
+import { MenuIcon, StopIcon, UndoIcon } from '../ui/icons';
 import { RunTime } from './RunTime';
 import { SideMenu } from './SideMenu';
 
@@ -73,10 +74,11 @@ function StageStatus() {
           {String(level.number).padStart(2, '0')}
         </span>
       )}
-      <StarIcon className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-      <span className="arcade-score">
-        {collectedRelics.filter(Boolean).length}/{level.collectibles.length}
-      </span>
+      <FamousEquation
+        equation={level.equation}
+        found={collectedRelics}
+        className="[text-shadow:0_1px_3px_#000]"
+      />
       {isRunning && (
         <span className="arcade-score">
           <RunTime />

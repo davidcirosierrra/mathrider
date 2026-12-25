@@ -20,6 +20,7 @@ import { formatRecordTime } from '../../utils/format';
 import { playVictorySound } from '../../utils/sound';
 import { BridgeDrawing } from '../ui/BridgeDrawing';
 import { Button, IconButton } from '../ui/Button';
+import { FamousEquation } from '../ui/FamousEquation';
 import { FunctionCurve } from '../ui/FunctionCurve';
 import { CloseIcon, HomeIcon } from '../ui/icons';
 import { Stars } from '../ui/Stars';
@@ -148,6 +149,15 @@ function Stage({ level, record }: { level: LevelDef; record: LevelRecord }) {
         {level.number}. {level.name}
         <Stars earned={record.stars} starClass="h-4 w-4" />
       </h2>
+      {record.stars === 3 && (
+        <p className="flex items-center gap-4 text-xs font-bold tracking-wider text-amber-300 uppercase">
+          {level.equation.name}
+          <FamousEquation
+            equation={level.equation}
+            className="text-3xl tracking-normal normal-case short:text-2xl"
+          />
+        </p>
+      )}
       {record.bridge.length > 0 && (
         <div className="flex w-full items-center justify-center gap-10 short:gap-6">
           <div className="w-80 shrink-0 short:w-64">

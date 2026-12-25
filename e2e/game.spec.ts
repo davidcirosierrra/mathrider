@@ -50,6 +50,9 @@ test('arranca sin errores y llega a la partida', async ({ page }) => {
   page.on('pageerror', (error) => errors.push(error.message));
   await openGame(page);
   await expect(page.getByText('f(x) =').first()).toBeVisible();
+  await expect(
+    page.getByRole('img', { name: 'Ecuación: 0 de 3 trozos' })
+  ).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -82,6 +85,10 @@ test('un tiro fuerte llega a la meta y guarda el progreso', async ({
   await raiseSecondSegment(page, '1.1');
   await pullOrb(page, -170, -26);
   await expect(page.getByText('¡FASE COMPLETA!')).toBeVisible();
+  const result = page.getByRole('dialog', { name: 'Fase completa' });
+  await expect(
+    result.getByRole('img', { name: /trozos$|sin\^2x/ })
+  ).toBeVisible();
   const saved = await page.evaluate(() =>
     localStorage.getItem('mathrider_progress_v3')
   );
@@ -197,6 +204,7 @@ test('con todas las fases superadas se puede ver el final', async ({
   await page.getByRole('button', { name: 'Ver el final' }).click();
   await expect(page.getByText('¡Enhorabuena!')).toBeVisible();
   await expect(page.getByText('1.1·sin(0.50·x) + 1.5')).toHaveCount(10);
+  await expect(page.getByRole('img', { name: 'e^iπ + 1 = 0' })).toBeAttached();
   for (const vector of [
     'v = 7.6·e−0.05πi',
     'g = 9.8·e−πi/2',

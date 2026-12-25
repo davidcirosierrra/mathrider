@@ -5,6 +5,7 @@ import { useCurrentLevel, useGameStore } from '../../store/gameStore';
 import type { WinSummary } from '../../store/slices/runSlice';
 import { formatRecordTime } from '../../utils/format';
 import { Button } from '../ui/Button';
+import { FamousEquation } from '../ui/FamousEquation';
 import { LevelsIcon, NextIcon, RetryIcon } from '../ui/icons';
 import { Actions, Overlay, OVERLAY_TITLE, Stat, Stats } from '../ui/Overlay';
 import { Stars } from '../ui/Stars';
@@ -21,10 +22,8 @@ export function ResultOverlay() {
 }
 
 function Defeat() {
-  const level = useCurrentLevel();
   const attempts = useGameStore((s) => s.attempts);
   const elapsedTime = useGameStore((s) => s.elapsedTime);
-  const relics = useGameStore((s) => s.collectedRelics.filter(Boolean).length);
   const failedIndex = useGameStore((s) => s.activeRunSegmentIndex);
   const resetRun = useGameStore((s) => s.resetRun);
 
@@ -42,9 +41,6 @@ function Defeat() {
       stats={
         <>
           <Stat label="Intentos">{attempts}</Stat>
-          <Stat label="Reliquias">
-            {relics}/{level.collectibles.length}
-          </Stat>
           <Stat label="Tiempo">{formatRecordTime(elapsedTime)}</Stat>
         </>
       }
@@ -80,9 +76,6 @@ function Victory({ win }: { win: WinSummary }) {
       stats={
         <>
           <Stat label="Puntos">+{win.score}</Stat>
-          <Stat label="Reliquias">
-            {win.relics}/{level.collectibles.length}
-          </Stat>
           <Stat label="Tiempo">{formatRecordTime(win.time)}</Stat>
           {win.isNewRecord && <span className="text-yellow-300">¡Récord!</span>}
         </>
@@ -126,6 +119,7 @@ function Result({
   children: ReactNode;
 }) {
   const level = useCurrentLevel();
+  const found = useGameStore((s) => s.collectedRelics);
   const segments = useGameStore((s) => s.segments);
   const speed = useGameStore((s) => s.initialSpeed);
   const angle = useGameStore((s) => s.launchAngle);
@@ -155,6 +149,16 @@ function Result({
         />
         <PhysicsVectors launch={{ speed, angle, gravity, restitution }} />
       </div>
+
+      {/* La de los premios: con su nombre solo si está entera */}
+      <p className="flex items-center gap-4 text-xs font-bold tracking-wider text-amber-300 uppercase">
+        {found.every(Boolean) ? level.equation.name : 'Ecuación'}
+        <FamousEquation
+          equation={level.equation}
+          found={found}
+          className="text-2xl tracking-normal normal-case short:text-lg"
+        />
+      </p>
 
       <Stats>{stats}</Stats>
     </Overlay>

@@ -48,6 +48,6 @@ e2e/           Playwright
 
 ## Añadir o cambiar una fase
 
-1. Edita `src/core/levels.ts`.
+1. Edita `src/core/levels.ts`. Cada fase lleva una ecuación famosa partida en un trozo por reliquia.
 2. Pon una solución con todas las reliquias en `src/test/solutions.ts`.
 3. `npm test`: si la fase no se puede superar, falla.
