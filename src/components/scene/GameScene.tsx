@@ -14,6 +14,7 @@ import { FloatingIslands } from './FloatingIslands';
 import { BounceRing } from './BounceRing';
 import { GravityWeight } from './GravityWeight';
 import { MobiusCharacter } from './MobiusCharacter';
+import { SceneLights } from './SceneLights';
 import { SegmentGestures } from './SegmentGestures';
 import { TempleBackdrop } from './TempleBackdrop';
 import { TerrainBridge } from './TerrainBridge';
@@ -178,21 +179,7 @@ export function GameScene() {
         gl={{ alpha: true }}
         camera={{ position: [0, 3.8, 19.5], fov: FOV, near: 0.1, far: 160 }}
       >
-        {/* Warm torchlit adventure lighting for platforms, start/goal, and Möbius */}
-        <hemisphereLight args={['#fde68a', '#3b2412', 1.15]} />
-        <directionalLight
-          position={[12, 18, 14]}
-          intensity={1.85}
-          color="#ffedd5"
-          castShadow
-          shadow-mapSize-width={2048}
-          shadow-mapSize-height={2048}
-          shadow-camera-left={-15}
-          shadow-camera-right={15}
-          shadow-camera-top={12}
-          shadow-camera-bottom={-12}
-          shadow-bias={-0.0005}
-        />
+        <SceneLights />
 
         <Suspense fallback={null}>
           <Physics gravity={[0, -gravity, 0]} timeStep={PHYSICS_STEP}>

@@ -41,7 +41,7 @@ e2e/           Playwright
 - **Gestos.** `core/gestureTargets` decide qué se toca y `core/gestureController` qué hace. `SegmentGestures` solo traduce eventos del navegador.
 - **Tiro.** `RunBall` va por pasos de física de 1/60 s, no por fotogramas: el mismo tiro da siempre el mismo resultado y el mismo tiempo. Las reglas están en `core/run`.
 - **Cuerpos sólidos.** Medidas y rozamientos en `core/world` y `core/bridge`, compartidos por la escena y la simulación.
-- **Ayuda.** Dos pantallas fuera de la partida. `core/help` calcula cada demostración con las mismas funciones que el juego y `helpPainter` la pinta en un lienzo 2D con las texturas de `ui/paintings`, que la escena también usa.
+- **Ayuda.** Dos pantallas fuera de la partida. `core/help` calcula cada demostración con las mismas funciones que el juego y `scene/HelpScene` la dibuja con las mismas piezas que la partida (`MobiusVisual`, `GoalVisual`, `SegmentVisual`…), sin física.
 - **Libre `f(x)`.** `mathjs` se carga aparte, solo en las fases que la permiten.
 - **Progreso.** `localStorage`, clave `mathrider_progress_v2`. La v1 se migra y no se borra.
 - **Versiones nuevas.** `src/pwa.ts` no recarga a mitad de partida.

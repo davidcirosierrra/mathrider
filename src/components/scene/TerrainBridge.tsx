@@ -26,6 +26,65 @@ function useBridgeGeometry(mesh: BridgeMeshData): THREE.BufferGeometry {
   return geometry;
 }
 
+function GapVisual({
+  mesh,
+  isSelected,
+  glow,
+}: {
+  mesh: BridgeMeshData;
+  isSelected: boolean;
+  glow: string;
+}) {
+  const geometry = useBridgeGeometry(mesh);
+  return (
+    <mesh geometry={geometry}>
+      <meshBasicMaterial
+        color={isSelected ? SELECTED_COLOR : glow}
+        transparent
+        opacity={isSelected ? 0.28 : 0.16}
+        depthWrite={false}
+      />
+    </mesh>
+  );
+}
+
+/** Losas y barandillas de un tramo, sin choques. */
+export function SegmentVisual({
+  mesh,
+  isSelected,
+  stoneTexture,
+  glow,
+}: {
+  mesh: BridgeMeshData;
+  isSelected: boolean;
+  stoneTexture: THREE.Texture;
+  glow: string;
+}) {
+  const geometry = useBridgeGeometry(mesh);
+  return (
+    <>
+      <mesh geometry={geometry} castShadow receiveShadow>
+        <meshStandardMaterial
+          map={stoneTexture}
+          color={isSelected ? '#fff2d6' : '#d6c3a5'}
+          roughness={0.72}
+          metalness={0.08}
+        />
+      </mesh>
+      {[mesh.leftRail, mesh.rightRail].map((rail, i) => (
+        <Line
+          key={i}
+          points={rail}
+          color={isSelected ? SELECTED_COLOR : glow}
+          lineWidth={isSelected ? 3.5 : 2}
+          transparent
+          opacity={isSelected ? 1 : 0.65}
+        />
+      ))}
+    </>
+  );
+}
+
 function BridgeSegment({
   item,
   level,
@@ -44,32 +103,19 @@ function BridgeSegment({
   const friction = useGameStore((s) => s.friction);
   const restitution = useGameStore((s) => s.restitution);
   const mesh = useMemo(() => createSegmentMesh(item, level), [item, level]);
-  const geometry = useBridgeGeometry(mesh);
-  const color = isSelected ? SELECTED_COLOR : glow;
 
   if (item.segment.kind === 'gap') {
-    return (
-      <mesh geometry={geometry}>
-        <meshBasicMaterial
-          color={color}
-          transparent
-          opacity={isSelected ? 0.28 : 0.16}
-          depthWrite={false}
-        />
-      </mesh>
-    );
+    return <GapVisual mesh={mesh} isSelected={isSelected} glow={glow} />;
   }
 
   return (
     <group>
-      <mesh geometry={geometry} castShadow receiveShadow>
-        <meshStandardMaterial
-          map={stoneTexture}
-          color={isSelected ? '#fff2d6' : '#d6c3a5'}
-          roughness={0.72}
-          metalness={0.08}
-        />
-      </mesh>
+      <SegmentVisual
+        mesh={mesh}
+        isSelected={isSelected}
+        glow={glow}
+        stoneTexture={stoneTexture}
+      />
       {/* Solo choca durante el tiro: rehacerlo a cada retoque es caro */}
       {isRunning && (
         <RigidBody
@@ -81,16 +127,6 @@ function BridgeSegment({
           <TrimeshCollider args={[mesh.positions, mesh.indices]} />
         </RigidBody>
       )}
-      {[mesh.leftRail, mesh.rightRail].map((rail, i) => (
-        <Line
-          key={i}
-          points={rail}
-          color={color}
-          lineWidth={isSelected ? 3.5 : 2}
-          transparent
-          opacity={isSelected ? 1 : 0.65}
-        />
-      ))}
     </group>
   );
 }

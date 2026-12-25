@@ -31,7 +31,10 @@ const GameScene = lazy(async () => ({
 
 async function preloadGameScene() {
   try {
-    await loadGameScene();
+    await Promise.all([
+      loadGameScene(),
+      import('./components/scene/HelpScene'),
+    ]);
   } catch {
     // Sin red durante la precarga: se reintenta al entrar en el juego
   }

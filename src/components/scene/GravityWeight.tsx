@@ -1,18 +1,29 @@
 import { Line } from '@react-three/drei';
 import { getWeightAnchor } from '../../core/launchPad';
+import type { LevelDef } from '../../core/levels';
 import {
   gravityToWeightDrop,
   hasGravityControl,
 } from '../../core/physicsControls';
 import { useCurrentLevel, useGameStore } from '../../store/gameStore';
 
-/** Pesa que cuelga del plato de salida: bajarla da más gravedad. */
+/** Pesa de la fase en juego, si la tiene. */
 export function GravityWeight() {
   const gravity = useGameStore((s) => s.gravity);
 
   const level = useCurrentLevel();
   if (!hasGravityControl(level)) return null;
+  return <WeightVisual level={level} gravity={gravity} />;
+}
 
+/** Pesa que cuelga del plato de salida: bajarla da más gravedad. */
+export function WeightVisual({
+  level,
+  gravity,
+}: {
+  level: LevelDef;
+  gravity: number;
+}) {
   const { x: anchorX, y: anchorY } = getWeightAnchor(level);
   const weightY = anchorY - gravityToWeightDrop(gravity);
 

@@ -1,18 +1,29 @@
 import { Line } from '@react-three/drei';
 import { getLaunchX, getRingBase } from '../../core/launchPad';
+import type { LevelDef } from '../../core/levels';
 import {
   MAX_RESTITUTION,
   restitutionToBounce,
 } from '../../core/physicsControls';
 import { useCurrentLevel, useGameStore } from '../../store/gameStore';
 
-/** Aro que marca hasta dónde bota Möbius; subirlo o bajarlo cambia el rebote. */
+/** Aro de la fase en juego, mientras se ajusta el rebote. */
 export function BounceRing() {
   const isOpen = useGameStore((s) => s.physicsOpen && s.status === 'idle');
   const restitution = useGameStore((s) => s.restitution);
   const level = useCurrentLevel();
   if (!isOpen) return null;
+  return <RingVisual level={level} restitution={restitution} />;
+}
 
+/** Aro que marca hasta dónde bota Möbius; subirlo o bajarlo cambia el rebote. */
+export function RingVisual({
+  level,
+  restitution,
+}: {
+  level: LevelDef;
+  restitution: number;
+}) {
   const x = getLaunchX(level);
   const base = getRingBase(level);
   const top = base + restitutionToBounce(MAX_RESTITUTION);

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import {
   getHelpFrame,
   helpSeconds,
@@ -14,16 +14,15 @@ import {
 } from '../../core/physicsControls';
 import { formatSegmentFormula } from '../../core/piecewise';
 import { useCoarsePointer } from '../../hooks/useCoarsePointer';
-import { useMapSize } from '../../hooks/useMapSize';
 import { useShortScreen } from '../../hooks/useShortScreen';
 import { FormulaText, RangeText } from '../ui/FormulaText';
 import { VectorFormula } from '../ui/VectorFormula';
-import {
-  createHelpArt,
-  createHelpView,
-  drawHelp,
-  type HelpInput,
-} from './helpPainter';
+import type { HelpInput } from '../scene/helpPointers';
+
+// Three.js va en su chunk, que ya se precarga con la portada
+const HelpScene = lazy(async () => ({
+  default: (await import('../scene/HelpScene')).HelpScene,
+}));
 
 /** Alto en px de la cabecera y de los textos y botones de abajo. */
 const INSETS = {
@@ -50,12 +49,8 @@ export function HelpStage({
   /** Al acabar cada vuelta. */
   onEnd: () => void;
 }) {
-  const areaRef = useRef<HTMLDivElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const size = useMapSize(areaRef);
   const isShort = useShortScreen();
   const isTouch = useCoarsePointer();
-  const art = useMemo(() => createHelpArt(), []);
   const [frame, setFrame] = useState(() => getHelpFrame(step, 0));
 
   const onEndRef = useRef(onEnd);
@@ -64,22 +59,7 @@ export function HelpStage({
   }, [onEnd]);
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    const ctx = canvas?.getContext('2d');
-    if (!canvas || !ctx || !size) return;
-    const ratio = Math.min(2, window.devicePixelRatio);
-    canvas.width = size.width * ratio;
-    canvas.height = size.height * ratio;
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    const insets = isShort ? INSETS.short : INSETS.tall;
-    const view = createHelpView(page, size.width, size.height, insets);
-    const input = getInput(step, isTouch);
-
-    const show = (t: number) => {
-      const next = getHelpFrame(step, t);
-      drawHelp(ctx, view, art, page, next, input);
-      setFrame(next);
-    };
+    const show = (t: number) => setFrame(getHelpFrame(step, t));
     let request = 0;
     if (reducedMotion.matches) {
       request = requestAnimationFrame(() => show(helpStillAt(step)));
@@ -99,16 +79,19 @@ export function HelpStage({
     };
     request = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(request);
-  }, [art, isShort, isTouch, page, size, step]);
+  }, [step]);
 
   return (
     <>
-      <div
-        ref={areaRef}
-        className="pointer-events-none absolute inset-0"
-        aria-hidden="true"
-      >
-        <canvas ref={canvasRef} className="h-full w-full" />
+      <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+        <Suspense fallback={null}>
+          <HelpScene
+            page={page}
+            frame={frame}
+            input={getInput(step, isTouch)}
+            insets={isShort ? INSETS.short : INSETS.tall}
+          />
+        </Suspense>
       </div>
       <div
         className="over-image relative flex h-8 items-center justify-center gap-3 text-xl font-bold whitespace-nowrap text-cyan-200 italic"

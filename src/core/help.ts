@@ -164,6 +164,12 @@ export const HELP_LEVEL: LevelDef = {
   collectibles: [],
 };
 
+/** Un tramo suelto, sin salida cerca que lo recorte. */
+export const HELP_SEGMENT_LEVEL: LevelDef = {
+  ...HELP_LEVEL,
+  domain: [-20, 20],
+};
+
 const [BRIDGE_START, BRIDGE_END] = getBridgeDomain(HELP_LEVEL);
 
 const LAUNCH_BRIDGE: SegmentDef = {
