@@ -108,7 +108,7 @@ export function bounceVector(restitution: number): ExponentialVector {
 }
 
 /** Fase desde la que se pueden tocar la gravedad y el rebote. */
-const PHYSICS_FROM_LEVEL = 5;
+export const PHYSICS_FROM_LEVEL = 5;
 
 export function hasPhysicsControls(level: { number: number }): boolean {
   return level.number >= PHYSICS_FROM_LEVEL;

@@ -7,7 +7,7 @@ import { SOLUTIONS } from '../test/solutions';
 export const DEMO_PROGRESS: Progress = Object.fromEntries(
   LEVELS.map((level, i) => {
     const time = 3.1 + i * 0.4;
-    const stars = i % 4 === 1 ? 2 : 3;
+    const stars = i === 1 ? 2 : 3;
     return [
       level.id,
       {

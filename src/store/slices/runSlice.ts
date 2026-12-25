@@ -10,7 +10,15 @@ import {
 import type { GameState } from '../gameStore';
 import { saveProgress } from './progressSlice';
 
-export type GameStatus = 'idle' | 'running' | 'won' | 'failed';
+/** `crashed`: el momento entre chocar con una trampa y ver la derrota. */
+export type GameStatus = 'idle' | 'running' | 'crashed' | 'won' | 'failed';
+
+/** Contra qué trampa de la fase chocó el último tiro, y dónde. */
+export interface Crash {
+  obstacle: number;
+  x: number;
+  y: number;
+}
 
 /** Resultado de la última victoria. */
 export interface WinSummary extends LevelRecord {
@@ -29,6 +37,7 @@ interface RunState {
   activeRunSegmentIndex: number | null;
   collectedRelics: boolean[];
   lastWin: WinSummary | null;
+  crash: Crash | null;
   gravity: number;
   friction: number;
   restitution: number;
@@ -49,6 +58,7 @@ export interface RunSlice extends RunState {
   startRun: () => void;
   resetRun: () => void;
   completeLevel: (time: number) => void;
+  crashRun: (crash: Crash) => void;
   failRun: () => void;
 }
 
@@ -63,6 +73,7 @@ export function createRunState(level: LevelDef): Omit<RunState, 'runId'> {
     activeRunSegmentIndex: null,
     collectedRelics: noRelics(level),
     lastWin: null,
+    crash: null,
     gravity,
     friction,
     restitution,
@@ -114,6 +125,7 @@ export const createRunSlice =
         if (state.equationError) return state;
         return {
           status: 'running',
+          crash: null,
           runId: state.runId + 1,
           attempts: state.attempts + 1,
           elapsedTime: 0,
@@ -127,6 +139,7 @@ export const createRunSlice =
     resetRun: () =>
       set((state) => ({
         status: 'idle',
+        crash: null,
         runId: state.runId + 1,
         elapsedTime: 0,
         activeRunSegmentIndex: null,
@@ -170,8 +183,15 @@ export const createRunSlice =
         };
       }),
 
+    crashRun: (crash) =>
+      set((state) =>
+        state.status === 'running' ? { status: 'crashed', crash } : state
+      ),
+
     failRun: () =>
       set((state) =>
-        state.status === 'running' ? { status: 'failed' } : state
+        state.status === 'running' || state.status === 'crashed'
+          ? { status: 'failed' }
+          : state
       ),
   });

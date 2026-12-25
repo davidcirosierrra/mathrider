@@ -12,8 +12,10 @@ import { useGameStore } from '../../store/gameStore';
 import { formatRecordTime } from '../../utils/format';
 import { playClickSound } from '../../utils/sound';
 import { Button, IconButton } from '../ui/Button';
+import { FamousEquation } from '../ui/FamousEquation';
 import { CurveBall, CurveLine } from '../ui/FunctionCurve';
 import { CloseIcon, StarIcon, StartIcon } from '../ui/icons';
+import { Stars } from '../ui/Stars';
 import { WorldBackdrop } from '../ui/WorldBackdrop';
 
 const NODE_RADIUS = 19;
@@ -156,18 +158,11 @@ export function LevelMap() {
                   >
                     {level.number}
                   </span>
-                  <span className="absolute inset-x-0 top-[54px] flex justify-center gap-0.5 drop-shadow-[0_1px_2px_#000]">
-                    {[1, 2, 3].map((star) => (
-                      <StarIcon
-                        key={star}
-                        aria-hidden="true"
-                        className={`h-3.5 w-3.5 ${
-                          star <= (record?.stars ?? 0)
-                            ? 'fill-yellow-400 text-yellow-400'
-                            : 'fill-black/60 text-amber-600'
-                        }`}
-                      />
-                    ))}
+                  <span className="absolute inset-x-0 top-[54px] flex justify-center">
+                    <Stars
+                      earned={record?.stars ?? 0}
+                      starClass="h-3.5 w-3.5"
+                    />
                   </span>
                 </button>
               );
@@ -185,6 +180,13 @@ export function LevelMap() {
             {selected.name}
           </p>
         </div>
+        {/* Tres estrellas son todas las reliquias en un tiro */}
+        {progress[selected.id]?.stars === 3 && (
+          <FamousEquation
+            equation={selected.equation}
+            className="mb-1 text-2xl short:text-xl"
+          />
+        )}
         <div className="flex shrink-0 items-center gap-5">
           <p className="text-xs font-bold tracking-wider uppercase">
             <span className="text-amber-300">Récord </span>

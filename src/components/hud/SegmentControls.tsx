@@ -5,12 +5,13 @@ import {
   getOrigin,
   getShiftLimit,
   HEIGHT_SLIDER,
+  recentre,
   SEGMENT_META,
   type EvaluatedSegment,
 } from '../../core/piecewise';
 import { useCurrentLevel, useGameStore } from '../../store/gameStore';
 import { getSegmentLimits } from '../../store/slices/bridgeSlice';
-import { playClickSound } from '../../utils/sound';
+import { Button } from '../ui/Button';
 import { KindIcon } from './KindIcon';
 
 function CompactSlider({
@@ -134,24 +135,19 @@ export function KindButtons({
 
   return (
     <div className={`flex items-center gap-1.5 ${className}`}>
-      {allowedKinds.map((kind) => {
-        const active = item.segment.kind === kind;
-        return (
-          <button
-            key={kind}
-            type="button"
-            aria-pressed={active}
-            onClick={() => {
-              playClickSound();
-              setSegmentKind(item.index, kind);
-            }}
-            className="retro-btn flex h-8 shrink-0 cursor-pointer items-center gap-1.5 px-2 text-[11px] font-bold uppercase [&>svg]:h-4 [&>svg]:w-4"
-          >
+      {allowedKinds.map((kind) => (
+        <Button
+          key={kind}
+          size="sm"
+          isSelected={item.segment.kind === kind}
+          onClick={() => setSegmentKind(item.index, kind)}
+        >
+          <span className="flex items-center gap-1.5 [&>svg]:h-4 [&>svg]:w-4">
             <KindIcon kind={kind} />
             {SEGMENT_META[kind].label}
-          </button>
-        );
-      })}
+          </span>
+        </Button>
+      ))}
     </div>
   );
 }
@@ -197,7 +193,8 @@ export function SegmentSliders({
   isVertical?: boolean;
 }) {
   const segments = useGameStore((s) => s.segments);
-  const setSegmentParam = useGameStore((s) => s.setSegmentParam);
+  const setSegmentHeight = useGameStore((s) => s.setSegmentHeight);
+  const setSegmentShape = useGameStore((s) => s.setSegmentShape);
   const setSegmentBounds = useGameStore((s) => s.setSegmentBounds);
   const setSegmentOrigin = useGameStore((s) => s.setSegmentOrigin);
 
@@ -208,6 +205,8 @@ export function SegmentSliders({
   const sliders = item.needsAnchorSlider
     ? [HEIGHT_SLIDER, ...SEGMENT_META[segment.kind].sliders]
     : SEGMENT_META[segment.kind].sliders;
+  // La forma se edita desde el centro, y así se enseña
+  const centred = recentre(segment);
 
   return (
     <div
@@ -221,12 +220,16 @@ export function SegmentSliders({
         <CompactSlider
           key={spec.key}
           label={spec.label}
-          value={segment[spec.key]}
+          value={spec.key === 'y0' ? segment.y0 : centred[spec.key]}
           min={spec.min}
           max={spec.max}
           step={spec.step}
           decimals={spec.decimals}
-          onChange={(v) => setSegmentParam(index, spec.key, v)}
+          onChange={(v) =>
+            spec.key === 'y0'
+              ? setSegmentHeight(index, v)
+              : setSegmentShape(index, spec.key, v)
+          }
         />
       ))}
       {canShift(item) && (

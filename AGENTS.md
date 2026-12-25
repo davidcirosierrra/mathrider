@@ -23,12 +23,21 @@ Lee antes el README: explica la arquitectura.
 
 - Se lanza tirando del orbe; no hay botón de ejecutar.
 - Un dedo edita el tramo; la cámara solo se mueve con el giroscopio (o el botón derecho).
+- Las trampas son de piedra gastada o metal viejo con contorno oscuro y la vegetación de su mundo (`trapTextures.ts`); el ladrillo es solo de los tramos.
+- El rojo queda para el corte de un tramo con una trampa, dentro del material (`cutGlow.ts`) y nunca como pieza encima, y para el fallo.
+- Sin mapa de entorno, los metales salen negros: nada de `metalness` alto en la escena.
+- El dibujo de una trampa sigue su caja de choque de `core/world.ts`: nada de lo que mata queda sin dibujar.
+- Con dos dedos la forma cambia sin mover el centro del tramo (`reshape` en `core/piecewise.ts`); girar inclina rectas y parábolas.
 - El doble toque sobre un tramo cambia de función en círculo.
 - Sin imán en las uniones, y sin etiquetas, puntos ni flechas en los tramos.
-- Las ecuaciones de todos los tramos se ven siempre, en el mismo sitio.
+- Las ecuaciones de todos los tramos se ven siempre, centradas en el mismo sitio y quietas mientras se edita; solo se ocultan bajo el resultado, que ya las enseña.
 - Gravedad (pesa) y rebote (aro) forman parte de la escena, no son sliders.
 - El tiro, la gravedad y el rebote se escriben como vectores en forma exponencial (`ui/VectorFormula`).
 - Editar un tramo no toca los demás: las funciones se pueden repetir, sin recuento.
-- La resina y las runas (`core/zones`) son franjas fijas de la fase, no del tramo, y no llevan flechas.
+- La resina y las constantes que empujan (`core/zones`) son franjas fijas de la fase, no del tramo, y no llevan flechas.
 - Ninguna fase se gana con una sola recta: lo comprueba `src/test/levels.test.ts`.
+- Los premios de una fase son los trozos de una ecuación famosa (`equation` en `core/levels`), uno por reliquia y en orden de izquierda a derecha; se completa cogiéndolos todos en el mismo tiro. Su uso (`use`) solo sale en los créditos, y solo si está completa.
+- Cada trozo lleva detrás un halo de luz, sin aros ni nada que cruce las letras. Se coge al tocar cualquier letra: la zona sale de `core/relics`, igual en la escena y en la simulación.
+- La ayuda va en sus dos pantallas (`HelpScreen`), nunca dentro de la fase; se mueve un solo gesto cada vez.
+- Los gestos de la ayuda son geometría: cada dedo un punto, su movimiento un vector Δx o Δy y el pellizco la distancia d. Nada de manos ni cursores.
 - Iconos desde `ui/icons`, botones desde `ui/Button` y solo los tres fondos de `index.css`.

@@ -12,13 +12,13 @@ const LAUNCH_HEIGHT = MOBIUS_RADIUS + 0.06;
 /** Holgura entre Möbius y el puente cuando este sube por delante. */
 const CLEARANCE = 0.03;
 
-/** La pesa cuelga del extremo de la peana que no tapa el puente. */
+/** La pesa cuelga del lado del plato que no tapa el puente. */
 const WEIGHT_OFFSET = -0.68;
 /** Hueco entre Möbius en reposo y el aro del rebote. */
 const RING_GAP = 0.2;
 
 export function getWeightAnchor(level: LevelDef): { x: number; y: number } {
-  return { x: getLaunchX(level) + WEIGHT_OFFSET, y: level.startY - 0.28 };
+  return { x: getLaunchX(level) + WEIGHT_OFFSET, y: level.startY - 0.12 };
 }
 
 /** Altura del aro con el rebote a cero: justo encima de Möbius. */

@@ -3,6 +3,7 @@ import { Canvas, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import { Physics } from '@react-three/rapier';
 import * as THREE from 'three';
+import { getLaunchX, getLaunchY } from '../../core/launchPad';
 import { PHYSICS_STEP } from '../../core/run';
 import { SHORT_SCREEN_PX, useShortScreen } from '../../hooks/useShortScreen';
 import { useCameraView } from '../../store/cameraView';
@@ -13,10 +14,10 @@ import { FloatingIslands } from './FloatingIslands';
 import { BounceRing } from './BounceRing';
 import { GravityWeight } from './GravityWeight';
 import { MobiusCharacter } from './MobiusCharacter';
+import { SceneLights } from './SceneLights';
 import { SegmentGestures } from './SegmentGestures';
 import { TempleBackdrop } from './TempleBackdrop';
 import { TerrainBridge } from './TerrainBridge';
-import { TutorialHand } from './TutorialHand';
 
 const FOV = 40;
 const HALF_FOV = THREE.MathUtils.degToRad(FOV / 2);
@@ -24,8 +25,15 @@ const MIN_POLAR = Math.PI * 0.25;
 const MAX_POLAR = Math.PI * 0.56;
 const MAX_AZIMUTH = Math.PI * 0.28;
 
+/** Alto en px que ocupan en móvil cuatro ecuaciones y la barra de arriba. */
+const FORMULAS_PX = 108;
+const TOP_BAR_PX = 46;
+/** Lo que baja el puente de la peana más baja y sube la meta sobre la suya. */
+const BRIDGE_DIP = 1.5;
+const GOAL_RISE = 1.5;
+
 function ResponsiveCameraRig() {
-  const { camera, size } = useThree();
+  const { camera, size, gl } = useThree();
   const controlsRef = useRef<ComponentRef<typeof OrbitControls> | null>(null);
   const level = useCurrentLevel();
 
@@ -45,6 +53,17 @@ function ResponsiveCameraRig() {
         2 * Math.tan(HALF_FOV) * (size.width / size.height);
       targetZ = Math.max(12.2, (span + 8) / visiblePerUnit, tallZ);
       lookY = 1.6 + lift;
+      if (level.segmentCount > 3) {
+        // Que las cuatro ecuaciones no tapen el puente ni la meta toque la barra
+        const pxPerUnit = size.height / (2 * Math.tan(HALF_FOV) * targetZ);
+        const half = size.height / 2;
+        const lowest = Math.min(level.startY, level.goalY) - BRIDGE_DIP;
+        const highest = Math.max(level.startY, level.goalY) + GOAL_RISE;
+        lookY = Math.max(
+          Math.min(lookY, lowest + (half - FORMULAS_PX) / pxPerUnit),
+          highest - (half - TOP_BAR_PX) / pxPerUnit
+        );
+      }
       centerX = -0.9;
       targetY = lookY + 2.2;
     } else {
@@ -81,6 +100,18 @@ function ResponsiveCameraRig() {
       });
     };
 
+    // Dónde cae Möbius en pantalla, para que los e2e puedan tirar de él
+    camera.updateMatrixWorld();
+    const orb = new THREE.Vector3(getLaunchX(level), getLaunchY(level), 0);
+    orb.project(camera);
+    gl.domElement.setAttribute(
+      'data-orb',
+      JSON.stringify({
+        x: ((orb.x + 1) / 2) * size.width,
+        y: ((1 - orb.y) / 2) * size.height,
+      })
+    );
+
     const controls = controlsRef.current;
     controls?.addEventListener('change', syncView);
     useCameraView.setState({
@@ -111,7 +142,7 @@ function ResponsiveCameraRig() {
       controls?.removeEventListener('change', syncView);
       useCameraView.setState({ rig: null });
     };
-  }, [camera, size.height, size.width, level]);
+  }, [camera, gl, size.height, size.width, level]);
 
   return (
     <OrbitControls
@@ -134,6 +165,7 @@ function ResponsiveCameraRig() {
 
 export function GameScene() {
   const gravity = useGameStore((s) => s.gravity);
+  const isHelpOpen = useGameStore((s) => s.isHelpOpen);
   const isShort = useShortScreen();
 
   return (
@@ -141,25 +173,13 @@ export function GameScene() {
       <TempleBackdrop />
       <Canvas
         shadows
+        // Bajo la ayuda no hace falta gastar batería
+        frameloop={isHelpOpen ? 'demand' : 'always'}
         dpr={[1, 2]}
         gl={{ alpha: true }}
         camera={{ position: [0, 3.8, 19.5], fov: FOV, near: 0.1, far: 160 }}
       >
-        {/* Warm torchlit adventure lighting for platforms, start/goal, and Möbius */}
-        <hemisphereLight args={['#fde68a', '#3b2412', 1.15]} />
-        <directionalLight
-          position={[12, 18, 14]}
-          intensity={1.85}
-          color="#ffedd5"
-          castShadow
-          shadow-mapSize-width={2048}
-          shadow-mapSize-height={2048}
-          shadow-camera-left={-15}
-          shadow-camera-right={15}
-          shadow-camera-top={12}
-          shadow-camera-bottom={-12}
-          shadow-bias={-0.0005}
-        />
+        <SceneLights />
 
         <Suspense fallback={null}>
           <Physics gravity={[0, -gravity, 0]} timeStep={PHYSICS_STEP}>
@@ -174,7 +194,6 @@ export function GameScene() {
 
         <ResponsiveCameraRig />
         <SegmentGestures />
-        <TutorialHand />
       </Canvas>
       {isShort && <PiecewiseBackdropFormula isShort />}
     </div>

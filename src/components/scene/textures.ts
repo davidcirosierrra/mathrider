@@ -1,8 +1,6 @@
 import * as THREE from 'three';
 
-export function createStoneBridgeTexture(
-  withBronzeTrim = true
-): THREE.CanvasTexture {
+export function createStoneBridgeTexture(): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
   canvas.height = 256;
@@ -51,11 +49,9 @@ export function createStoneBridgeTexture(
     }
 
     // Worn broken bronze edge trim
-    if (withBronzeTrim) {
-      ctx.fillStyle = '#8a6024';
-      ctx.fillRect(0, 0, 512, 10);
-      ctx.fillRect(0, 246, 512, 10);
-    }
+    ctx.fillStyle = '#8a6024';
+    ctx.fillRect(0, 0, 512, 10);
+    ctx.fillRect(0, 246, 512, 10);
   }
 
   const texture = new THREE.CanvasTexture(canvas);
@@ -123,15 +119,15 @@ export function createAncientTempleStoneTexture(): THREE.CanvasTexture {
 }
 
 function paintRust(ctx: CanvasRenderingContext2D, size: number): void {
-  ctx.fillStyle = '#7d7468';
+  ctx.fillStyle = '#a39d92';
   ctx.fillRect(0, 0, size, size);
   for (let i = 0; i < 260; i++) {
     const x = (i * 97 + ((i * i) % 53)) % size;
     const y = (i * 61 + ((i * i) % 71)) % size;
     const r = 6 + (i % 7) * 5;
     const grad = ctx.createRadialGradient(x, y, 0, x, y, r);
-    const tone = ['122, 62, 26', '58, 42, 30', '168, 156, 136'][i % 3];
-    grad.addColorStop(0, `rgba(${tone}, 0.42)`);
+    const tone = ['132, 66, 28', '52, 38, 28', '176, 166, 148'][i % 3];
+    grad.addColorStop(0, `rgba(${tone}, 0.5)`);
     grad.addColorStop(1, `rgba(${tone}, 0)`);
     ctx.fillStyle = grad;
     ctx.fillRect(x - r, y - r, r * 2, r * 2);
@@ -173,11 +169,11 @@ export function createSawbladeTexture(): THREE.CanvasTexture {
     ring(236, 44, 'rgba(226, 218, 200, 0.6)');
     ring(204, 5, 'rgba(38, 24, 14, 0.8)');
 
-    // Engraved bronze band with the same diamonds as the Möbius relic
-    ring(150, 58, '#a87530');
-    ring(180, 5, '#3b230d');
-    ring(120, 5, '#3b230d');
-    ctx.strokeStyle = '#3b230d';
+    // Banda de hierro viejo: el bronce queda para la reliquia
+    ring(150, 58, '#a89f8f');
+    ring(180, 5, '#23262e');
+    ring(120, 5, '#23262e');
+    ctx.strokeStyle = '#3b2a1c';
     ctx.lineWidth = 5;
     for (let i = 0; i < 12; i++) {
       ctx.save();
@@ -207,14 +203,24 @@ export function createOldWoodTexture(): THREE.CanvasTexture {
   const ctx = canvas.getContext('2d');
 
   if (ctx) {
-    ctx.fillStyle = '#6b4626';
+    ctx.fillStyle = '#8b7d68';
     ctx.fillRect(0, 0, 128, 512);
     for (let i = 0; i < 90; i++) {
       const x = (i * 37) % 128;
       const y = (i * 149) % 512;
       ctx.fillStyle =
-        i % 3 === 0 ? 'rgba(172, 122, 70, 0.3)' : 'rgba(28, 15, 6, 0.38)';
+        i % 3 === 0 ? 'rgba(226, 218, 204, 0.3)' : 'rgba(40, 32, 24, 0.36)';
       ctx.fillRect(x, y, 2 + (i % 3), 90 + (i % 5) * 40);
+    }
+    // Musgo en las vetas
+    for (let i = 0; i < 40; i++) {
+      ctx.fillStyle = 'rgba(66, 78, 38, 0.4)';
+      ctx.fillRect(
+        (i * 53) % 128,
+        (i * 197) % 512,
+        8 + (i % 4) * 5,
+        5 + (i % 3) * 5
+      );
     }
     // Iron straps
     for (const y of [70, 420]) {
@@ -265,9 +271,9 @@ export function createEngravedBronzeTexture(): THREE.CanvasTexture {
   if (ctx) {
     // Aged hammered bronze base
     const grad = ctx.createLinearGradient(0, 0, 0, 128);
-    grad.addColorStop(0, '#7c5321');
-    grad.addColorStop(0.5, '#c89238');
-    grad.addColorStop(1, '#684319');
+    grad.addColorStop(0, '#7a4f20');
+    grad.addColorStop(0.5, '#bd8636');
+    grad.addColorStop(1, '#6a4319');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 512, 128);
 
@@ -348,6 +354,47 @@ export function createEulerRelicTexture(): THREE.CanvasTexture {
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 4;
   return texture;
+}
+
+/** Resplandor redondo y haz que se apaga hacia arriba, en blanco. */
+export function createGlowTexture(): {
+  halo: THREE.CanvasTexture;
+  beam: THREE.CanvasTexture;
+} {
+  const paint = (
+    width: number,
+    height: number,
+    fill: (ctx: CanvasRenderingContext2D) => CanvasGradient
+  ) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      ctx.fillStyle = fill(ctx);
+      ctx.fillRect(0, 0, width, height);
+    }
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    return texture;
+  };
+  return {
+    halo: paint(256, 256, (ctx) => {
+      const gradient = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
+      gradient.addColorStop(0, 'rgba(255, 255, 255, 0.75)');
+      gradient.addColorStop(0.35, 'rgba(255, 255, 255, 0.36)');
+      gradient.addColorStop(0.7, 'rgba(255, 255, 255, 0.08)');
+      gradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      return gradient;
+    }),
+    beam: paint(4, 128, (ctx) => {
+      const gradient = ctx.createLinearGradient(0, 128, 0, 0);
+      gradient.addColorStop(0, 'rgba(255, 255, 255, 0.6)');
+      gradient.addColorStop(0.4, 'rgba(255, 255, 255, 0.18)');
+      gradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      return gradient;
+    }),
+  };
 }
 
 export function createGoalEmblemTexture(
@@ -443,56 +490,81 @@ function createTileTexture(
   return texture;
 }
 
-/** Runas encendidas de las zonas de impulso. */
-export function createRuneTexture(): THREE.CanvasTexture {
-  return createTileTexture((ctx) => {
-    ctx.fillStyle = '#06262e';
-    ctx.fillRect(0, 0, 256, 256);
-    // Más luz hacia un lado: al moverse se nota hacia dónde corre
-    const glow = ctx.createLinearGradient(0, 0, 256, 0);
+const CONSTANTS = ['π', '∞', 'e', 'Σ', 'φ', '∫', 'i', 'Δ', '√2', 'λ', '∂', 'ζ'];
+/** Lo que mide la tira de constantes, en baldosas de las demás franjas. */
+export const CONSTANTS_TILES = 4;
+
+function paintConstants(ctx: CanvasRenderingContext2D) {
+  const { width, height } = ctx.canvas;
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = '#06262e';
+  ctx.fillRect(0, 0, width, height);
+  // Más luz hacia un lado: al moverse se nota hacia dónde corre
+  const tile = width / CONSTANTS_TILES;
+  for (let x = 0; x < width; x += tile) {
+    const glow = ctx.createLinearGradient(x, 0, x + tile, 0);
     glow.addColorStop(0, 'rgba(34, 211, 238, 0)');
-    glow.addColorStop(0.85, 'rgba(34, 211, 238, 0.75)');
+    glow.addColorStop(0.85, 'rgba(34, 211, 238, 0.5)');
     glow.addColorStop(1, 'rgba(34, 211, 238, 0)');
     ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, 256, 256);
+    ctx.fillRect(x, 0, tile, height);
+  }
 
-    ctx.strokeStyle = '#cffafe';
-    ctx.shadowColor = '#22d3ee';
-    ctx.shadowBlur = 14;
-    ctx.lineWidth = 13;
-    ctx.lineCap = 'round';
-    const runes: [number, number][][] = [
-      [
-        [0, 1],
-        [0, 0],
-        [0.6, 0.35],
-        [0, 0.6],
-      ],
-      [
-        [0.3, 1],
-        [0.3, 0],
-        [0.7, 0.3],
-        [0.3, 0.5],
-        [0, 0.3],
-      ],
-      [
-        [0, 0],
-        [0.6, 0.5],
-        [0, 1],
-        [0.6, 1],
-      ],
-    ];
-    runes.forEach((rune, i) => {
-      ctx.beginPath();
-      rune.forEach(([x, y], k) => {
-        const px = 26 + i * 85 + x * 58;
-        const py = (i % 2 === 0 ? 40 : 86) + y * 130;
-        if (k === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-      });
-      ctx.stroke();
-    });
+  ctx.font = 'italic 700 100px "STIX Two Text", Georgia, serif';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#e6fdff';
+  ctx.shadowColor = '#22d3ee';
+  ctx.shadowBlur = 14;
+  const step = width / CONSTANTS.length;
+  CONSTANTS.forEach((symbol, i) => {
+    // Al mismo alto todos y estrechos: el puente se ve casi de canto
+    const box = ctx.measureText(symbol);
+    const left = box.actualBoundingBoxLeft;
+    const symbolWidth = left + box.actualBoundingBoxRight;
+    const symbolHeight =
+      box.actualBoundingBoxAscent + box.actualBoundingBoxDescent;
+    const scaleY = (height * 0.74) / symbolHeight;
+    const scaleX = Math.min(scaleY * 0.62, (step * 0.72) / symbolWidth);
+    ctx.save();
+    ctx.translate((i + 0.5) * step, height / 2);
+    ctx.scale(scaleX, scaleY);
+    ctx.fillText(
+      symbol,
+      left - symbolWidth / 2,
+      box.actualBoundingBoxAscent - symbolHeight / 2
+    );
+    ctx.restore();
   });
+}
+
+/** Constantes y símbolos encendidos de las zonas de impulso. */
+export function createConstantsTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 2048;
+  canvas.height = 256;
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.repeat.x = 1 / CONSTANTS_TILES;
+  // En el puente, v crece hacia la cámara: sin esto se leerían boca abajo
+  texture.flipY = false;
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 16;
+
+  const ctx = canvas.getContext('2d');
+  const paintWithFont = async () => {
+    if (!ctx) return;
+    paintConstants(ctx);
+    // El lienzo no espera a la fuente: se repinta cuando llega
+    await document.fonts.load(
+      'italic 700 100px "STIX Two Text"',
+      CONSTANTS.join('')
+    );
+    paintConstants(ctx);
+    texture.needsUpdate = true;
+  };
+  void paintWithFont();
+  return texture;
 }
 
 /** Resina de ámbar de las zonas pegajosas. */

@@ -1,44 +1,13 @@
 import { evaluateSegments, formatSegmentFormula } from '../../core/piecewise';
-import { useEditFeedback, type EditedField } from '../../store/editFeedback';
+import { useEditFeedback } from '../../store/editFeedback';
 import { useGameStore } from '../../store/gameStore';
 import { CurlyBrace } from '../ui/CurlyBrace';
-
-/** Número de la fórmula que corresponde a cada parámetro editable. */
-const FIELD_PATTERN: Partial<Record<EditedField, RegExp>> = {
-  a: /^-?\d+\.\d+/,
-  b: /(?<=\()\d+\.\d+(?=·)|[+-] \d+\.\d+(?=·)/,
-  x0: /(?<![a-z])x(?: [+-] \d+\.\d+)?/,
-  y0: /[+-]?\s?\d+\.\d+$/,
-};
-
-function Highlight({ children }: { children: string }) {
-  return (
-    <mark className="bg-yellow-300/25 text-yellow-200 outline outline-yellow-300/70">
-      {children}
-    </mark>
-  );
-}
-
-function FormulaText({ text, field }: { text: string; field?: EditedField }) {
-  const match = field && FIELD_PATTERN[field]?.exec(text);
-  if (!match) return text;
-  return (
-    <>
-      {text.slice(0, match.index)}
-      <Highlight>{match[0]}</Highlight>
-      {text.slice(match.index + match[0].length)}
-    </>
-  );
-}
-
-function RangeEnd({ value, active }: { value: number; active: boolean }) {
-  const text = value.toFixed(1);
-  return active ? <Highlight>{text}</Highlight> : text;
-}
+import { FormulaText, RangeText } from '../ui/FormulaText';
+import { CentredFormula } from './CentredFormula';
 
 /**
- * Función a trozos completa. En móvil (`isShort`) va siempre en el mismo sitio,
- * junto al menú y por delante de la escena para que ningún muro la tape.
+ * Función a trozos completa, siempre centrada: abajo en móvil (`isShort`), por
+ * delante de la escena para que ningún muro la tape, y arriba en escritorio.
  */
 export function PiecewiseBackdropFormula({
   isShort = false,
@@ -48,8 +17,13 @@ export function PiecewiseBackdropFormula({
   const segments = useGameStore((s) => s.segments);
   const selectedSegmentIndex = useGameStore((s) => s.selectedSegmentIndex);
   const activeRunSegmentIndex = useGameStore((s) => s.activeRunSegmentIndex);
+  const levelIndex = useGameStore((s) => s.currentLevelIndex);
   const status = useGameStore((s) => s.status);
+  const isMenuOpen = useGameStore((s) => s.isMenuOpen);
   const edit = useEditFeedback((s) => s.edit);
+
+  // El resultado ya enseña la ecuación, y con el menú sobra
+  if (isMenuOpen || status === 'won' || status === 'failed') return null;
 
   const evaluated = evaluateSegments(segments);
 
@@ -60,13 +34,14 @@ export function PiecewiseBackdropFormula({
       : 'text-base leading-snug md:text-xl';
 
   return (
-    <div
-      className={`pointer-events-none flex w-max items-center gap-2 select-none md:gap-3 ${
+    // Con otra fase se monta de nuevo: sale centrada, sin deslizarse
+    <CentredFormula
+      key={levelIndex}
+      className={
         isShort
-          ? 'absolute bottom-2 left-[calc(64px+var(--safe-left))] opacity-90 [@media(max-height:393px)]:left-[calc(104px+var(--safe-left))]'
-          : 'fixed top-11 left-1/2 z-10 -translate-x-1/2 md:top-14'
-      }`}
-      style={{ fontFamily: 'var(--font-math)' }}
+          ? 'absolute inset-x-[calc(104px+max(var(--safe-left),var(--safe-right)))] bottom-2 opacity-90'
+          : 'fixed inset-x-24 top-11 z-10 md:top-14'
+      }
     >
       {/* Left "f(x) =" */}
       <div
@@ -119,22 +94,12 @@ export function PiecewiseBackdropFormula({
                 />
               </span>
               <span className="text-[10px] font-normal whitespace-nowrap not-italic opacity-80 md:text-xs">
-                x ∈ [
-                <RangeEnd
-                  value={item.segment.xStart}
-                  active={field === 'xStart' || field === 'range'}
-                />
-                ,{' '}
-                <RangeEnd
-                  value={item.segment.xEnd}
-                  active={field === 'xEnd' || field === 'range'}
-                />
-                ]
+                <RangeText segment={item.segment} field={field} />
               </span>
             </div>
           );
         })}
       </div>
-    </div>
+    </CentredFormula>
   );
 }

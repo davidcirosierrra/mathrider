@@ -10,6 +10,7 @@ import {
   getFirstSegmentError,
   getShiftLimit,
   MIN_SEGMENT_WIDTH,
+  reshape,
   withOrigin,
   type SegmentDef,
   type SegmentKind,
@@ -34,10 +35,16 @@ interface BridgeState {
 export interface BridgeSlice extends BridgeState {
   selectSegment: (index: number) => void;
   setSegmentKind: (index: number, kind: SegmentKind) => void;
-  setSegmentParam: (
+  setSegmentHeight: (index: number, value: number) => void;
+  /**
+   * Cambia la forma sin mover el centro del tramo. Con `from`, parte de ese
+   * tramo y no del actual.
+   */
+  setSegmentShape: (
     index: number,
-    key: 'a' | 'b' | 'y0',
-    value: number
+    key: 'a' | 'b',
+    value: number,
+    from?: SegmentDef
   ) => void;
   /** Desplaza la curva en x sin mover los extremos del tramo. */
   setSegmentOrigin: (index: number, origin: number) => void;
@@ -138,13 +145,18 @@ export const createBridgeSlice =
             )
       ),
 
-    setSegmentParam: (index, key, value) =>
+    setSegmentHeight: (index, y0) =>
       set((state) =>
-        editSegment(state, index, `${key}-${index}`, (seg) => ({
-          ...seg,
-          [key]: value,
-        }))
+        editSegment(state, index, `y0-${index}`, (seg) => ({ ...seg, y0 }))
       ),
+
+    setSegmentShape: (index, key, value, from) =>
+      set((state) => {
+        const { domain } = getLevelByIndex(state.currentLevelIndex);
+        return editSegment(state, index, `${key}-${index}`, (seg) =>
+          reshape(from ?? seg, key, value, getShiftLimit(domain))
+        );
+      }),
 
     setSegmentOrigin: (index, origin) =>
       set((state) => {

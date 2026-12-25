@@ -4,13 +4,15 @@ import { useGameStore } from '../../store/gameStore';
 import { formatRecordTime } from '../../utils/format';
 import { getTotalScore } from '../../core/progress';
 import { Button } from '../ui/Button';
-import { LevelsIcon, StartIcon } from '../ui/icons';
+import { HelpIcon, LevelsIcon, StartIcon } from '../ui/icons';
 import { WorldBackdrop } from '../ui/WorldBackdrop';
 
 export function HomeScreen() {
   const progress = useGameStore((s) => s.progress);
   const setScreen = useGameStore((s) => s.setScreen);
   const setLevelSelectorOpen = useGameStore((s) => s.setLevelSelectorOpen);
+
+  const openHelp = useGameStore((s) => s.openHelp);
 
   const [worldId, setWorldId] = useState<WorldId>('sine-temple');
 
@@ -79,7 +81,10 @@ export function HomeScreen() {
             size="lg"
             onClick={() => setLevelSelectorOpen(true)}
           >
-            Seleccionar fase
+            Fases
+          </Button>
+          <Button icon={HelpIcon} size="lg" onClick={openHelp}>
+            Ayuda
           </Button>
         </div>
       </main>

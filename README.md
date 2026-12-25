@@ -27,11 +27,11 @@ React 19, TypeScript, React Three Fiber, Rapier, zustand y Tailwind 4.
 ```
 src/
   core/         Lógica pura, sin React, Three.js ni store. Aquí van las reglas
-  store/        Estado: gameStore (slices/), tutorial, edición y cámara
+  store/        Estado: gameStore (slices/), edición y cámara
   components/
     scene/      Lo 3D
     hud/        Lo que va encima: CompactHud en móvil, TopBar + BottomBar en escritorio
-    screens/    Splash, portada, mapa de fases, final y aviso de girar
+    screens/    Splash, portada, ayuda, mapa de fases, final y aviso de girar
     ui/         Botones, iconos y piezas comunes
   test/         Simulación de un tiro sin pantalla y soluciones de las fases
 e2e/           Playwright
@@ -41,12 +41,13 @@ e2e/           Playwright
 - **Gestos.** `core/gestureTargets` decide qué se toca y `core/gestureController` qué hace. `SegmentGestures` solo traduce eventos del navegador.
 - **Tiro.** `RunBall` va por pasos de física de 1/60 s, no por fotogramas: el mismo tiro da siempre el mismo resultado y el mismo tiempo. Las reglas están en `core/run`.
 - **Cuerpos sólidos.** Medidas y rozamientos en `core/world` y `core/bridge`, compartidos por la escena y la simulación.
+- **Ayuda.** Dos pantallas fuera de la partida. `core/help` calcula cada demostración con las mismas funciones que el juego y `scene/HelpScene` la dibuja con las mismas piezas que la partida (`MobiusVisual`, `GoalVisual`, `SegmentVisual`…), sin física.
 - **Libre `f(x)`.** `mathjs` se carga aparte, solo en las fases que la permiten.
 - **Progreso.** `localStorage`, clave `mathrider_progress_v2`. La v1 se migra y no se borra.
 - **Versiones nuevas.** `src/pwa.ts` no recarga a mitad de partida.
 
 ## Añadir o cambiar una fase
 
-1. Edita `src/core/levels.ts`.
+1. Edita `src/core/levels.ts`. Cada fase lleva una ecuación famosa partida en un trozo por reliquia.
 2. Pon una solución con todas las reliquias en `src/test/solutions.ts`.
 3. `npm test`: si la fase no se puede superar, falla.

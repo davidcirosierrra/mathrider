@@ -373,7 +373,8 @@ input[type='range'].mr-dual-slider::-moz-range-thumb {
 
 /* El texto con degradado es transparente: su sombra taparía el relleno */
 .over-image .arcade-score,
-.over-image .indy-title {
+.over-image .indy-title,
+.over-image .defeat-title {
   text-shadow: none;
 }
 
@@ -445,6 +446,20 @@ input[type='range'].mr-dual-slider::-moz-range-thumb {
   }
 }
 
+/* Espera a que las letras lleguen desde la escena (FLIGHT_SECONDS) */
+.piece-landed {
+  display: inline-block;
+  animation: pieceLanded 0.35s ease-out 0.5s backwards;
+}
+
+@keyframes pieceLanded {
+  from {
+    opacity: 0;
+    transform: scale(1.6);
+    filter: brightness(1.8);
+  }
+}
+
 @keyframes fadeOut {
   to {
     opacity: 0;
@@ -458,6 +473,7 @@ input[type='range'].mr-dual-slider::-moz-range-thumb {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .piece-landed,
   .splash .curve-line,
   .splash .curve-ball,
   .ending-intro .curve-line,
@@ -486,148 +502,5 @@ input[type='range'].mr-dual-slider::-moz-range-thumb {
   input[type='range'].mr-dual-slider::-moz-range-thumb {
     width: 20px;
     height: 24px;
-  }
-}
-
-/* Mano del tutorial */
-@keyframes tutorialVertical {
-  0% {
-    transform: translateY(26px);
-    opacity: 0;
-  }
-  15% {
-    transform: translateY(26px);
-    opacity: 1;
-  }
-  50% {
-    transform: translateY(-26px);
-    opacity: 1;
-  }
-  85% {
-    transform: translateY(26px);
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(26px);
-    opacity: 0;
-  }
-}
-
-@keyframes tutorialHorizontal {
-  0% {
-    transform: translateX(26px);
-    opacity: 0;
-  }
-  15% {
-    transform: translateX(26px);
-    opacity: 1;
-  }
-  50% {
-    transform: translateX(-26px);
-    opacity: 1;
-  }
-  85% {
-    transform: translateX(26px);
-    opacity: 1;
-  }
-  100% {
-    transform: translateX(26px);
-    opacity: 0;
-  }
-}
-
-@keyframes tutorialPull {
-  0% {
-    transform: translate(0, 0);
-    opacity: 0;
-  }
-  15% {
-    transform: translate(0, 0);
-    opacity: 1;
-  }
-  65% {
-    transform: translate(-64px, 30px);
-    opacity: 1;
-  }
-  80% {
-    transform: translate(-64px, 30px);
-    opacity: 1;
-  }
-  95%,
-  100% {
-    transform: translate(-64px, 42px);
-    opacity: 0;
-  }
-}
-
-@keyframes tutorialTap {
-  0%,
-  40%,
-  100% {
-    transform: translateY(12px);
-  }
-  55%,
-  70% {
-    transform: translateY(0) scale(0.92);
-  }
-}
-
-@keyframes tutorialPinch {
-  0%,
-  100% {
-    transform: translateX(var(--pinch-from));
-  }
-  50%,
-  65% {
-    transform: translateX(var(--pinch-to));
-  }
-}
-
-.tutorial-vertical {
-  animation: tutorialVertical 2.6s ease-in-out infinite;
-}
-.tutorial-horizontal {
-  animation: tutorialHorizontal 2.6s ease-in-out infinite;
-}
-.tutorial-pull {
-  animation: tutorialPull 2.2s ease-in-out infinite;
-}
-@keyframes tutorialDouble {
-  0%,
-  30%,
-  50%,
-  70%,
-  100% {
-    transform: translateY(12px);
-  }
-  40%,
-  60% {
-    transform: translateY(0) scale(0.92);
-  }
-}
-
-.tutorial-double {
-  animation: tutorialDouble 1.6s ease-in-out infinite;
-}
-.tutorial-tap {
-  animation: tutorialTap 1.5s ease-in-out infinite;
-}
-
-.tutorial-pinch-left,
-.tutorial-pinch-right {
-  --pinch-from: -40px;
-  --pinch-to: -18px;
-  transform: translateX(var(--pinch-from));
-  animation: tutorialPinch 2.2s ease-in-out infinite;
-}
-
-.tutorial-pinch-right {
-  --pinch-from: 40px;
-  --pinch-to: 18px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  [class*='tutorial-'] {
-    animation: none;
   }
 }

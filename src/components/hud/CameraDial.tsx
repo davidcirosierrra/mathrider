@@ -1,8 +1,5 @@
 import { useRef, type KeyboardEvent, type PointerEvent } from 'react';
-import { useCoarsePointer } from '../../hooks/useCoarsePointer';
-import { useHandLesson } from '../../hooks/useLesson';
 import { useCameraView } from '../../store/cameraView';
-import { TutorialCue } from './TutorialCue';
 
 const RAD_PER_PX = 0.012;
 const TAP_SLOP = 6;
@@ -20,8 +17,6 @@ export function CameraDial() {
   const azimuth = useCameraView((s) => s.azimuth);
   const polar = useCameraView((s) => s.polar);
   const rig = useCameraView((s) => s.rig);
-  const isTaught = useHandLesson() === 'camera';
-  const isTouch = useCoarsePointer();
   const drag = useRef<{
     id: number;
     x: number;
@@ -89,11 +84,6 @@ export function CameraDial() {
         <span className={`${ring} rotate-x-90 border-yellow-300`} />
         <span className="absolute top-1/2 left-1/2 h-2 w-2 -translate-1/2 rounded-full bg-yellow-300" />
       </span>
-      {isTaught && (
-        <span className="pointer-events-none absolute top-1/2 left-1/2">
-          <TutorialCue lesson="camera" isTouch={isTouch} />
-        </span>
-      )}
     </button>
   );
 }

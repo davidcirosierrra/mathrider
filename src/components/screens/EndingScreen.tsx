@@ -12,14 +12,8 @@ import {
   type LevelDef,
   type WorldId,
 } from '../../core/levels';
+import type { FamousEquation as Equation } from '../../core/equations';
 import { loadMathEngine } from '../../core/mathEngine';
-import {
-  bounceVector,
-  gravityVector,
-  launchVector,
-  type RunPhysics,
-} from '../../core/physicsControls';
-import { evaluateSegments, formatSegmentFormula } from '../../core/piecewise';
 import { getTotalScore, type LevelRecord } from '../../core/progress';
 import { useAutoScroll } from '../../hooks/useAutoScroll';
 import { useGameStore } from '../../store/gameStore';
@@ -27,10 +21,12 @@ import { formatRecordTime } from '../../utils/format';
 import { playVictorySound } from '../../utils/sound';
 import { BridgeDrawing } from '../ui/BridgeDrawing';
 import { Button, IconButton } from '../ui/Button';
-import { CurlyBrace } from '../ui/CurlyBrace';
+import { FamousEquation } from '../ui/FamousEquation';
 import { FunctionCurve } from '../ui/FunctionCurve';
-import { CloseIcon, HomeIcon, StarIcon } from '../ui/icons';
-import { VectorFormula } from '../ui/VectorFormula';
+import { CloseIcon, HomeIcon } from '../ui/icons';
+import { Stars } from '../ui/Stars';
+import { PhysicsVectors } from '../ui/PhysicsVectors';
+import { PiecewiseFormula } from '../ui/PiecewiseFormula';
 import { WorldBackdrop } from '../ui/WorldBackdrop';
 
 const CURVE_MS = 2600;
@@ -127,7 +123,7 @@ export function EndingScreen() {
             <Total label="Tiempo">{formatRecordTime(time)}</Total>
           </dl>
           <Button icon={HomeIcon} size="lg" isPrimary onClick={goHome}>
-            Volver al inicio
+            Inicio
           </Button>
         </footer>
       </div>
@@ -152,20 +148,9 @@ function Stage({ level, record }: { level: LevelDef; record: LevelRecord }) {
       </p>
       <h2 className="flex items-center gap-3 text-2xl font-bold text-amber-50 short:text-xl">
         {level.number}. {level.name}
-        <span className="flex gap-0.5" aria-label={`${record.stars} de 3`}>
-          {[1, 2, 3].map((star) => (
-            <StarIcon
-              key={star}
-              aria-hidden="true"
-              className={`h-4 w-4 ${
-                star <= record.stars
-                  ? 'fill-yellow-400 text-yellow-400'
-                  : 'fill-black/60 text-amber-600'
-              }`}
-            />
-          ))}
-        </span>
+        <Stars earned={record.stars} starClass="h-4 w-4" />
       </h2>
+      <Discovery equation={level.equation} isComplete={record.stars === 3} />
       {record.bridge.length > 0 && (
         <div className="flex w-full items-center justify-center gap-10 short:gap-6">
           <div className="w-80 shrink-0 short:w-64">
@@ -176,8 +161,8 @@ function Stage({ level, record }: { level: LevelDef; record: LevelRecord }) {
             />
           </div>
           <div className="flex flex-col gap-2 text-lg font-bold short:gap-1 short:text-base">
-            <Formula record={record} />
-            {record.launch && <Vectors launch={record.launch} />}
+            <PiecewiseFormula bridge={record.bridge} />
+            {record.launch && <PhysicsVectors launch={record.launch} />}
           </div>
         </div>
       )}
@@ -185,38 +170,30 @@ function Stage({ level, record }: { level: LevelDef; record: LevelRecord }) {
   );
 }
 
-function Formula({ record }: { record: LevelRecord }) {
+/** La ecuación de los premios y su uso, o los huecos si no se completó. */
+function Discovery({
+  equation,
+  isComplete,
+}: {
+  equation: Equation;
+  isComplete: boolean;
+}) {
   return (
-    <div
-      className="flex items-center gap-2 text-amber-100 italic"
-      style={{ fontFamily: 'var(--font-math)' }}
-    >
-      <span className="shrink-0 text-amber-300">f(x) =</span>
-      <span className="relative w-3 shrink-0 self-stretch text-amber-300">
-        <CurlyBrace />
-      </span>
-      <span className="flex flex-col">
-        {evaluateSegments(record.bridge).map(({ segment, anchorY }) => (
-          <span key={segment.id}>{formatSegmentFormula(segment, anchorY)}</span>
-        ))}
-      </span>
+    <div className="my-3 flex flex-col items-center gap-2 text-center short:my-1.5 short:gap-1">
+      <p className="text-xs font-bold tracking-wider text-amber-300 uppercase">
+        {isComplete ? equation.name : 'Ecuación sin completar'}
+      </p>
+      <FamousEquation
+        equation={equation}
+        found={isComplete ? undefined : equation.parts.map(() => false)}
+        className="text-5xl short:text-4xl"
+      />
+      {isComplete && (
+        <p className="mt-1 max-w-lg text-base text-balance text-amber-50 short:text-sm">
+          {equation.use}
+        </p>
+      )}
     </div>
-  );
-}
-
-function Vectors({ launch }: { launch: RunPhysics }) {
-  return (
-    <p className="flex flex-wrap gap-x-5 short:gap-x-4">
-      <span className="text-cyan-200">
-        <VectorFormula name="v" vector={launchVector(launch)} />
-      </span>
-      <span className="text-orange-300">
-        <VectorFormula name="g" vector={gravityVector(launch.gravity)} />
-      </span>
-      <span className="text-cyan-200">
-        <VectorFormula name="r" vector={bounceVector(launch.restitution)} />
-      </span>
-    </p>
   );
 }
 

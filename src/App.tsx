@@ -8,11 +8,12 @@ import {
   LaunchReadout,
   PhysicsReadout,
 } from './components/hud/EditReadout';
+import { GameMenu } from './components/hud/GameMenu';
 import { PiecewiseBackdropFormula } from './components/hud/PiecewiseBackdropFormula';
 import { ResultOverlay } from './components/hud/ResultOverlay';
 import { TopBar } from './components/hud/TopBar';
-import { TutorialHint } from './components/hud/TutorialHint';
 import { EndingScreen } from './components/screens/EndingScreen';
+import { HelpScreen } from './components/screens/HelpScreen';
 import { HomeScreen } from './components/screens/HomeScreen';
 import { LevelMap } from './components/screens/LevelMap';
 import { RotateScreen } from './components/screens/RotateScreen';
@@ -30,7 +31,10 @@ const GameScene = lazy(async () => ({
 
 async function preloadGameScene() {
   try {
-    await loadGameScene();
+    await Promise.all([
+      loadGameScene(),
+      import('./components/scene/HelpScene'),
+    ]);
   } catch {
     // Sin red durante la precarga: se reintenta al entrar en el juego
   }
@@ -39,6 +43,12 @@ async function preloadGameScene() {
 export function App() {
   const screen = useGameStore((s) => s.screen);
   const isMapOpen = useGameStore((s) => s.levelSelectorOpen);
+  const isRunOver = useGameStore(
+    ({ status }) =>
+      status === 'crashed' || status === 'won' || status === 'failed'
+  );
+  const isMenuOpen = useGameStore((s) => s.isMenuOpen);
+  const isHelpOpen = useGameStore((s) => s.isHelpOpen);
   const isShort = useShortScreen();
   const isPortrait = usePortraitLock();
 
@@ -59,24 +69,29 @@ export function App() {
           <Suspense fallback={<TempleBackdrop />}>
             <GameScene />
           </Suspense>
-          <CameraDial />
-          <EditReadout />
-          <LaunchReadout />
-          <PhysicsReadout />
-          <TutorialHint />
-          {isShort ? (
-            <CompactHud />
-          ) : (
+          {!isRunOver && !isMenuOpen && (
             <>
-              <PiecewiseBackdropFormula />
-              <TopBar />
-              <BottomBar />
+              <CameraDial />
+              <EditReadout />
+              <LaunchReadout />
+              <PhysicsReadout />
+              {isShort ? (
+                <CompactHud />
+              ) : (
+                <>
+                  <PiecewiseBackdropFormula />
+                  <TopBar />
+                  <BottomBar />
+                </>
+              )}
             </>
           )}
+          {isMenuOpen && <GameMenu />}
           <ResultOverlay />
         </main>
       )}
       {isMapOpen && <LevelMap />}
+      {isHelpOpen && <HelpScreen />}
     </>
   );
 }
