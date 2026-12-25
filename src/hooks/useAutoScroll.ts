@@ -1,12 +1,24 @@
 import { useEffect, type RefObject } from 'react';
+import { getCreditsSpeed } from '../core/creditsPace';
 
-const PX_PER_SECOND = 42;
-const FAST_FACTOR = 6;
 /** Lo que se queda quieta la felicitación; acelerar también se lo salta. */
 const START_DELAY_MS = 5000;
 
+/** Altos de pantalla del centro al `[data-focus]` más cercano. */
+function getFocusDistance(container: HTMLElement): number {
+  const box = container.getBoundingClientRect();
+  const middle = box.top + box.height / 2;
+  const distances = [
+    ...container.querySelectorAll<HTMLElement>('[data-focus]'),
+  ].map((element) => {
+    const { top, height } = element.getBoundingClientRect();
+    return Math.abs(top + height / 2 - middle) / box.height;
+  });
+  return Math.min(...distances);
+}
+
 /**
- * Sube el contenido solo, como unos créditos. Se puede arrastrar mientras
+ * Sube el contenido solo, como unos créditos, y frena en cada `[data-focus]`. Se puede arrastrar mientras
  * tanto, y con animaciones reducidas se queda quieto.
  */
 export function useAutoScroll(
@@ -25,7 +37,11 @@ export function useAutoScroll(
     const step = (now: number) => {
       const seconds = Math.min(0.1, (now - last) / 1000);
       last = now;
-      pending += seconds * PX_PER_SECOND * (isFast ? FAST_FACTOR : 1);
+      const speed = getCreditsSpeed(
+        isFast ? 0 : getFocusDistance(element),
+        isFast
+      );
+      pending += seconds * speed * element.clientHeight;
       const whole = Math.floor(pending);
       if (whole > 0) {
         element.scrollTop += whole;

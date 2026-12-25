@@ -378,6 +378,79 @@ input[type='range'].mr-dual-slider::-moz-range-thumb {
   text-shadow: none;
 }
 
+/* Ecuación descubierta: el oro y el halo de los trozos de la partida */
+.discovery {
+  position: relative;
+  font-size: min(6rem, 8.4vw);
+  line-height: 1.35;
+  text-shadow: none;
+  /* Por debajo del nombre y del uso, que el halo no los tape */
+  z-index: -1;
+}
+
+.discovery-halo {
+  position: absolute;
+  inset: -30% -14%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 171, 46, 0.42) 0%,
+    rgba(255, 171, 46, 0.2) 45%,
+    transparent 100%
+  );
+}
+
+/* La sombra solo en las letras: en el halo lo ensuciaría */
+.discovery-text {
+  position: relative;
+  filter: drop-shadow(0 0 1px #1c0d04) drop-shadow(0 0 1px #1c0d04)
+    drop-shadow(0 3px 3px #000000);
+}
+
+/* El degradado va en cada trozo: al moverse saldría del de la ecuación */
+.discovery-part {
+  display: inline-block;
+  margin: 0 -0.12em;
+  padding: 0 0.12em;
+  background: linear-gradient(180deg, #fff7c2 15%, #fcd34d 50%, #f59e0b 85%);
+  background-clip: text;
+  color: transparent;
+}
+
+/* Hasta que llega al centro no se ve; luego los trozos encajan uno a uno */
+.stage:not(.is-revealed) :is(.discovery-part, .discovery-halo, .stage-after) {
+  opacity: 0;
+}
+
+.stage.is-revealed .discovery-part {
+  animation: pieceJoin 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.15)
+    calc(var(--part) * 0.45s) backwards;
+}
+
+.stage.is-revealed .discovery-halo {
+  animation: fadeIn 1s ease-out 1.3s backwards;
+}
+
+.stage.is-revealed .stage-after {
+  animation: fadeIn 0.9s ease-out 1.7s backwards;
+}
+
+@keyframes pieceJoin {
+  from {
+    opacity: 0;
+    transform: translateY(0.7em) scale(1.5);
+  }
+}
+
+/* La solución acompaña: un solo tono, sin los colores de los vectores */
+.solution {
+  opacity: 0.72;
+  filter: grayscale(1) sepia(0.5);
+}
+
+.solution :is(p, span) {
+  color: #f5e6c8;
+}
+
 @keyframes curveDraw {
   from {
     stroke-dashoffset: 1;
@@ -474,6 +547,7 @@ input[type='range'].mr-dual-slider::-moz-range-thumb {
 
 @media (prefers-reduced-motion: reduce) {
   .piece-landed,
+  .stage.is-revealed :is(.discovery-part, .discovery-halo, .stage-after),
   .splash .curve-line,
   .splash .curve-ball,
   .ending-intro .curve-line,
