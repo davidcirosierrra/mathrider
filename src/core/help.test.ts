@@ -10,8 +10,8 @@ import {
 import { getGoalX, getLaunchX, getLaunchY } from './launchPad';
 import { evaluateSegments } from './piecewise';
 
-const steps = HELP_PAGES.flatMap((page) => page.steps.map(({ id }) => id));
-const segmentSteps = HELP_PAGES[1].steps.map(({ id }) => id);
+const steps = HELP_PAGES.flatMap((page) => page.steps);
+const segmentSteps = HELP_PAGES[1]!.steps;
 
 describe('demostraciones de la ayuda', () => {
   it.each(steps)('%s acaba como empieza, sin dedos en pantalla', (id) => {

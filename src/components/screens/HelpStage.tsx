@@ -4,7 +4,7 @@ import {
   helpSeconds,
   helpStillAt,
   type HelpFrame,
-  type HelpPage,
+  type HelpPageId,
   type HelpStepId,
 } from '../../core/help';
 import {
@@ -44,7 +44,7 @@ export function HelpStage({
   step,
   onEnd,
 }: {
-  page: HelpPage['id'];
+  page: HelpPageId;
   step: HelpStepId;
   /** Al acabar cada vuelta. */
   onEnd: () => void;

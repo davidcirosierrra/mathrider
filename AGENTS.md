@@ -17,6 +17,7 @@ Lee antes el README: explica la arquitectura.
 - Los tramos son inmutables: la caché de `evaluateSegments` depende de ello.
 - `await` en vez de cadenas de `.then()`/`.catch()`.
 - Comentarios en castellano y solo para explicar el porqué.
+- Ningún texto suelto en los componentes: van en `src/i18n`, en castellano, euskera e inglés. `core` devuelve códigos, no frases.
 - Al cambiar el formato de lo guardado, clave nueva y migración con test.
 
 ## Decisiones de diseño que no se tocan sin preguntar

@@ -1,9 +1,6 @@
+import { explainSegmentError, useText } from '../../i18n';
 import { getBridgeDomain } from '../../core/launchPad';
-import {
-  evaluateSegments,
-  formatSegmentFormula,
-  SEGMENT_META,
-} from '../../core/piecewise';
+import { evaluateSegments, formatSegmentFormula } from '../../core/piecewise';
 import { useCurrentLevel, useGameStore } from '../../store/gameStore';
 import { Button } from '../ui/Button';
 import { StopIcon, UndoIcon } from '../ui/icons';
@@ -15,6 +12,7 @@ import {
 } from './SegmentControls';
 
 export function BottomBar() {
+  const text = useText();
   const segments = useGameStore((s) => s.segments);
   const selectedSegmentIndex = useGameStore((s) => s.selectedSegmentIndex);
   const equationError = useGameStore((s) => s.equationError);
@@ -37,7 +35,7 @@ export function BottomBar() {
         <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-amber-800/70 bg-[#1a110a] px-2 py-1 md:gap-2 md:px-3 md:py-1.5">
           <div className="flex items-center gap-1">
             <span className="px-1 text-[11px] font-bold tracking-wider text-amber-300/90 uppercase">
-              Tramos f(x)
+              {text.segment.tabs}
             </span>
 
             <div className="ml-1 flex items-center gap-1.5 border-l border-amber-800/70 pl-1.5">
@@ -48,9 +46,10 @@ export function BottomBar() {
                   isSelected={idx === selectedSegmentIndex}
                   onClick={() => selectSegment(idx)}
                 >
-                  T{idx + 1}
+                  {text.segment.letter}
+                  {idx + 1}
                   <span className="ml-1 hidden text-[9px] font-normal text-amber-200/80 sm:inline">
-                    {SEGMENT_META[seg.kind].shortLabel}
+                    {text.kinds[seg.kind].short}
                   </span>
                 </Button>
               ))}
@@ -64,16 +63,16 @@ export function BottomBar() {
               isDisabled={!canUndo}
               onClick={undoSegments}
             >
-              Deshacer
+              {text.hud.undo}
             </Button>
 
             {status === 'running' ? (
               <Button icon={StopIcon} size="sm" isPrimary onClick={resetRun}>
-                Parar
+                {text.hud.stop}
               </Button>
             ) : (
               <span className="px-1 text-[10px] font-bold tracking-wider text-amber-300/90 uppercase md:text-[11px]">
-                Tira del orbe para lanzar
+                {text.hud.pullToLaunch}
               </span>
             )}
           </div>
@@ -93,10 +92,15 @@ export function BottomBar() {
                   ) : (
                     <div className="ml-auto hidden items-center gap-1.5 border border-amber-900/60 bg-[#0d0805] px-2 py-0.5 font-mono text-[11px] text-yellow-300/95 sm:flex">
                       <span className="text-amber-400">
-                        T{selectedSegmentIndex + 1}:
+                        {text.segment.letter}
+                        {selectedSegmentIndex + 1}:
                       </span>
                       <span>
-                        {formatSegmentFormula(activeSeg, activeEval.anchorY)}
+                        {formatSegmentFormula(
+                          activeSeg,
+                          activeEval.anchorY,
+                          text.segment.gapFormula
+                        )}
                       </span>
                     </div>
                   )}
@@ -104,7 +108,7 @@ export function BottomBar() {
 
                 {equationError && (
                   <p className="text-[10px] font-bold text-red-400">
-                    {equationError}
+                    {explainSegmentError(text, equationError)}
                   </p>
                 )}
 
@@ -112,8 +116,7 @@ export function BottomBar() {
                 <SegmentSliders item={activeEval} />
                 {activeSeg.kind === 'gap' && (
                   <p className="text-[10px] text-amber-200/75">
-                    Este tramo queda completamente abierto para saltar sobre
-                    trampas.
+                    {text.segment.gapHint}
                   </p>
                 )}
               </div>

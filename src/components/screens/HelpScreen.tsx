@@ -1,5 +1,7 @@
+import { useText } from '../../i18n';
 import { useState } from 'react';
-import { HELP_PAGES } from '../../core/help';
+import { HELP_PAGES, isLateStep } from '../../core/help';
+import { PHYSICS_FROM_LEVEL } from '../../core/physicsControls';
 import { useCoarsePointer } from '../../hooks/useCoarsePointer';
 import { useCurrentLevel, useGameStore } from '../../store/gameStore';
 import { Button, IconButton, TextButton } from '../ui/Button';
@@ -9,6 +11,7 @@ import { HelpStage } from './HelpStage';
 
 /** Cómo se juega, en dos pantallas: el tiro y el tramo. */
 export function HelpScreen() {
+  const text = useText();
   const closeHelp = useGameStore((s) => s.closeHelp);
   const setScreen = useGameStore((s) => s.setScreen);
   const { worldId } = useCurrentLevel();
@@ -19,7 +22,8 @@ export function HelpScreen() {
   const [isPinned, setIsPinned] = useState(false);
 
   const page = HELP_PAGES[pageIndex]!;
-  const step = page.steps[stepIndex]!;
+  const stepId = page.steps[stepIndex]!;
+  const step = text.help.steps[stepId];
 
   const openPage = (index: number) => {
     setPageIndex(index);
@@ -31,14 +35,14 @@ export function HelpScreen() {
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Ayuda"
+      aria-label={text.common.help}
       className="home-enter fixed inset-0 z-50 flex flex-col overflow-hidden bg-[#120c08] text-[#f5e6c8]"
     >
       <WorldBackdrop worldId={worldId} fadeMs={600} />
 
       <header className="relative z-10 flex shrink-0 items-center justify-between pt-3 pr-[calc(16px+var(--safe-right))] pl-[calc(24px+var(--safe-left))] short:pt-1.5">
         <h2 className="flex items-baseline gap-7">
-          {HELP_PAGES.map(({ id, title }, index) => (
+          {HELP_PAGES.map(({ id }, index) => (
             <button
               key={id}
               type="button"
@@ -48,11 +52,11 @@ export function HelpScreen() {
                 index === pageIndex ? '' : 'opacity-40'
               }`}
             >
-              {title}
+              {text.help.pages[id]}
             </button>
           ))}
         </h2>
-        <IconButton label="Cerrar" isFloating onClick={closeHelp}>
+        <IconButton label={text.common.close} isFloating onClick={closeHelp}>
           <CloseIcon />
         </IconButton>
       </header>
@@ -62,21 +66,23 @@ export function HelpScreen() {
       <HelpStage
         key={page.id}
         page={page.id}
-        step={step.id}
+        step={stepId}
         onEnd={() => {
           if (!isPinned) setStepIndex((stepIndex + 1) % page.steps.length);
         }}
       />
       <p className="over-image relative flex h-7 items-center justify-center gap-3 text-sm font-bold whitespace-nowrap text-amber-100 md:text-base">
         {isTouch ? step.touch : step.mouse}
-        {step.note && (
-          <span className="text-xs text-amber-300">{step.note}</span>
+        {isLateStep(stepId) && (
+          <span className="text-xs text-amber-300">
+            {text.help.fromLevel(PHYSICS_FROM_LEVEL)}
+          </span>
         )}
       </p>
 
       <footer className="relative flex shrink-0 items-center justify-between gap-4 pt-1 pr-[calc(16px+var(--safe-right))] pb-6 pl-[calc(24px+var(--safe-left))] short:pb-2">
         <div className="over-image flex min-w-0 flex-1 justify-center gap-x-5 text-xs md:gap-x-8 md:text-sm short:gap-x-4 short:text-xs">
-          {page.steps.map(({ id, label }, index) => (
+          {page.steps.map((id, index) => (
             <TextButton
               key={id}
               isSelected={index === stepIndex}
@@ -85,7 +91,7 @@ export function HelpScreen() {
                 setIsPinned(true);
               }}
             >
-              {label}
+              {text.help.steps[id].label}
             </TextButton>
           ))}
         </div>
@@ -96,7 +102,7 @@ export function HelpScreen() {
             isPrimary
             onClick={() => openPage(1)}
           >
-            El tramo
+            {text.help.pages.segment}
           </Button>
         ) : (
           <Button
@@ -107,7 +113,7 @@ export function HelpScreen() {
               setScreen('game');
             }}
           >
-            Jugar
+            {text.common.play}
           </Button>
         )}
       </footer>

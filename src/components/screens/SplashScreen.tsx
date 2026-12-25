@@ -1,3 +1,4 @@
+import { useText } from '../../i18n';
 import { useEffect, type CSSProperties } from 'react';
 import { useGameStore } from '../../store/gameStore';
 import { FunctionCurve } from '../ui/FunctionCurve';
@@ -5,6 +6,7 @@ import { FunctionCurve } from '../ui/FunctionCurve';
 const SPLASH_MS = 2400;
 
 export function SplashScreen() {
+  const text = useText();
   const setScreen = useGameStore((s) => s.setScreen);
 
   useEffect(() => {
@@ -24,7 +26,7 @@ export function SplashScreen() {
       }
     >
       <p className="mb-3 text-xs font-bold tracking-[0.35em] text-amber-400/80 uppercase">
-        — UNA AVENTURA MATEMÁTICA —
+        — {text.home.tagline} —
       </p>
 
       <h1 className="indy-title text-6xl font-black uppercase italic sm:text-8xl short:text-6xl">

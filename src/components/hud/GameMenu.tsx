@@ -1,3 +1,4 @@
+import { getStageText, useText } from '../../i18n';
 import { LEVELS } from '../../core/levels';
 import { useSettings } from '../../hooks/useSettings';
 import { useCurrentLevel, useGameStore } from '../../store/gameStore';
@@ -9,6 +10,7 @@ import { Stars } from '../ui/Stars';
 
 /** Menú de la partida en móvil; en escritorio todo esto está en la barra. */
 export function GameMenu() {
+  const text = useText();
   const level = useCurrentLevel();
   const attempts = useGameStore((s) => s.attempts);
   const record = useGameStore((s) => s.progress[level.id]);
@@ -22,7 +24,7 @@ export function GameMenu() {
 
   return (
     <Overlay
-      label="Menú"
+      label={text.hud.menu}
       actions={
         <>
           <Actions>
@@ -34,7 +36,7 @@ export function GameMenu() {
                 setLevelSelectorOpen(true);
               }}
             >
-              Fases
+              {text.common.levels}
             </Button>
             <Button
               icon={HomeIcon}
@@ -45,10 +47,10 @@ export function GameMenu() {
                 setScreen('home');
               }}
             >
-              Inicio
+              {text.common.home}
             </Button>
             <Button icon={StartIcon} size="lg" isPrimary onClick={close}>
-              Seguir
+              {text.hud.resume}
             </Button>
           </Actions>
           <Actions>
@@ -67,7 +69,7 @@ export function GameMenu() {
             ))}
           </Actions>
           <div className="absolute top-3 right-[calc(16px+var(--safe-right))] short:top-1.5">
-            <IconButton label="Cerrar" isFloating onClick={close}>
+            <IconButton label={text.common.close} isFloating onClick={close}>
               <CloseIcon />
             </IconButton>
           </div>
@@ -75,17 +77,22 @@ export function GameMenu() {
       }
     >
       <div className="text-center">
-        <h2 className={`indy-title ${OVERLAY_TITLE}`}>{level.name}</h2>
+        <h2 className={`indy-title ${OVERLAY_TITLE}`}>
+          {getStageText(text, level).name}
+        </h2>
         <p className="text-sm font-bold tracking-wider text-amber-300 uppercase short:text-xs">
-          Fase {String(level.number).padStart(2, '0')} de {LEVELS.length}
+          {text.hud.levelOf(
+            String(level.number).padStart(2, '0'),
+            LEVELS.length
+          )}
         </p>
       </div>
       <Stats>
         <span className="self-center">
           <Stars earned={record?.stars ?? 0} starClass="h-5 w-5" />
         </span>
-        <Stat label="Intentos">{attempts}</Stat>
-        <Stat label="Récord">{formatRecordTime(record?.time)}</Stat>
+        <Stat label={text.common.attempts}>{attempts}</Stat>
+        <Stat label={text.common.record}>{formatRecordTime(record?.time)}</Stat>
       </Stats>
     </Overlay>
   );

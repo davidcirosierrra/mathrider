@@ -1,3 +1,4 @@
+import { useText } from '../../i18n';
 import { useRef, type KeyboardEvent, type PointerEvent } from 'react';
 import { useCameraView } from '../../store/cameraView';
 
@@ -14,6 +15,7 @@ const KEY_DELTAS: Record<string, [number, number]> = {
 
 /** Giroscopio: arrastrarlo gira el escenario y un toque lo centra. */
 export function CameraDial() {
+  const text = useText();
   const azimuth = useCameraView((s) => s.azimuth);
   const polar = useCameraView((s) => s.polar);
   const rig = useCameraView((s) => s.rig);
@@ -63,8 +65,8 @@ export function CameraDial() {
   return (
     <button
       type="button"
-      aria-label="Girar el escenario; un toque lo centra"
-      title="Arrastra para girar el escenario, toca para centrarlo"
+      aria-label={text.hud.rotateStage}
+      title={text.hud.rotateStageHint}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}

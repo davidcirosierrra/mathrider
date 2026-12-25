@@ -1,3 +1,4 @@
+import { useText } from '../../i18n';
 import {
   bounceVector,
   gravityVector,
@@ -14,6 +15,7 @@ const BOX =
 
 /** Fuerza y ángulo del tiro que se está apuntando, lejos del dedo. */
 export function LaunchReadout() {
+  const text = useText();
   const pull = useGameStore((s) => s.slingshotPull);
   if (!pull) return null;
 
@@ -23,7 +25,7 @@ export function LaunchReadout() {
       {launch ? (
         <VectorFormula isLarge name="v" vector={launchVector(launch)} />
       ) : (
-        'Soltar = cancelar'
+        text.hud.cancelShot
       )}
     </div>
   );
@@ -48,6 +50,7 @@ export function PhysicsReadout() {
 
 /** Rótulo breve con lo que está cambiando el dedo. */
 export function EditReadout() {
+  const text = useText();
   const edit = useEditFeedback((s) => s.edit);
   const segment = useGameStore((s) =>
     edit ? s.segments[edit.index] : undefined
@@ -55,24 +58,24 @@ export function EditReadout() {
   if (!edit || !segment) return null;
 
   const { field } = edit;
-  let text: string;
+  let shown: string;
   if (field === 'y0') {
-    text = `Altura ${segment.y0.toFixed(1)}`;
+    shown = `${text.segment.height} ${segment.y0.toFixed(1)}`;
   } else if (field === 'kind') {
-    text = SEGMENT_META[segment.kind].label;
+    shown = text.kinds[segment.kind].name;
   } else if (field === 'x0') {
-    text = formatShift(segment);
+    shown = formatShift(segment);
   } else if (field === 'a' || field === 'b') {
     const spec = SEGMENT_META[segment.kind].sliders.find(
       (s) => s.key === field
     );
     if (!spec) return null;
-    text = `${spec.label} ${segment[field].toFixed(spec.decimals)}`;
+    shown = `${text.kinds[segment.kind][field]} ${segment[field].toFixed(spec.decimals)}`;
   } else if (field === 'range') {
-    text = `Ancho ${(segment.xEnd - segment.xStart).toFixed(1)}`;
+    shown = `${text.segment.width} ${(segment.xEnd - segment.xStart).toFixed(1)}`;
   } else {
-    text = `${field === 'xStart' ? 'Inicio' : 'Fin'} x = ${segment[field].toFixed(1)}`;
+    shown = `${field === 'xStart' ? text.segment.start : text.segment.end} x = ${segment[field].toFixed(1)}`;
   }
 
-  return <div className={`${BOX} text-yellow-300`}>{text}</div>;
+  return <div className={`${BOX} text-yellow-300`}>{shown}</div>;
 }

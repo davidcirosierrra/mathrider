@@ -1,11 +1,7 @@
+import { getStageText, useText } from '../../i18n';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { layoutLevelMap } from '../../core/levelMap';
-import {
-  getLevelByIndex,
-  LEVELS,
-  WORLD_ORDER,
-  WORLDS,
-} from '../../core/levels';
+import { getLevelByIndex, LEVELS, WORLD_ORDER } from '../../core/levels';
 import { findPendingLevel } from '../../core/progress';
 import { useMapSize } from '../../hooks/useMapSize';
 import { useGameStore } from '../../store/gameStore';
@@ -29,6 +25,7 @@ function getInitialIndex(): number {
 
 /** Selector de fases: todas sobre la curva de una función. */
 export function LevelMap() {
+  const text = useText();
   const progress = useGameStore((s) => s.progress);
   const selectLevel = useGameStore((s) => s.selectLevel);
   const setScreen = useGameStore((s) => s.setScreen);
@@ -45,7 +42,6 @@ export function LevelMap() {
   );
 
   const selected = getLevelByIndex(selectedIndex);
-  const world = WORLDS[selected.worldId];
   const selectedPoint = layout?.points[selectedIndex];
 
   useEffect(() => {
@@ -66,14 +62,14 @@ export function LevelMap() {
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Mapa de expedición"
+      aria-label={text.map.title}
       className="home-enter fixed inset-0 z-40 flex flex-col overflow-hidden bg-[#120c08] text-[#f5e6c8]"
     >
       <WorldBackdrop worldId={selected.worldId} fadeMs={600} />
 
       <header className="relative flex shrink-0 items-center justify-between pt-3 pr-[calc(16px+var(--safe-right))] pl-[calc(24px+var(--safe-left))] short:pt-1.5">
         <h2 className="indy-title text-4xl leading-normal font-black uppercase italic short:text-2xl short:leading-normal">
-          Mapa de expedición
+          {text.map.title}
         </h2>
         <div className="flex items-center gap-2">
           {isAllDone && (
@@ -85,11 +81,11 @@ export function LevelMap() {
                 setScreen('ending');
               }}
             >
-              Ver el final
+              {text.common.seeEnding}
             </Button>
           )}
           <IconButton
-            label="Cerrar"
+            label={text.common.close}
             isFloating
             onClick={() => setLevelSelectorOpen(false)}
           >
@@ -141,7 +137,11 @@ export function LevelMap() {
                   key={level.id}
                   type="button"
                   aria-pressed={isSelected}
-                  aria-label={`Fase ${level.number}: ${level.name}, ${record?.stars ?? 0} de 3 estrellas`}
+                  aria-label={text.map.level(
+                    level.number,
+                    getStageText(text, level).name,
+                    record?.stars ?? 0
+                  )}
                   onClick={() => {
                     playClickSound();
                     if (isSelected) play();
@@ -174,10 +174,11 @@ export function LevelMap() {
       <footer className="over-image relative flex shrink-0 items-end justify-between gap-4 pt-2 pr-[calc(24px+var(--safe-right))] pb-6 pl-[calc(24px+var(--safe-left))] short:pb-4">
         <div className="min-w-0">
           <p className="text-xs font-bold tracking-wider text-amber-300 uppercase">
-            Mundo {WORLD_ORDER.indexOf(selected.worldId) + 1} · {world.name}
+            {text.map.world(WORLD_ORDER.indexOf(selected.worldId) + 1)} ·{' '}
+            {text.worlds[selected.worldId]}
           </p>
           <p className="truncate text-2xl font-bold text-amber-50 short:text-xl">
-            {selected.name}
+            {getStageText(text, selected).name}
           </p>
         </div>
         {/* Tres estrellas son todas las reliquias en un tiro */}
@@ -189,13 +190,13 @@ export function LevelMap() {
         )}
         <div className="flex shrink-0 items-center gap-5">
           <p className="text-xs font-bold tracking-wider uppercase">
-            <span className="text-amber-300">Récord </span>
+            <span className="text-amber-300">{text.common.record} </span>
             <span className="arcade-score text-lg">
               {formatRecordTime(progress[selected.id]?.time)}
             </span>
           </p>
           <Button icon={StartIcon} size="lg" isPrimary onClick={play}>
-            Jugar
+            {text.common.play}
           </Button>
         </div>
       </footer>

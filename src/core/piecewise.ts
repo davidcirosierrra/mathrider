@@ -1,5 +1,9 @@
 import { clamp } from './math';
-import { compileMathExpression, isMathEngineReady } from './mathEngine';
+import {
+  compileMathExpression,
+  isMathEngineReady,
+  type EquationError,
+} from './mathEngine';
 
 export type SegmentKind =
   'line' | 'sin' | 'cos' | 'parabola' | 'tanh' | 'gap' | 'custom';
@@ -29,7 +33,6 @@ export interface SegmentDef {
 
 export interface SliderSpec {
   key: 'a' | 'b' | 'y0';
-  label: string;
   min: number;
   max: number;
   step: number;
@@ -38,8 +41,6 @@ export interface SliderSpec {
 
 export interface SegmentKindMeta {
   kind: SegmentKind;
-  label: string;
-  shortLabel: string;
   defaultA: number;
   defaultB: number;
   sliders: SliderSpec[];
@@ -48,14 +49,11 @@ export interface SegmentKindMeta {
 export const SEGMENT_META: Record<SegmentKind, SegmentKindMeta> = {
   line: {
     kind: 'line',
-    label: 'Recta',
-    shortLabel: 'm·x',
     defaultA: 0,
     defaultB: 0,
     sliders: [
       {
         key: 'a',
-        label: 'Pendiente',
         min: -1.2,
         max: 1.2,
         step: 0.05,
@@ -65,14 +63,11 @@ export const SEGMENT_META: Record<SegmentKind, SegmentKindMeta> = {
   },
   sin: {
     kind: 'sin',
-    label: 'Seno',
-    shortLabel: 'sin',
     defaultA: 0.8,
     defaultB: 0.9,
     sliders: [
       {
         key: 'a',
-        label: 'Amplitud',
         min: -2.5,
         max: 2.5,
         step: 0.1,
@@ -80,7 +75,6 @@ export const SEGMENT_META: Record<SegmentKind, SegmentKindMeta> = {
       },
       {
         key: 'b',
-        label: 'Frecuencia',
         min: 0.2,
         max: 2.5,
         step: 0.05,
@@ -90,14 +84,11 @@ export const SEGMENT_META: Record<SegmentKind, SegmentKindMeta> = {
   },
   cos: {
     kind: 'cos',
-    label: 'Coseno',
-    shortLabel: 'cos',
     defaultA: 0.9,
     defaultB: 0.9,
     sliders: [
       {
         key: 'a',
-        label: 'Amplitud',
         min: -2.5,
         max: 2.5,
         step: 0.1,
@@ -105,7 +96,6 @@ export const SEGMENT_META: Record<SegmentKind, SegmentKindMeta> = {
       },
       {
         key: 'b',
-        label: 'Frecuencia',
         min: 0.2,
         max: 2.5,
         step: 0.05,
@@ -115,14 +105,11 @@ export const SEGMENT_META: Record<SegmentKind, SegmentKindMeta> = {
   },
   parabola: {
     kind: 'parabola',
-    label: 'Parábola',
-    shortLabel: 'x²',
     defaultA: 0.12,
     defaultB: -0.4,
     sliders: [
       {
         key: 'a',
-        label: 'Curvatura',
         min: -0.35,
         max: 0.35,
         step: 0.02,
@@ -130,7 +117,6 @@ export const SEGMENT_META: Record<SegmentKind, SegmentKindMeta> = {
       },
       {
         key: 'b',
-        label: 'Inclinación',
         min: -1.4,
         max: 1.4,
         step: 0.05,
@@ -140,14 +126,11 @@ export const SEGMENT_META: Record<SegmentKind, SegmentKindMeta> = {
   },
   tanh: {
     kind: 'tanh',
-    label: 'Tanh',
-    shortLabel: 'tanh',
     defaultA: -1.2,
     defaultB: 0.8,
     sliders: [
       {
         key: 'a',
-        label: 'Desnivel',
         min: -3.0,
         max: 3.0,
         step: 0.1,
@@ -155,7 +138,6 @@ export const SEGMENT_META: Record<SegmentKind, SegmentKindMeta> = {
       },
       {
         key: 'b',
-        label: 'Suavidad',
         min: 0.2,
         max: 2.5,
         step: 0.05,
@@ -165,16 +147,12 @@ export const SEGMENT_META: Record<SegmentKind, SegmentKindMeta> = {
   },
   gap: {
     kind: 'gap',
-    label: 'Salto',
-    shortLabel: 'Hueco',
     defaultA: 0,
     defaultB: 0,
     sliders: [],
   },
   custom: {
     kind: 'custom',
-    label: 'Libre',
-    shortLabel: 'f(x)',
     defaultA: 0,
     defaultB: 0,
     sliders: [],
@@ -205,7 +183,6 @@ export function nextKind(
 
 export const HEIGHT_SLIDER: SliderSpec = {
   key: 'y0',
-  label: 'Altura',
   min: -2.5,
   max: 7.5,
   step: 0.1,
@@ -227,7 +204,7 @@ export interface EvaluatedSegment {
   anchorY: number;
   endY: number;
   needsAnchorSlider: boolean;
-  error: string | null;
+  error: EquationError | null;
   evaluate: (x: number) => number | null;
 }
 
@@ -300,12 +277,12 @@ export function reshape(
 function domainError(
   { xStart, xEnd }: SegmentDef,
   evaluate: (x: number) => number | null
-): string | null {
+): EquationError | null {
   const steps = 12;
   for (let i = 0; i <= steps; i++) {
     if (evaluate(xStart + ((xEnd - xStart) * i) / steps) !== null) return null;
   }
-  return 'La función no existe entre los extremos de este tramo.';
+  return { code: 'undefinedHere' };
 }
 
 function evaluateSegment(segment: SegmentDef, index: number): EvaluatedSegment {
@@ -403,11 +380,17 @@ export function evaluatePiecewiseAt(
   return findEvaluatedAt(evaluated, x)?.evaluate(x) ?? null;
 }
 
+/** Lo que falla en un tramo de función Libre. */
+export interface SegmentError {
+  index: number;
+  error: EquationError;
+}
+
 export function getFirstSegmentError(
   evaluated: EvaluatedSegment[]
-): string | null {
-  for (const item of evaluated) {
-    if (item.error) return `Tramo ${item.index + 1}: ${item.error}`;
+): SegmentError | null {
+  for (const { index, error } of evaluated) {
+    if (error) return { index, error };
   }
   return null;
 }
@@ -454,13 +437,18 @@ export function formatShift(seg: SegmentDef): string {
   return Math.abs(origin) < 0.05 ? 'x' : `x ${fmtSigned(-origin)}`;
 }
 
-export function formatSegmentFormula(seg: SegmentDef, anchorY: number): string {
+/** `gapText` es lo que se escribe en un hueco, que no tiene fórmula. */
+export function formatSegmentFormula(
+  seg: SegmentDef,
+  anchorY: number,
+  gapText = ''
+): string {
   const shift = formatShift(seg);
   const uLabel = shift === 'x' ? 'x' : `(${shift})`;
 
   switch (seg.kind) {
     case 'gap':
-      return 'Hueco (sin puente · salto libre)';
+      return gapText;
     case 'custom':
       return `${(seg.customExpr || '0').replace(FREE_X, (x) => (x.toLowerCase() === 'x' ? uLabel : `(${shift})`))} ${fmtSigned(anchorY)}`;
     case 'line':

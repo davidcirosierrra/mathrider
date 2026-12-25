@@ -1,3 +1,4 @@
+import { useText } from '../../i18n';
 import { evaluateSegments, formatSegmentFormula } from '../../core/piecewise';
 import { useEditFeedback } from '../../store/editFeedback';
 import { useGameStore } from '../../store/gameStore';
@@ -14,6 +15,7 @@ export function PiecewiseBackdropFormula({
 }: {
   isShort?: boolean;
 }) {
+  const text = useText();
   const segments = useGameStore((s) => s.segments);
   const selectedSegmentIndex = useGameStore((s) => s.selectedSegmentIndex);
   const activeRunSegmentIndex = useGameStore((s) => s.activeRunSegmentIndex);
@@ -89,7 +91,11 @@ export function PiecewiseBackdropFormula({
             >
               <span className="whitespace-nowrap">
                 <FormulaText
-                  text={formatSegmentFormula(item.segment, item.anchorY)}
+                  text={formatSegmentFormula(
+                    item.segment,
+                    item.anchorY,
+                    text.segment.gapFormula
+                  )}
                   field={field}
                 />
               </span>

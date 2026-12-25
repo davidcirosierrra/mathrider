@@ -15,7 +15,6 @@ export interface AppSlice {
   screen: AppScreen;
   currentLevelIndex: number;
   levelSelectorOpen: boolean;
-  audioEnabled: boolean;
   setScreen: (screen: AppScreen) => void;
   setLevelSelectorOpen: (open: boolean) => void;
   /** Menú de la partida, en móvil. */
@@ -26,7 +25,6 @@ export interface AppSlice {
   isHelpSeen: boolean;
   openHelp: () => void;
   closeHelp: () => void;
-  toggleAudio: () => void;
   selectLevel: (index: number) => void;
   nextLevel: () => void;
 }
@@ -40,7 +38,6 @@ export const createAppSlice: StateCreator<GameState, [], [], AppSlice> = (
   setMenuOpen: (isOpen) => set({ isMenuOpen: isOpen }),
   currentLevelIndex: 0,
   levelSelectorOpen: false,
-  audioEnabled: true,
 
   isHelpOpen: false,
   isHelpSeen: isHelpKnown(readStored(HELP_KEY), readStored(OLD_TUTORIAL_KEY)),
@@ -59,7 +56,6 @@ export const createAppSlice: StateCreator<GameState, [], [], AppSlice> = (
       };
     }),
   setLevelSelectorOpen: (open) => set({ levelSelectorOpen: open }),
-  toggleAudio: () => set((state) => ({ audioEnabled: !state.audioEnabled })),
 
   selectLevel: (index) => {
     set((state) => {

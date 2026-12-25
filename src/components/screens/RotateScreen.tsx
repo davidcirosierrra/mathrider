@@ -1,14 +1,16 @@
+import { useText } from '../../i18n';
 import { WORLDS } from '../../core/levels';
 import { FunctionCurve } from '../ui/FunctionCurve';
 
 /** Tapa el juego mientras el móvil está en vertical. */
 export function RotateScreen() {
+  const text = useText();
   return (
     <div
       className="home-enter fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#120c08] p-6 text-center"
       role="dialog"
       aria-modal="true"
-      aria-label="Gira el móvil"
+      aria-label={text.rotate}
     >
       <img
         src={WORLDS['sine-temple'].background}
@@ -42,7 +44,7 @@ export function RotateScreen() {
       </svg>
 
       <h2 className="indy-title relative mt-4 text-4xl leading-normal font-black uppercase italic">
-        Gira el móvil
+        {text.rotate}
       </h2>
     </div>
   );

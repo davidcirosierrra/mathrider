@@ -12,7 +12,7 @@ import {
   HELP_LEVEL,
   HELP_SEGMENT_LEVEL,
   type HelpFrame,
-  type HelpPage,
+  type HelpPageId,
 } from '../../core/help';
 import { getGoalX, getLaunchX } from '../../core/launchPad';
 import { WORLDS } from '../../core/levels';
@@ -37,7 +37,7 @@ const { accentColor, bridgeGlow } = WORLDS[HELP_LEVEL.worldId];
 
 /** Mundo que tiene que caber en cada pantalla. */
 const BOUNDS: Record<
-  HelpPage['id'],
+  HelpPageId,
   { halfWidth: number; bottom: number; top: number }
 > = {
   launch: { halfWidth: 7.6, bottom: 0, top: 4.9 },
@@ -50,13 +50,7 @@ interface Insets {
 }
 
 /** Encuadra la demostración en el hueco que dejan la cabecera y los textos. */
-function HelpCamera({
-  page,
-  insets,
-}: {
-  page: HelpPage['id'];
-  insets: Insets;
-}) {
+function HelpCamera({ page, insets }: { page: HelpPageId; insets: Insets }) {
   const camera = useThree((s) => s.camera);
   const { width, height } = useThree((s) => s.size);
 
@@ -105,13 +99,7 @@ function Gesture({
   return null;
 }
 
-function Bridge({
-  segment,
-  page,
-}: {
-  segment: SegmentDef;
-  page: HelpPage['id'];
-}) {
+function Bridge({ segment, page }: { segment: SegmentDef; page: HelpPageId }) {
   const stoneTexture = useMemo(() => createStoneBridgeTexture(), []);
   useEffect(() => () => stoneTexture.dispose(), [stoneTexture]);
   const isSegment = page === 'segment';
@@ -179,7 +167,7 @@ export function HelpScene({
   input,
   insets,
 }: {
-  page: HelpPage['id'];
+  page: HelpPageId;
   frame: HelpFrame;
   input: HelpInput;
   insets: Insets;

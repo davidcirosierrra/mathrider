@@ -1,3 +1,4 @@
+import { useText } from '../i18n';
 import {
   FullscreenIcon,
   HelpIcon,
@@ -19,8 +20,9 @@ export interface Setting {
 
 /** Ajustes de la partida, con los mismos nombres en móvil y escritorio. */
 export function useSettings(): Setting[] {
+  const text = useText();
   const audioEnabled = useGameStore((s) => s.audioEnabled);
-  const toggleAudio = useGameStore((s) => s.toggleAudio);
+  const changeSettings = useGameStore((s) => s.changeSettings);
   const openHelp = useGameStore((s) => s.openHelp);
   const { available, isFullscreen, toggle } = useFullscreen();
 
@@ -28,13 +30,13 @@ export function useSettings(): Setting[] {
     {
       id: 'sound',
       icon: audioEnabled ? SoundOnIcon : SoundOffIcon,
-      label: audioEnabled ? 'Quitar sonido' : 'Poner sonido',
-      onClick: toggleAudio,
+      label: audioEnabled ? text.hud.soundOff : text.hud.soundOn,
+      onClick: () => changeSettings({ audioEnabled: !audioEnabled }),
     },
     {
       id: 'help',
       icon: HelpIcon,
-      label: 'Ayuda',
+      label: text.common.help,
       onClick: openHelp,
     },
   ];
@@ -42,7 +44,7 @@ export function useSettings(): Setting[] {
     settings.push({
       id: 'fullscreen',
       icon: isFullscreen ? WindowIcon : FullscreenIcon,
-      label: isFullscreen ? 'Ver en ventana' : 'Pantalla completa',
+      label: isFullscreen ? text.hud.windowed : text.hud.fullscreen,
       onClick: () => void toggle(),
     });
   }

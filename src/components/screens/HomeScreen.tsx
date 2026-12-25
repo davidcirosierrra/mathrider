@@ -1,3 +1,4 @@
+import { useText } from '../../i18n';
 import { useEffect, useState } from 'react';
 import { LEVELS, WORLD_ORDER, type WorldId } from '../../core/levels';
 import { useGameStore } from '../../store/gameStore';
@@ -8,6 +9,7 @@ import { HelpIcon, LevelsIcon, StartIcon } from '../ui/icons';
 import { WorldBackdrop } from '../ui/WorldBackdrop';
 
 export function HomeScreen() {
+  const text = useText();
   const progress = useGameStore((s) => s.progress);
   const setScreen = useGameStore((s) => s.setScreen);
   const setLevelSelectorOpen = useGameStore((s) => s.setLevelSelectorOpen);
@@ -40,20 +42,20 @@ export function HomeScreen() {
       <header className="over-image absolute inset-x-0 top-0 z-10 flex items-center justify-between py-2.5 pr-[calc(24px+var(--safe-right))] pl-[calc(24px+var(--safe-left))] text-xs font-bold tracking-wider uppercase">
         <div className="flex items-center gap-6">
           <div>
-            <span className="text-amber-300">PUNTUACIÓN </span>
+            <span className="text-amber-300">{text.home.score} </span>
             <span className="arcade-score text-lg">
               {String(totalScore).padStart(7, '0')}
             </span>
           </div>
           <div>
-            <span className="text-amber-300">FASES </span>
+            <span className="text-amber-300">{text.common.levels} </span>
             <span className="arcade-score text-lg">
               {String(completedCount).padStart(2, '0')}/{LEVELS.length}
             </span>
           </div>
         </div>
         <div>
-          <span className="text-amber-300">RÉCORD </span>
+          <span className="text-amber-300">{text.common.record} </span>
           <span className="arcade-score text-lg">
             {formatRecordTime(bestOverall)}
           </span>
@@ -74,17 +76,17 @@ export function HomeScreen() {
             isPrimary
             onClick={() => setScreen('game')}
           >
-            Comenzar expedición
+            {text.home.start}
           </Button>
           <Button
             icon={LevelsIcon}
             size="lg"
             onClick={() => setLevelSelectorOpen(true)}
           >
-            Fases
+            {text.common.levels}
           </Button>
           <Button icon={HelpIcon} size="lg" onClick={openHelp}>
-            Ayuda
+            {text.common.help}
           </Button>
         </div>
       </main>

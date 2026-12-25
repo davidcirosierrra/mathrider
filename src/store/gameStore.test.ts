@@ -28,7 +28,7 @@ describe('gameStore', () => {
     store.selectLevel(8);
     store.setSegmentKind(0, 'custom');
     store.setSegmentCustomExpr(0, '0.5 * sin(x) + 1');
-    expect(useGameStore.getState().equationError).toContain('Cargando');
+    expect(useGameStore.getState().equationError?.error.code).toBe('loading');
     await store.prepareCustomKind();
     expect(useGameStore.getState().equationError).toBeNull();
   });
@@ -38,7 +38,7 @@ describe('gameStore', () => {
     store.selectLevel(8);
     store.setSegmentKind(0, 'custom');
     store.setSegmentCustomExpr(0, 'sin(x +');
-    expect(useGameStore.getState().equationError).toContain('Tramo 1');
+    expect(useGameStore.getState().equationError?.index).toBe(0);
     store.startRun();
     expect(useGameStore.getState().status).toBe('idle');
     expect(useGameStore.getState().attempts).toBe(0);

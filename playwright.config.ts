@@ -12,6 +12,8 @@ export default defineConfig({
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL: `http://localhost:${PORT}`,
+    // El juego sigue el idioma del navegador
+    locale: 'es-ES',
     serviceWorkers: 'block',
     trace: 'retain-on-failure',
     launchOptions: {

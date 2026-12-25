@@ -13,6 +13,7 @@ import {
   reshape,
   withOrigin,
   type SegmentDef,
+  type SegmentError,
   type SegmentKind,
 } from '../../core/piecewise';
 import type { GameState } from '../gameStore';
@@ -25,7 +26,7 @@ interface BridgeState {
   segments: SegmentDef[];
   segmentHistory: SegmentDef[][];
   selectedSegmentIndex: number;
-  equationError: string | null;
+  equationError: SegmentError | null;
   /** Última edición, para juntar en un paso los tics de un slider. */
   lastEdit: { tag: string; at: number };
   /** Puente al empezar el gesto en curso. */

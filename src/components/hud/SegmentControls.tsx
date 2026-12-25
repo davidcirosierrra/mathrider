@@ -1,3 +1,4 @@
+import { useText } from '../../i18n';
 import { clamp } from '../../core/math';
 import {
   canShift,
@@ -74,6 +75,7 @@ function DualRangeSlider({
   onStartChange: (val: number) => void;
   onEndChange: (val: number) => void;
 }) {
+  const text = useText();
   const span = Math.max(0.01, max - min);
   const leftPct = clamp(((start - min) / span) * 100, 0, 100);
   const rightPct = clamp(((end - min) / span) * 100, 0, 100);
@@ -96,7 +98,7 @@ function DualRangeSlider({
           }}
         />
         <input
-          aria-label="Inicio X del tramo"
+          aria-label={text.segment.rangeStart}
           type="range"
           min={min}
           max={max}
@@ -107,7 +109,7 @@ function DualRangeSlider({
           style={{ zIndex: start > (min + max) / 2 ? 4 : 3 }}
         />
         <input
-          aria-label="Fin X del tramo"
+          aria-label={text.segment.rangeEnd}
           type="range"
           min={min}
           max={max}
@@ -130,6 +132,7 @@ export function KindButtons({
   item: EvaluatedSegment;
   className?: string;
 }) {
+  const text = useText();
   const setSegmentKind = useGameStore((s) => s.setSegmentKind);
   const { allowedKinds } = useCurrentLevel();
 
@@ -144,7 +147,7 @@ export function KindButtons({
         >
           <span className="flex items-center gap-1.5 [&>svg]:h-4 [&>svg]:w-4">
             <KindIcon kind={kind} />
-            {SEGMENT_META[kind].label}
+            {text.kinds[kind].name}
           </span>
         </Button>
       ))}
@@ -154,6 +157,7 @@ export function KindButtons({
 
 /** Campo de texto de la función Libre. */
 export function CustomExprInput({ item }: { item: EvaluatedSegment }) {
+  const text = useText();
   const setSegmentCustomExpr = useGameStore((s) => s.setSegmentCustomExpr);
 
   return (
@@ -162,7 +166,7 @@ export function CustomExprInput({ item }: { item: EvaluatedSegment }) {
         f(x)=
       </span>
       <input
-        aria-label="Ecuación libre del tramo"
+        aria-label={text.segment.customInput}
         type="text"
         value={item.segment.customExpr}
         onChange={(e) => setSegmentCustomExpr(item.index, e.target.value)}
@@ -192,6 +196,7 @@ export function SegmentSliders({
   item: EvaluatedSegment;
   isVertical?: boolean;
 }) {
+  const text = useText();
   const segments = useGameStore((s) => s.segments);
   const setSegmentHeight = useGameStore((s) => s.setSegmentHeight);
   const setSegmentShape = useGameStore((s) => s.setSegmentShape);
@@ -219,7 +224,11 @@ export function SegmentSliders({
       {sliders.map((spec) => (
         <CompactSlider
           key={spec.key}
-          label={spec.label}
+          label={
+            spec.key === 'y0'
+              ? text.segment.height
+              : text.kinds[segment.kind][spec.key]
+          }
           value={spec.key === 'y0' ? segment.y0 : centred[spec.key]}
           min={spec.min}
           max={spec.max}
@@ -234,7 +243,7 @@ export function SegmentSliders({
       ))}
       {canShift(item) && (
         <CompactSlider
-          label="Desplazar"
+          label={text.segment.shift}
           value={-getOrigin(segment)}
           min={-shiftLimit}
           max={shiftLimit}
@@ -245,7 +254,7 @@ export function SegmentSliders({
       )}
       {segment.kind !== 'gap' && (
         <DualRangeSlider
-          label="Tramo X"
+          label={text.segment.range}
           min={min}
           max={max}
           start={segment.xStart}

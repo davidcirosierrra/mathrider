@@ -1,3 +1,4 @@
+import { useText } from '../../i18n';
 import { clamp } from '../../core/math';
 import { useMemo } from 'react';
 import { evaluateSegments, type SegmentDef } from '../../core/piecewise';
@@ -13,6 +14,7 @@ export function MiniFunctionPlot({
   selectedSegmentIndex,
   domain,
 }: MiniFunctionPlotProps) {
+  const text = useText();
   const { paths, dividers, yMin, yMax } = useMemo(() => {
     const evaluated = evaluateSegments(segments);
     const [xMin, xMax] = domain;
@@ -78,8 +80,11 @@ export function MiniFunctionPlot({
   return (
     <div className="w-full">
       <div className="mb-1 flex items-center justify-between text-[9px] font-bold tracking-wider text-amber-300/80 uppercase">
-        <span>PERFIL f(x)</span>
-        <span className="text-yellow-300">T{selectedSegmentIndex + 1}</span>
+        <span>{text.segment.profile}</span>
+        <span className="text-yellow-300">
+          {text.segment.letter}
+          {selectedSegmentIndex + 1}
+        </span>
       </div>
       <div className="relative border border-amber-800/70 bg-[#0d0805]">
         <svg viewBox="0 0 180 64" className="h-[64px] w-full">

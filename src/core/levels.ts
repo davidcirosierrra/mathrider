@@ -14,8 +14,6 @@ export type ObstacleKind = 'sawblade' | 'broken-wall' | 'column' | 'guillotine';
 
 export interface WorldTheme {
   id: WorldId;
-  name: string;
-  subtitle: string;
   background: string;
   accentColor: string;
   bridgeGlow: string;
@@ -40,7 +38,6 @@ export interface LevelDef {
   id: string;
   number: number;
   worldId: WorldId;
-  name: string;
   /** Fórmula que flota dentro del orbe de la meta. */
   goalSymbol: string;
   /** Se completa cogiendo todas las reliquias en el mismo tiro. */
@@ -64,40 +61,30 @@ export interface LevelDef {
 export const WORLDS: Record<WorldId, WorldTheme> = {
   'sine-temple': {
     id: 'sine-temple',
-    name: 'El templo del seno',
-    subtitle: 'Funciones trigonométricas',
     background: '/backgrounds/bg-sine-temple.webp',
     accentColor: '#6d5df6',
     bridgeGlow: '#7dd3fc',
   },
   'fractal-jungle': {
     id: 'fractal-jungle',
-    name: 'La jungla fractal',
-    subtitle: 'Fractales',
     background: '/backgrounds/bg-fractal-jungle.webp',
     accentColor: '#10b981',
     bridgeGlow: '#34d399',
   },
   'gravity-chamber': {
     id: 'gravity-chamber',
-    name: 'La cámara de la gravedad',
-    subtitle: 'Física y gravedad',
     background: '/backgrounds/bg-gravity-chamber.webp',
     accentColor: '#f59e0b',
     bridgeGlow: '#fbbf24',
   },
   'infinite-bridge': {
     id: 'infinite-bridge',
-    name: 'El puente infinito',
-    subtitle: 'Límites e infinitos',
     background: '/backgrounds/bg-infinite-bridge.webp',
     accentColor: '#0ea5e9',
     bridgeGlow: '#38bdf8',
   },
   'chaos-ruins': {
     id: 'chaos-ruins',
-    name: 'Las ruinas del caos',
-    subtitle: 'Sistemas dinámicos',
     background: '/backgrounds/bg-chaos-ruins.webp',
     accentColor: '#ec4899',
     bridgeGlow: '#f472b6',
@@ -118,13 +105,8 @@ export const LEVELS: LevelDef[] = [
     id: 'sine-1',
     number: 1,
     worldId: 'sine-temple',
-    name: 'El puente del seno',
     goalSymbol: 'sin(x)',
-    equation: {
-      name: 'Identidad de Pitágoras',
-      use: 'Gira objetos en una pantalla sin deformarlos, como el escenario de este juego.',
-      parts: ['sin^{2}x', '+ cos^{2}x', '= 1'],
-    },
+    equation: { parts: ['sin^{2}x', '+ cos^{2}x', '= 1'] },
     defaultPhysics: { gravity: 9.81, friction: 0.35, restitution: 0.1 },
     domain: [-5.5, 5.5],
     startY: 2.3,
@@ -150,13 +132,8 @@ export const LEVELS: LevelDef[] = [
     id: 'sine-2',
     number: 2,
     worldId: 'sine-temple',
-    name: 'El arco de resonancia',
     goalSymbol: 'cos(x)',
-    equation: {
-      name: 'Fórmula de Euler',
-      use: 'Describe las ondas con las que tu wifi lleva los datos.',
-      parts: ['e^{ix}', '= cos x', '+ i sin x'],
-    },
+    equation: { parts: ['e^{ix}', '= cos x', '+ i sin x'] },
     defaultPhysics: { gravity: 9.81, friction: 0.28, restitution: 0.1 },
     domain: [-6.6, 6.6],
     startY: 2.5,
@@ -185,13 +162,8 @@ export const LEVELS: LevelDef[] = [
     id: 'fractal-1',
     number: 3,
     worldId: 'fractal-jungle',
-    name: 'Armónicos en la selva',
     goalSymbol: '∑ sin(2ⁿx)',
-    equation: {
-      name: 'Problema de Basilea',
-      use: 'Dos números al azar no comparten divisores el 61 % de las veces: es 6/π².',
-      parts: ['Σ_{n=1}^{∞}', '1/n^{2}', '= π^{2}/6'],
-    },
+    equation: { parts: ['Σ_{n=1}^{∞}', '1/n^{2}', '= π^{2}/6'] },
     defaultPhysics: { gravity: 9.81, friction: 0.26, restitution: 0.12 },
     domain: [-7.4, 7.4],
     startY: 2.6,
@@ -215,13 +187,8 @@ export const LEVELS: LevelDef[] = [
     id: 'fractal-2',
     number: 4,
     worldId: 'fractal-jungle',
-    name: 'El paso de Weierstrass',
     goalSymbol: 'z² + c',
-    equation: {
-      name: 'Conjunto de Mandelbrot',
-      use: 'Repetir una regla sencilla también genera montañas y nubes en el cine.',
-      parts: ['z_{n+1}', '= z_{n}^{2}', '+ c'],
-    },
+    equation: { parts: ['z_{n+1}', '= z_{n}^{2}', '+ c'] },
     defaultPhysics: { gravity: 9.81, friction: 0.24, restitution: 0.1 },
     domain: [-7.8, 7.8],
     startY: 2.9,
@@ -247,13 +214,8 @@ export const LEVELS: LevelDef[] = [
     id: 'gravity-1',
     number: 5,
     worldId: 'gravity-chamber',
-    name: 'El valle parabólico',
     goalSymbol: '½ g t²',
-    equation: {
-      name: 'Gravitación universal',
-      use: 'Con ella se calcula la ruta de satélites y sondas.',
-      parts: ['F = G', 'm_{1}m_{2}', '/ r^{2}'],
-    },
+    equation: { parts: ['F = G', 'm_{1}m_{2}', '/ r^{2}'] },
     defaultPhysics: { gravity: 11.2, friction: 0.14, restitution: 0.12 },
     domain: [-8.0, 8.0],
     startY: 3.7,
@@ -282,13 +244,8 @@ export const LEVELS: LevelDef[] = [
     id: 'gravity-2',
     number: 6,
     worldId: 'gravity-chamber',
-    name: 'La honda orbital',
     goalSymbol: 'F = m·g',
-    equation: {
-      name: 'Equivalencia masa-energía',
-      use: 'El Sol brilla porque cada segundo convierte en luz cuatro millones de toneladas de su masa.',
-      parts: ['E', '= m', 'c^{2}'],
-    },
+    equation: { parts: ['E', '= m', 'c^{2}'] },
     defaultPhysics: { gravity: 11.8, friction: 0.1, restitution: 0.1 },
     domain: [-8.2, 8.2],
     startY: 3.5,
@@ -315,13 +272,8 @@ export const LEVELS: LevelDef[] = [
     id: 'infinite-1',
     number: 7,
     worldId: 'infinite-bridge',
-    name: 'El vuelo asintótico',
     goalSymbol: 'lim x→∞',
-    equation: {
-      name: 'Número de Euler',
-      use: 'Un euro al 100 % anual, con intereses a cada instante, acaba el año en e euros.',
-      parts: ['lim_{n→∞}', '(1 + 1/n)^{n}', '= e'],
-    },
+    equation: { parts: ['lim_{n→∞}', '(1 + 1/n)^{n}', '= e'] },
     defaultPhysics: { gravity: 9.81, friction: 0.2, restitution: 0.1 },
     domain: [-9.2, 9.2],
     startY: 0.6,
@@ -352,13 +304,8 @@ export const LEVELS: LevelDef[] = [
     id: 'infinite-2',
     number: 8,
     worldId: 'infinite-bridge',
-    name: 'El horizonte del sinc',
     goalSymbol: 'sin(x)/x',
-    equation: {
-      name: 'Integral de Dirichlet',
-      use: 'La curva sin(x)/x reconstruye el sonido de un archivo digital.',
-      parts: ['∫_{−∞}^{∞}', 'sin(x)/x dx', '= π'],
-    },
+    equation: { parts: ['∫_{−∞}^{∞}', 'sin(x)/x dx', '= π'] },
     defaultPhysics: { gravity: 9.81, friction: 0.18, restitution: 0.1 },
     domain: [-9.4, 9.4],
     startY: 1.6,
@@ -392,13 +339,8 @@ export const LEVELS: LevelDef[] = [
     id: 'chaos-1',
     number: 9,
     worldId: 'chaos-ruins',
-    name: 'El valle del atractor',
     goalSymbol: 'dx/dt',
-    equation: {
-      name: 'Atractor de Lorenz',
-      use: 'Explica por qué el tiempo no se puede prever a muchas semanas vista.',
-      parts: ['ẋ =', 'σ', '(y − x)'],
-    },
+    equation: { parts: ['ẋ =', 'σ', '(y − x)'] },
     defaultPhysics: { gravity: 10.4, friction: 0.16, restitution: 0.1 },
     domain: [-10.5, 10.5],
     startY: 4.2,
@@ -433,13 +375,8 @@ export const LEVELS: LevelDef[] = [
     id: 'chaos-2',
     number: 10,
     worldId: 'chaos-ruins',
-    name: 'El gran círculo final',
     goalSymbol: '∮ f(x)dx',
-    equation: {
-      name: 'Identidad de Euler',
-      use: 'Una onda más ella misma girada media vuelta da cero: así cancelan el ruido tus auriculares.',
-      parts: ['e^{iπ}', '+ 1', '= 0'],
-    },
+    equation: { parts: ['e^{iπ}', '+ 1', '= 0'] },
     defaultPhysics: { gravity: 10.6, friction: 0.14, restitution: 0.1 },
     domain: [-10.8, 10.8],
     startY: 0.4,

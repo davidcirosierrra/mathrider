@@ -7,12 +7,20 @@ import {
   type ProgressSlice,
 } from './slices/progressSlice';
 import { createRunSlice, type RunSlice } from './slices/runSlice';
+import {
+  createSettingsSlice,
+  type SettingsSlice,
+} from './slices/settingsSlice';
 
 /**
  * Un solo store repartido en trozos: cambiar de fase toca varios a la vez y
  * tiene que verse como un único cambio.
  */
-export type GameState = AppSlice & BridgeSlice & RunSlice & ProgressSlice;
+export type GameState = AppSlice &
+  BridgeSlice &
+  RunSlice &
+  ProgressSlice &
+  SettingsSlice;
 
 const firstLevel = getLevelByIndex(0);
 
@@ -21,6 +29,7 @@ export const useGameStore = create<GameState>((...args) => ({
   ...createBridgeSlice(firstLevel)(...args),
   ...createRunSlice(firstLevel)(...args),
   ...createProgressSlice(),
+  ...createSettingsSlice(...args),
 }));
 
 export function useCurrentLevel(): LevelDef {

@@ -1,3 +1,4 @@
+import { getStageText, useText } from '../../i18n';
 import {
   Fragment,
   useEffect,
@@ -9,11 +10,9 @@ import {
 import {
   LEVELS,
   WORLD_ORDER,
-  WORLDS,
   type LevelDef,
   type WorldId,
 } from '../../core/levels';
-import type { FamousEquation as Equation } from '../../core/equations';
 import { loadMathEngine } from '../../core/mathEngine';
 import { getTotalScore, type LevelRecord } from '../../core/progress';
 import { useAutoScroll } from '../../hooks/useAutoScroll';
@@ -45,6 +44,7 @@ function findWorldInView(container: HTMLElement): WorldId | undefined {
 
 /** Final del juego: felicitación y las ecuaciones de cada fase, subiendo. */
 export function EndingScreen() {
+  const text = useText();
   const progress = useGameStore((s) => s.progress);
   const setScreen = useGameStore((s) => s.setScreen);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -99,10 +99,10 @@ export function EndingScreen() {
           </svg>
           <div className="ending-title">
             <h1 className="indy-title mt-4 text-7xl leading-normal font-black uppercase italic short:mt-2 short:text-5xl short:leading-normal">
-              ¡Enhorabuena!
+              {text.ending.title}
             </h1>
             <p className="text-base font-bold text-amber-100 short:text-sm">
-              Moebius ha cruzado los cinco templos sobre tus ecuaciones
+              {text.ending.subtitle}
             </p>
           </div>
         </header>
@@ -121,27 +121,27 @@ export function EndingScreen() {
 
         <footer className="flex h-dvh flex-col items-center justify-center gap-6 text-center short:gap-4">
           <h2 className="indy-title text-6xl font-black uppercase italic short:text-5xl">
-            Fin
+            {text.ending.end}
           </h2>
           <dl className="flex gap-10 text-sm font-bold uppercase">
-            <Total label="Ecuaciones">
+            <Total label={text.ending.equations}>
               {records.filter((record) => record.stars === 3).length}/
               {LEVELS.length}
             </Total>
-            <Total label="Puntos">{getTotalScore(progress)}</Total>
-            <Total label="Estrellas">
+            <Total label={text.common.points}>{getTotalScore(progress)}</Total>
+            <Total label={text.common.stars}>
               {stars}/{LEVELS.length * 3}
             </Total>
-            <Total label="Tiempo">{formatRecordTime(time)}</Total>
+            <Total label={text.common.time}>{formatRecordTime(time)}</Total>
           </dl>
           <Button icon={HomeIcon} size="lg" isPrimary onClick={goHome}>
-            Inicio
+            {text.common.home}
           </Button>
         </footer>
       </div>
 
       <div className="absolute top-3 right-[calc(16px+var(--safe-right))] short:top-1.5">
-        <IconButton label="Cerrar" isFloating onClick={goHome}>
+        <IconButton label={text.common.close} isFloating onClick={goHome}>
           <CloseIcon />
         </IconButton>
       </div>
@@ -151,12 +151,13 @@ export function EndingScreen() {
 
 /** Nombre del templo, a modo de capítulo: solo al entrar en él. */
 function Chapter({ worldId }: { worldId: WorldId }) {
+  const text = useText();
   return (
     <p
       data-world={worldId}
       className="flex h-[45dvh] items-center justify-center text-xl font-bold tracking-[0.2em] text-amber-100 uppercase short:text-base"
     >
-      {WORLDS[worldId].name}
+      {text.worlds[worldId]}
     </p>
   );
 }
@@ -188,7 +189,7 @@ function Stage({ level, record }: { level: LevelDef; record: LevelRecord }) {
         isRevealed ? 'is-revealed' : ''
       }`}
     >
-      <Discovery equation={level.equation} isComplete={record.stars === 3} />
+      <Discovery level={level} isComplete={record.stars === 3} />
       <Solution level={level} record={record} />
     </section>
   );
@@ -196,17 +197,20 @@ function Stage({ level, record }: { level: LevelDef; record: LevelRecord }) {
 
 /** La ecuación de los premios y su uso, o los huecos si no se completó. */
 function Discovery({
-  equation,
+  level,
   isComplete,
 }: {
-  equation: Equation;
+  level: LevelDef;
   isComplete: boolean;
 }) {
+  const text = useText();
+  const { equation } = level;
+  const stage = getStageText(text, level);
   if (!isComplete) {
     return (
       <div className="flex flex-col items-center gap-4 text-center opacity-60 short:gap-3">
         <h2 className="text-base font-bold tracking-wider text-amber-100 uppercase short:text-sm">
-          Ecuación sin completar
+          {text.ending.incomplete}
         </h2>
         <FamousEquation
           equation={equation}
@@ -219,7 +223,7 @@ function Discovery({
   return (
     <div className="isolate flex flex-col items-center text-center">
       <h2 className="text-lg font-bold tracking-wider text-amber-300 uppercase short:text-base">
-        {equation.name}
+        {stage.equation}
       </h2>
       <div className="discovery">
         <span className="discovery-halo" aria-hidden="true" />
@@ -230,7 +234,7 @@ function Discovery({
         />
       </div>
       <p className="stage-after mt-2 max-w-2xl text-lg text-balance text-amber-50 short:mt-0 short:max-w-xl short:text-base">
-        {equation.use}
+        {stage.use}
       </p>
     </div>
   );
@@ -238,11 +242,12 @@ function Discovery({
 
 /** Con qué puente y qué tiro se superó la fase. */
 function Solution({ level, record }: { level: LevelDef; record: LevelRecord }) {
+  const text = useText();
   return (
     <div className="stage-after">
       <div className="solution flex flex-col items-center gap-2 short:gap-1">
         <p className="flex items-center gap-2 text-sm font-bold text-amber-50 short:text-xs">
-          {level.number}. {level.name}
+          {level.number}. {getStageText(text, level).name}
           <Stars earned={record.stars} starClass="h-3 w-3" />
         </p>
         {record.bridge.length > 0 && (

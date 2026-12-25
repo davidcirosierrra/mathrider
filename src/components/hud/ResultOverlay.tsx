@@ -1,3 +1,4 @@
+import { getStageText, useText } from '../../i18n';
 import { useEffect, type ReactNode } from 'react';
 import { LEVELS } from '../../core/levels';
 import { findPendingLevel } from '../../core/progress';
@@ -22,6 +23,7 @@ export function ResultOverlay() {
 }
 
 function Defeat() {
+  const text = useText();
   const attempts = useGameStore((s) => s.attempts);
   const elapsedTime = useGameStore((s) => s.elapsedTime);
   const failedIndex = useGameStore((s) => s.activeRunSegmentIndex);
@@ -34,26 +36,31 @@ function Defeat() {
 
   return (
     <Result
-      label="Derrota"
+      label={text.result.defeatLabel}
       isShaking
-      title={<h2 className={`defeat-title ${OVERLAY_TITLE}`}>¡DERROTA!</h2>}
+      title={
+        <h2 className={`defeat-title ${OVERLAY_TITLE}`}>
+          {text.result.defeat}
+        </h2>
+      }
       failedIndex={failedIndex}
       stats={
         <>
-          <Stat label="Intentos">{attempts}</Stat>
-          <Stat label="Tiempo">{formatRecordTime(elapsedTime)}</Stat>
+          <Stat label={text.common.attempts}>{attempts}</Stat>
+          <Stat label={text.common.time}>{formatRecordTime(elapsedTime)}</Stat>
         </>
       }
     >
       <LevelsButton />
       <Button icon={RetryIcon} size="lg" isPrimary onClick={resetRun}>
-        Reintentar
+        {text.result.retry}
       </Button>
     </Result>
   );
 }
 
 function Victory({ win }: { win: WinSummary }) {
+  const text = useText();
   const level = useCurrentLevel();
   const nextLevel = useGameStore((s) => s.nextLevel);
   const resetRun = useGameStore((s) => s.resetRun);
@@ -66,23 +73,25 @@ function Victory({ win }: { win: WinSummary }) {
 
   return (
     <Result
-      label="Fase completa"
+      label={text.result.winLabel}
       title={
         <>
-          <h2 className={`indy-title ${OVERLAY_TITLE}`}>¡FASE COMPLETA!</h2>
+          <h2 className={`indy-title ${OVERLAY_TITLE}`}>{text.result.win}</h2>
           <Stars earned={win.stars} starClass="h-9 w-9 short:h-7 short:w-7" />
         </>
       }
       stats={
         <>
-          <Stat label="Puntos">+{win.score}</Stat>
-          <Stat label="Tiempo">{formatRecordTime(win.time)}</Stat>
-          {win.isNewRecord && <span className="text-yellow-300">¡Récord!</span>}
+          <Stat label={text.common.points}>+{win.score}</Stat>
+          <Stat label={text.common.time}>{formatRecordTime(win.time)}</Stat>
+          {win.isNewRecord && (
+            <span className="text-yellow-300">{text.result.newRecord}</span>
+          )}
         </>
       }
     >
       <Button icon={RetryIcon} size="lg" onClick={resetRun}>
-        Reintentar
+        {text.result.retry}
       </Button>
       <LevelsButton />
       <Button
@@ -96,7 +105,7 @@ function Victory({ win }: { win: WinSummary }) {
           setScreen('ending');
         }}
       >
-        {showEnding ? 'Ver el final' : 'Siguiente'}
+        {showEnding ? text.common.seeEnding : text.result.next}
       </Button>
     </Result>
   );
@@ -119,6 +128,8 @@ function Result({
   children: ReactNode;
 }) {
   const level = useCurrentLevel();
+  const text = useText();
+  const stage = getStageText(text, level);
   const found = useGameStore((s) => s.collectedRelics);
   const segments = useGameStore((s) => s.segments);
   const speed = useGameStore((s) => s.initialSpeed);
@@ -137,7 +148,7 @@ function Result({
           {title}
         </div>
         <p className="text-sm font-bold tracking-wider text-amber-300 uppercase short:text-xs">
-          Fase {String(level.number).padStart(2, '0')} · {level.name}
+          {text.hud.level(String(level.number).padStart(2, '0'))} · {stage.name}
         </p>
       </div>
 
@@ -152,7 +163,7 @@ function Result({
 
       {/* La de los premios: con su nombre solo si está entera */}
       <p className="flex items-center gap-4 text-xs font-bold tracking-wider text-amber-300 uppercase">
-        {found.every(Boolean) ? level.equation.name : 'Ecuación'}
+        {found.every(Boolean) ? stage.equation : text.common.equation}
         <PapyrusEquation
           level={level}
           found={found}
@@ -166,6 +177,7 @@ function Result({
 }
 
 function LevelsButton() {
+  const text = useText();
   const resetRun = useGameStore((s) => s.resetRun);
   const setLevelSelectorOpen = useGameStore((s) => s.setLevelSelectorOpen);
   return (
@@ -177,7 +189,7 @@ function LevelsButton() {
         setLevelSelectorOpen(true);
       }}
     >
-      Fases
+      {text.common.levels}
     </Button>
   );
 }

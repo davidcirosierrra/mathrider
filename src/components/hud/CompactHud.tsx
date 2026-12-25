@@ -1,3 +1,4 @@
+import { useText } from '../../i18n';
 import { evaluateSegments } from '../../core/piecewise';
 import { useCurrentLevel, useGameStore } from '../../store/gameStore';
 import { Button, IconButton } from '../ui/Button';
@@ -8,6 +9,7 @@ import { SideMenu } from './SideMenu';
 
 /** HUD para móvil en horizontal: la escena ocupa todo y el resto flota encima. */
 export function CompactHud() {
+  const text = useText();
   const status = useGameStore((s) => s.status);
   const isPulling = useGameStore((s) => s.slingshotPull !== null);
   const segments = useGameStore((s) => s.segments);
@@ -27,7 +29,11 @@ export function CompactHud() {
       <div className="pointer-events-none fixed inset-x-0 top-0 z-20 flex items-start justify-between gap-2 p-1.5 pr-[calc(6px+var(--safe-right))] pl-[calc(6px+var(--safe-left))]">
         {/* Rodando no: si el orbe falla, el resultado lo cerraría */}
         {!isRunning && (
-          <IconButton label="Menú" isFloating onClick={() => setMenuOpen(true)}>
+          <IconButton
+            label={text.hud.menu}
+            isFloating
+            onClick={() => setMenuOpen(true)}
+          >
             <MenuIcon />
           </IconButton>
         )}
@@ -42,11 +48,11 @@ export function CompactHud() {
               className="pointer-events-auto"
               onClick={resetRun}
             >
-              Parar
+              {text.hud.stop}
             </Button>
           ) : (
             <IconButton
-              label="Deshacer"
+              label={text.hud.undo}
               isFloating
               isDisabled={!canUndo}
               onClick={undoSegments}

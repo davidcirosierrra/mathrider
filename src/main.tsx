@@ -10,9 +10,17 @@ import '@fontsource/stix-two-text/greek-700-italic.css';
 import '@fontsource/stix-two-text/latin-ext-700-italic.css';
 import './index.css';
 import { registerPwa } from './pwa';
+import { useGameStore } from './store/gameStore';
 import { keepFullscreen } from './hooks/useFullscreen';
 
 registerPwa();
+
+// Para lectores de pantalla y para que el navegador no ofrezca traducir
+const applyLanguage = ({ language }: { language: string }) => {
+  document.documentElement.lang = language;
+};
+applyLanguage(useGameStore.getState());
+useGameStore.subscribe(applyLanguage);
 
 // Antes que los gestos de la escena, que se quedan con el toque
 keepFullscreen();

@@ -1,3 +1,4 @@
+import { useText } from '../../i18n';
 import { useRef } from 'react';
 import { Html } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
@@ -82,6 +83,7 @@ export function MobiusCharacter() {
 
 /** Flechas del tiro y botón para repetir el último. */
 function Aim() {
+  const text = useText();
   const level = useCurrentLevel();
   const attempts = useGameStore((s) => s.attempts);
   const pull = useGameStore((s) => s.slingshotPull);
@@ -119,7 +121,7 @@ function Aim() {
         <Html position={[launchX, launchY + 1.55, 0]} center>
           <div onPointerDown={(e) => e.stopPropagation()}>
             <IconButton
-              label="Repetir el último tiro"
+              label={text.hud.repeatShot}
               isFloating
               playSound={playLaunchSound}
               onClick={startRun}

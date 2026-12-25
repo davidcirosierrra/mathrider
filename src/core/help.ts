@@ -59,98 +59,21 @@ export type HelpStepId =
   | 'width'
   | 'kind';
 
-interface HelpStep {
-  id: HelpStepId;
-  label: string;
-  touch: string;
-  mouse: string;
-  note?: string;
-}
+export type HelpPageId = 'launch' | 'segment';
 
-export interface HelpPage {
-  id: 'launch' | 'segment';
-  title: string;
-  steps: HelpStep[];
-}
-
-const PHYSICS_NOTE = `Desde la fase ${PHYSICS_FROM_LEVEL}`;
-
-export const HELP_PAGES: [HelpPage, HelpPage] = [
-  {
-    id: 'launch',
-    title: 'El tiro',
-    steps: [
-      {
-        id: 'pull',
-        label: 'Tirar',
-        touch: 'Tira de Moebius hacia atrás y suelta',
-        mouse: 'Tira de Moebius hacia atrás y suelta',
-      },
-      {
-        id: 'gravity',
-        label: 'Gravedad',
-        touch: 'Baja la pesa: más gravedad',
-        mouse: 'Baja la pesa: más gravedad',
-        note: PHYSICS_NOTE,
-      },
-      {
-        id: 'bounce',
-        label: 'Rebote',
-        touch: 'Toca a Moebius y sube el aro: más rebote',
-        mouse: 'Pulsa a Moebius y sube el aro: más rebote',
-        note: PHYSICS_NOTE,
-      },
-    ],
-  },
+/** Gestos de cada pantalla, en orden. Sus textos están en `i18n`. */
+export const HELP_PAGES: { id: HelpPageId; steps: HelpStepId[] }[] = [
+  { id: 'launch', steps: ['pull', 'gravity', 'bounce'] },
   {
     id: 'segment',
-    title: 'El tramo',
-    steps: [
-      {
-        id: 'height',
-        label: 'Altura',
-        touch: 'Un dedo arriba o abajo',
-        mouse: 'Arrastra arriba o abajo',
-      },
-      {
-        id: 'edge',
-        label: 'Extremo',
-        touch: 'Un dedo a los lados, cerca del extremo',
-        mouse: 'Arrastra a los lados, cerca del extremo',
-      },
-      {
-        id: 'shift',
-        label: 'Desplazar',
-        touch: 'Un dedo a los lados, en el centro',
-        mouse: 'Arrastra a los lados, en el centro',
-      },
-      {
-        id: 'shape',
-        label: 'Forma',
-        touch: 'Dos dedos arriba o abajo',
-        mouse: 'Mayúsculas y rueda',
-      },
-      {
-        id: 'frequency',
-        label: 'Frecuencia',
-        touch: 'Dos dedos a los lados',
-        mouse: 'En el panel de abajo',
-      },
-      {
-        id: 'width',
-        label: 'Ancho',
-        touch: 'Pellizca a los lados',
-        mouse: 'Rueda',
-      },
-      {
-        id: 'kind',
-        label: 'Función',
-        touch: 'Doble toque',
-        mouse: 'Doble clic',
-      },
-    ],
+    steps: ['height', 'edge', 'shift', 'shape', 'frequency', 'width', 'kind'],
   },
 ];
+
+/** No se pueden usar en las primeras fases, y la ayuda lo avisa. */
+export function isLateStep(id: HelpStepId): boolean {
+  return id === 'gravity' || id === 'bounce';
+}
 
 /** Fase de mentira, con las medidas de las de verdad. */
 export const HELP_LEVEL: LevelDef = {

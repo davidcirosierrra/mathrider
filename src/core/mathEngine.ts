@@ -54,9 +54,24 @@ export interface MathCompileSuccess {
   evaluate: (x: number) => number;
 }
 
+/** Qué ha fallado; el texto lo pone `i18n`. */
+export interface EquationError {
+  code:
+    | 'loading'
+    | 'loadFailed'
+    | 'empty'
+    | 'notAllowed'
+    | 'unknownSymbol'
+    | 'notANumber'
+    | 'syntax'
+    | 'undefinedHere';
+  /** El símbolo desconocido o lo que dice mathjs, en inglés. */
+  detail?: string;
+}
+
 export interface MathCompileError {
   ok: false;
-  error: string;
+  error: EquationError;
 }
 
 export type MathCompileResult = MathCompileSuccess | MathCompileError;
@@ -71,8 +86,8 @@ export function normalizeEquation(raw: string): string {
     .replace(/\bsen\s*\(/gi, 'sin(');
 }
 
-function validateAst(node: MathNode): string | null {
-  let error: string | null = null;
+function validateAst(node: MathNode): EquationError | null {
+  let error: EquationError | null = null;
 
   node.traverse((child) => {
     if (error) return;
@@ -86,15 +101,14 @@ function validateAst(node: MathNode): string | null {
       type === 'AccessorNode' ||
       type === 'IndexNode'
     ) {
-      error =
-        'Expresión no permitida: usa solo una fórmula matemática en función de x.';
+      error = { code: 'notAllowed' };
       return;
     }
 
     if (type === 'SymbolNode') {
       const name = (child as unknown as { name: string }).name;
       if (!ALLOWED_SYMBOLS.has(name)) {
-        error = `Símbolo no reconocido: "${name}". Usa x y funciones estándar (sin, cos, sqrt, etc.).`;
+        error = { code: 'unknownSymbol', detail: name };
       }
     }
   });
@@ -106,16 +120,14 @@ export function compileMathExpression(raw: string): MathCompileResult {
   if (!parse) {
     return {
       ok: false,
-      error: hasLoadFailed
-        ? 'No se han podido cargar las fórmulas. Vuelve a entrar en la fase.'
-        : 'Cargando las fórmulas…',
+      error: { code: hasLoadFailed ? 'loadFailed' : 'loading' },
     };
   }
   const normalized = normalizeEquation(raw);
   if (!normalized) {
     return {
       ok: false,
-      error: 'Escribe una ecuación f(x) para generar el terreno.',
+      error: { code: 'empty' },
     };
   }
 
@@ -131,7 +143,7 @@ export function compileMathExpression(raw: string): MathCompileResult {
     // sqrt(x - 1) no existe ahí pero sí más adelante
     const testVal: unknown = compiled.evaluate({ x: 0 });
     if (typeof testVal !== 'number') {
-      return { ok: false, error: 'La ecuación debe devolver un número real.' };
+      return { ok: false, error: { code: 'notANumber' } };
     }
 
     const evaluate = (x: number): number => {
@@ -148,7 +160,7 @@ export function compileMathExpression(raw: string): MathCompileResult {
 
     return { ok: true, normalized, evaluate };
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'Sintaxis inválida';
-    return { ok: false, error: `Error de sintaxis: ${message}` };
+    const detail = err instanceof Error ? err.message : '';
+    return { ok: false, error: { code: 'syntax', detail } };
   }
 }

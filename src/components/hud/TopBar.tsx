@@ -1,3 +1,4 @@
+import { getStageText, useText } from '../../i18n';
 import { LEVELS } from '../../core/levels';
 import { useSettings } from '../../hooks/useSettings';
 import { useCurrentLevel, useGameStore } from '../../store/gameStore';
@@ -9,6 +10,7 @@ import { RunTime } from './RunTime';
 import { HomeIcon, LevelsIcon } from '../ui/icons';
 
 export function TopBar() {
+  const text = useText();
   const attempts = useGameStore((s) => s.attempts);
   const status = useGameStore((s) => s.status);
   const progress = useGameStore((s) => s.progress);
@@ -31,8 +33,13 @@ export function TopBar() {
           MATHRIDER
         </span>
         <span className="hidden truncate border-l border-amber-800/70 pl-2.5 font-bold tracking-wider text-amber-200 sm:inline md:pl-3">
-          FASE {String(level.number).padStart(2, '0')}/{LEVELS.length} ·{' '}
-          <span className="text-amber-400">{level.name}</span>
+          {text.hud.level(
+            `${String(level.number).padStart(2, '0')}/${LEVELS.length}`
+          )}{' '}
+          ·{' '}
+          <span className="text-amber-400">
+            {getStageText(text, level).name}
+          </span>
         </span>
       </div>
 
@@ -46,14 +53,18 @@ export function TopBar() {
         />
 
         <div className="flex items-baseline gap-1">
-          <span className="text-[10px] font-bold text-amber-400/80">PTS</span>
+          <span className="text-[10px] font-bold text-amber-400/80">
+            {text.hud.pointsShort}
+          </span>
           <span className="arcade-score text-sm md:text-lg">
             {String(totalScore).padStart(6, '0')}
           </span>
         </div>
 
         <div className="hidden items-baseline gap-1 md:flex">
-          <span className="text-[10px] font-bold text-amber-400/80">INT</span>
+          <span className="text-[10px] font-bold text-amber-400/80">
+            {text.hud.attemptsShort}
+          </span>
           <span className="arcade-score text-sm md:text-lg">
             {String(attempts).padStart(2, '0')}
           </span>
@@ -61,7 +72,7 @@ export function TopBar() {
 
         <div className="hidden items-baseline gap-1 sm:flex">
           <span className="text-[10px] font-bold text-amber-400/80">
-            {status === 'running' ? 'TIEMPO' : 'RÉCORD'}
+            {status === 'running' ? text.common.time : text.common.record}
           </span>
           <span className="arcade-score text-sm md:text-lg">
             {status === 'running' ? <RunTime /> : formatRecordTime(bestTime)}
@@ -76,10 +87,10 @@ export function TopBar() {
           size="sm"
           onClick={() => setLevelSelectorOpen(true)}
         >
-          Fases
+          {text.common.levels}
         </Button>
         <IconButton
-          label="Inicio"
+          label={text.common.home}
           size="sm"
           onClick={() => {
             resetRun();

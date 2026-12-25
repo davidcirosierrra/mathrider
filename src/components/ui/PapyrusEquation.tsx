@@ -1,5 +1,5 @@
+import { describeEquation, useText } from '../../i18n';
 import type { CSSProperties } from 'react';
-import { describeEquation } from '../../core/equations';
 import type { LevelDef } from '../../core/levels';
 import { getTears } from '../../core/papyrus';
 import { EquationPart } from './FamousEquation';
@@ -36,13 +36,14 @@ export function PapyrusEquation({
   isLanding?: boolean;
   className?: string;
 }) {
+  const text = useText();
   const { equation, number } = level;
   const { parts } = equation;
   const isWhole = parts.every((_, i) => found[i]);
   return (
     <span
       role="img"
-      aria-label={describeEquation(equation, found)}
+      aria-label={describeEquation(text, equation, found)}
       className={`papyrus ${isWhole ? 'is-whole' : ''} ${
         isLanding ? 'is-landing' : ''
       } ${className}`}

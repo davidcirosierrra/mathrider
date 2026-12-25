@@ -1,6 +1,6 @@
+import { describeEquation, useText } from '../../i18n';
 import type { CSSProperties } from 'react';
 import {
-  describeEquation,
   parseEquation,
   type FamousEquation as Equation,
 } from '../../core/equations';
@@ -46,12 +46,13 @@ export function FamousEquation({
   partClassName?: string;
   className?: string;
 }) {
+  const text = useText();
   const { parts } = equation;
   const isComplete = !found || parts.every((_, i) => found[i]);
   return (
     <span
       role="img"
-      aria-label={describeEquation(equation, found)}
+      aria-label={describeEquation(text, equation, found)}
       className={`inline-flex items-baseline gap-[0.3em] font-bold whitespace-nowrap italic ${
         isComplete ? 'text-yellow-300' : 'text-amber-100'
       } ${className}`}

@@ -1,5 +1,6 @@
+import { explainSegmentError, useText } from '../../i18n';
 import { useEffect, useState } from 'react';
-import { SEGMENT_META, type EvaluatedSegment } from '../../core/piecewise';
+import { type EvaluatedSegment } from '../../core/piecewise';
 import { flashKind, useEditFeedback } from '../../store/editFeedback';
 import { useCurrentLevel, useGameStore } from '../../store/gameStore';
 import { IconButton } from '../ui/Button';
@@ -9,6 +10,7 @@ import { CustomExprInput, SegmentSliders } from './SegmentControls';
 
 /** Menú del tramo en móvil: funciones siempre a la vista y ajustes plegados. */
 export function SideMenu({ item }: { item: EvaluatedSegment }) {
+  const text = useText();
   const equationError = useGameStore((s) => s.equationError);
   const setSegmentKind = useGameStore((s) => s.setSegmentKind);
   const [slidersOpen, setSlidersOpen] = useState(false);
@@ -28,7 +30,9 @@ export function SideMenu({ item }: { item: EvaluatedSegment }) {
   const hasSliders = segment.kind !== 'gap';
   const showSliders = slidersOpen && hasSliders;
   const error = equationError && (
-    <p className="text-[11px] font-bold text-red-400">{equationError}</p>
+    <p className="text-[11px] font-bold text-red-400">
+      {explainSegmentError(text, equationError)}
+    </p>
   );
 
   return (
@@ -43,7 +47,7 @@ export function SideMenu({ item }: { item: EvaluatedSegment }) {
         {allowedKinds.map((kind) => (
           <IconButton
             key={kind}
-            label={SEGMENT_META[kind].label}
+            label={text.kinds[kind].name}
             isFloating
             isSelected={segment.kind === kind}
             onClick={() => {
@@ -57,7 +61,7 @@ export function SideMenu({ item }: { item: EvaluatedSegment }) {
           </IconButton>
         ))}
         <IconButton
-          label="Ajustar con deslizadores"
+          label={text.segment.sliders}
           isFloating
           isSelected={showSliders}
           isDisabled={!hasSliders}

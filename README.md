@@ -27,6 +27,7 @@ React 19, TypeScript, React Three Fiber, Rapier, zustand y Tailwind 4.
 ```
 src/
   core/         Lógica pura, sin React, Three.js ni store. Aquí van las reglas
+  i18n/         Textos en castellano (referencia), euskera e inglés
   store/        Estado: gameStore (slices/), edición y cámara
   components/
     scene/      Lo 3D
@@ -43,11 +44,11 @@ e2e/           Playwright
 - **Cuerpos sólidos.** Medidas y rozamientos en `core/world` y `core/bridge`, compartidos por la escena y la simulación.
 - **Ayuda.** Dos pantallas fuera de la partida. `core/help` calcula cada demostración con las mismas funciones que el juego y `scene/HelpScene` la dibuja con las mismas piezas que la partida (`MobiusVisual`, `GoalVisual`, `SegmentVisual`…), sin física.
 - **Libre `f(x)`.** `mathjs` se carga aparte, solo en las fases que la permiten.
-- **Progreso.** `localStorage`, clave `mathrider_progress_v2`. La v1 se migra y no se borra.
+- **Progreso.** `localStorage`, clave `mathrider_progress_v3`; los ajustes, en `mathrider_settings_v1`.
 - **Versiones nuevas.** `src/pwa.ts` no recarga a mitad de partida.
 
 ## Añadir o cambiar una fase
 
-1. Edita `src/core/levels.ts`. Cada fase lleva una ecuación famosa partida en un trozo por reliquia.
+1. Edita `src/core/levels.ts`. Cada fase lleva una ecuación famosa partida en un trozo por reliquia; su nombre y sus textos van en `src/i18n`.
 2. Pon una solución con todas las reliquias en `src/test/solutions.ts`.
 3. `npm test`: si la fase no se puede superar, falla.

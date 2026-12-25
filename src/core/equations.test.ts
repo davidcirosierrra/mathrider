@@ -29,16 +29,4 @@ describe('ecuaciones famosas', () => {
       expect(equationToText(equation)).toContain('=');
     }
   );
-
-  it.each(LEVELS)('la de la fase $number dice para qué sirve', (level) => {
-    const { use } = level.equation;
-    expect(use).toMatch(/^[A-ZÁÉÍÓÚ].*\.$/);
-    // Más no cabe en dos líneas de los créditos
-    expect(use.length).toBeLessThanOrEqual(100);
-  });
-
-  it('ninguna se repite', () => {
-    const names = LEVELS.map(({ equation }) => equation.name);
-    expect(new Set(names).size).toBe(LEVELS.length);
-  });
 });

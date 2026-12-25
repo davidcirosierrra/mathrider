@@ -1,3 +1,4 @@
+import { useText } from '../../i18n';
 import {
   evaluateSegments,
   formatSegmentFormula,
@@ -16,6 +17,7 @@ export function PiecewiseFormula({
   failedIndex?: number | null;
   hasRanges?: boolean;
 }) {
+  const text = useText();
   return (
     <div
       className="flex items-center gap-2 text-left text-amber-100 italic"
@@ -33,7 +35,9 @@ export function PiecewiseFormula({
               index === failedIndex ? 'text-red-400' : ''
             }`}
           >
-            <span>{formatSegmentFormula(segment, anchorY)}</span>
+            <span>
+              {formatSegmentFormula(segment, anchorY, text.segment.gapFormula)}
+            </span>
             {hasRanges && (
               <span className="text-[0.7em] font-normal not-italic opacity-80">
                 x ∈ [{segment.xStart.toFixed(1)}, {segment.xEnd.toFixed(1)}]

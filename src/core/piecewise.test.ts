@@ -53,7 +53,7 @@ describe('piecewise math engine', () => {
     const evaluated = evaluateSegments(segs);
     expect(evaluatePiecewiseAt(evaluated, -2)).toBeCloseTo(1.9, 4);
     expect(segs[0]!.customExpr).toBe('x^2 * 0.1');
-    expect(getFirstSegmentError(evaluated)).toContain('Tramo 2');
+    expect(getFirstSegmentError(evaluated)?.index).toBe(1);
   });
 
   it('keeps the curve in place when the ends of a segment move', () => {
@@ -163,7 +163,7 @@ describe('piecewise math engine', () => {
     const errors = evaluateSegments(
       createSegmentsForLevel([-6, 6], 2, 2, [preset, preset])
     ).map(({ error }) => error);
-    expect(errors[0]).toContain('no existe');
+    expect(errors[0]?.code).toBe('undefinedHere');
     expect(errors[1]).toBeNull();
   });
 
