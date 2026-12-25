@@ -52,7 +52,7 @@ export function FamousEquation({
           ? equationToText(equation)
           : `Ecuación: ${count} de ${parts.length} trozos`
       }
-      className={`inline-flex items-center gap-[0.3em] font-bold whitespace-nowrap italic ${
+      className={`inline-flex items-baseline gap-[0.3em] font-bold whitespace-nowrap italic ${
         isComplete ? 'text-yellow-300' : 'text-amber-100'
       } ${className}`}
       style={{ fontFamily: 'var(--font-math)' }}

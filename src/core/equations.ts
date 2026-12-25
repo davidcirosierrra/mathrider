@@ -1,6 +1,8 @@
 /** Ecuación famosa de una fase, partida en un trozo por reliquia. */
 export interface FamousEquation {
   name: string;
+  /** Para qué sirve, en una frase; sale en los créditos. */
+  use: string;
   /**
    * De izquierda a derecha, como están las reliquias en la fase. Subíndices y
    * exponentes van como en LaTeX, siempre con llaves: `z_{n}^{2}`.

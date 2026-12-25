@@ -122,6 +122,7 @@ export const LEVELS: LevelDef[] = [
     goalSymbol: 'sin(x)',
     equation: {
       name: 'Identidad de Pitágoras',
+      use: 'Gira objetos en una pantalla sin deformarlos, como el escenario de este juego.',
       parts: ['sin^{2}x', '+ cos^{2}x', '= 1'],
     },
     defaultPhysics: { gravity: 9.81, friction: 0.35, restitution: 0.1 },
@@ -153,6 +154,7 @@ export const LEVELS: LevelDef[] = [
     goalSymbol: 'cos(x)',
     equation: {
       name: 'Fórmula de Euler',
+      use: 'Describe las ondas con las que tu wifi lleva los datos.',
       parts: ['e^{ix}', '= cos x', '+ i sin x'],
     },
     defaultPhysics: { gravity: 9.81, friction: 0.28, restitution: 0.1 },
@@ -187,6 +189,7 @@ export const LEVELS: LevelDef[] = [
     goalSymbol: '∑ sin(2ⁿx)',
     equation: {
       name: 'Problema de Basilea',
+      use: 'Dos números al azar no comparten divisores el 61 % de las veces: es 6/π².',
       parts: ['Σ_{n=1}^{∞}', '1/n^{2}', '= π^{2}/6'],
     },
     defaultPhysics: { gravity: 9.81, friction: 0.26, restitution: 0.12 },
@@ -216,6 +219,7 @@ export const LEVELS: LevelDef[] = [
     goalSymbol: 'z² + c',
     equation: {
       name: 'Conjunto de Mandelbrot',
+      use: 'Repetir una regla sencilla también genera montañas y nubes en el cine.',
       parts: ['z_{n+1}', '= z_{n}^{2}', '+ c'],
     },
     defaultPhysics: { gravity: 9.81, friction: 0.24, restitution: 0.1 },
@@ -247,6 +251,7 @@ export const LEVELS: LevelDef[] = [
     goalSymbol: '½ g t²',
     equation: {
       name: 'Gravitación universal',
+      use: 'Con ella se calcula la ruta de satélites y sondas.',
       parts: ['F = G', 'm_{1}m_{2}', '/ r^{2}'],
     },
     defaultPhysics: { gravity: 11.2, friction: 0.14, restitution: 0.12 },
@@ -281,6 +286,7 @@ export const LEVELS: LevelDef[] = [
     goalSymbol: 'F = m·g',
     equation: {
       name: 'Equivalencia masa-energía',
+      use: 'El Sol brilla porque cada segundo convierte en luz cuatro millones de toneladas de su masa.',
       parts: ['E', '= m', 'c^{2}'],
     },
     defaultPhysics: { gravity: 11.8, friction: 0.1, restitution: 0.1 },
@@ -312,7 +318,8 @@ export const LEVELS: LevelDef[] = [
     name: 'El vuelo asintótico',
     goalSymbol: 'lim x→∞',
     equation: {
-      name: 'El número e',
+      name: 'Número de Euler',
+      use: 'Un euro al 100 % anual, con intereses a cada instante, acaba el año en e euros.',
       parts: ['lim_{n→∞}', '(1 + 1/n)^{n}', '= e'],
     },
     defaultPhysics: { gravity: 9.81, friction: 0.2, restitution: 0.1 },
@@ -349,6 +356,7 @@ export const LEVELS: LevelDef[] = [
     goalSymbol: 'sin(x)/x',
     equation: {
       name: 'Integral de Dirichlet',
+      use: 'La curva sin(x)/x reconstruye el sonido de un archivo digital.',
       parts: ['∫_{−∞}^{∞}', 'sin(x)/x dx', '= π'],
     },
     defaultPhysics: { gravity: 9.81, friction: 0.18, restitution: 0.1 },
@@ -386,7 +394,11 @@ export const LEVELS: LevelDef[] = [
     worldId: 'chaos-ruins',
     name: 'El valle del atractor',
     goalSymbol: 'dx/dt',
-    equation: { name: 'Atractor de Lorenz', parts: ['ẋ =', 'σ', '(y − x)'] },
+    equation: {
+      name: 'Atractor de Lorenz',
+      use: 'Explica por qué el tiempo no se puede prever a muchas semanas vista.',
+      parts: ['ẋ =', 'σ', '(y − x)'],
+    },
     defaultPhysics: { gravity: 10.4, friction: 0.16, restitution: 0.1 },
     domain: [-10.5, 10.5],
     startY: 4.2,
@@ -423,7 +435,11 @@ export const LEVELS: LevelDef[] = [
     worldId: 'chaos-ruins',
     name: 'El gran círculo final',
     goalSymbol: '∮ f(x)dx',
-    equation: { name: 'Identidad de Euler', parts: ['e^{iπ}', '+ 1', '= 0'] },
+    equation: {
+      name: 'Identidad de Euler',
+      use: 'Una onda más ella misma girada media vuelta da cero: así cancelan el ruido tus auriculares.',
+      parts: ['e^{iπ}', '+ 1', '= 0'],
+    },
     defaultPhysics: { gravity: 10.6, friction: 0.14, restitution: 0.1 },
     domain: [-10.8, 10.8],
     startY: 0.4,

@@ -196,7 +196,10 @@ test('con todas las fases superadas se puede ver el final', async ({
     const all = ids.flatMap((id) => [`${id}-1`, `${id}-2`]);
     localStorage.setItem(
       'mathrider_progress_v3',
-      JSON.stringify(Object.fromEntries(all.map((id) => [id, record])))
+      JSON.stringify({
+        ...Object.fromEntries(all.map((id) => [id, record])),
+        'fractal-1': { ...record, stars: 2 },
+      })
     );
   }, bridge);
   await page.goto('/');
@@ -205,6 +208,10 @@ test('con todas las fases superadas se puede ver el final', async ({
   await expect(page.getByText('¡Enhorabuena!')).toBeVisible();
   await expect(page.getByText('1.1·sin(0.50·x) + 1.5')).toHaveCount(10);
   await expect(page.getByRole('img', { name: 'e^iπ + 1 = 0' })).toBeAttached();
+  await expect(page.getByText(/^Una onda más ella misma/)).toBeAttached();
+  // La que no se completó no se desvela
+  await expect(page.getByText('Ecuación sin completar')).toHaveCount(1);
+  await expect(page.getByText('Problema de Basilea')).toHaveCount(0);
   for (const vector of [
     'v = 7.6·e−0.05πi',
     'g = 9.8·e−πi/2',

@@ -12,6 +12,7 @@ import {
   type LevelDef,
   type WorldId,
 } from '../../core/levels';
+import type { FamousEquation as Equation } from '../../core/equations';
 import { loadMathEngine } from '../../core/mathEngine';
 import { getTotalScore, type LevelRecord } from '../../core/progress';
 import { useAutoScroll } from '../../hooks/useAutoScroll';
@@ -149,15 +150,7 @@ function Stage({ level, record }: { level: LevelDef; record: LevelRecord }) {
         {level.number}. {level.name}
         <Stars earned={record.stars} starClass="h-4 w-4" />
       </h2>
-      {record.stars === 3 && (
-        <p className="flex items-center gap-4 text-xs font-bold tracking-wider text-amber-300 uppercase">
-          {level.equation.name}
-          <FamousEquation
-            equation={level.equation}
-            className="text-3xl tracking-normal normal-case short:text-2xl"
-          />
-        </p>
-      )}
+      <Discovery equation={level.equation} isComplete={record.stars === 3} />
       {record.bridge.length > 0 && (
         <div className="flex w-full items-center justify-center gap-10 short:gap-6">
           <div className="w-80 shrink-0 short:w-64">
@@ -174,6 +167,33 @@ function Stage({ level, record }: { level: LevelDef; record: LevelRecord }) {
         </div>
       )}
     </section>
+  );
+}
+
+/** La ecuación de los premios y su uso, o los huecos si no se completó. */
+function Discovery({
+  equation,
+  isComplete,
+}: {
+  equation: Equation;
+  isComplete: boolean;
+}) {
+  return (
+    <div className="my-3 flex flex-col items-center gap-2 text-center short:my-1.5 short:gap-1">
+      <p className="text-xs font-bold tracking-wider text-amber-300 uppercase">
+        {isComplete ? equation.name : 'Ecuación sin completar'}
+      </p>
+      <FamousEquation
+        equation={equation}
+        found={isComplete ? undefined : equation.parts.map(() => false)}
+        className="text-5xl short:text-4xl"
+      />
+      {isComplete && (
+        <p className="mt-1 max-w-lg text-base text-balance text-amber-50 short:text-sm">
+          {equation.use}
+        </p>
+      )}
+    </div>
   );
 }
 
