@@ -4,36 +4,36 @@ import {
   decodeSharedBridge,
   encodeSharedBridge,
   SHARE_PREFIX,
+  type SharedBridge,
 } from '../core/sharedBridge';
 import { buildBridge } from './buildBridge';
 import { simulateRun } from './simulateRun';
 import { SOLUTIONS } from './solutions';
 
-const pack = (data: unknown) =>
-  SHARE_PREFIX + Buffer.from(JSON.stringify(data)).toString('base64url');
-
-const unpack = (hash: string) =>
-  JSON.parse(
-    Buffer.from(hash.slice(SHARE_PREFIX.length), 'base64url').toString()
-  ) as [number, string, number[], unknown[][]];
-
-function shareSolution(levelIndex: number) {
+function getSolution(levelIndex: number): SharedBridge {
   const level = LEVELS[levelIndex]!;
   const { segments, shot } = SOLUTIONS[level.id]!;
   const { gravity, restitution } = level.defaultPhysics;
-  return encodeSharedBridge({
+  return {
     levelIndex,
     segments: buildBridge(level, segments),
     launch: { speed: shot.speed, angle: shot.angle, gravity, restitution },
-  });
+  };
+}
+
+/** Enlace de una solución con algo cambiado, como si lo tocaran a mano. */
+function tamper(levelIndex: number, edit: (shared: SharedBridge) => void) {
+  const shared = structuredClone(getSolution(levelIndex));
+  edit(shared);
+  return decodeSharedBridge(encodeSharedBridge(shared));
 }
 
 describe('puentes compartidos', () => {
   it.each(LEVELS.map((level, index) => [level.id, index] as const))(
     'el de %s llega igual y sigue ganando',
     async (id, index) => {
-      const link = shareSolution(index);
-      expect(link.length).toBeLessThan(600);
+      const link = encodeSharedBridge(getSolution(index));
+      expect(link.length).toBeLessThan(120);
       const shared = decodeSharedBridge(link)!;
       expect(shared.levelIndex).toBe(index);
       const run = await simulateRun(LEVELS[index]!, shared.segments, {
@@ -45,39 +45,33 @@ describe('puentes compartidos', () => {
   );
 
   it('conserva una función escrita a mano', () => {
-    const data = unpack(shareSolution(9));
-    data[3][0] = ['custom', -11.53, -5.4, 0, 0, 0, 1, 'sin(π·x) + ½', 0.5];
-    const shared = decodeSharedBridge(pack(data))!;
-    expect(shared.segments[0]).toMatchObject({
-      kind: 'custom',
-      customExpr: 'sin(π·x) + ½',
-      exprX0: 0.5,
+    const custom = { customExpr: 'sin(π·x) + ½', exprX0: -0.5 };
+    const shared = tamper(9, ({ segments }) => {
+      Object.assign(segments[0]!, { kind: 'custom', ...custom });
     });
+    expect(shared!.segments[0]).toMatchObject({ kind: 'custom', ...custom });
   });
 
   it('descarta lo que no se puede construir en el juego', () => {
-    const change = (edit: (data: ReturnType<typeof unpack>) => void) => {
-      const data = unpack(shareSolution(0));
-      edit(data);
-      return decodeSharedBridge(pack(data));
-    };
-    expect(change(() => undefined)).not.toBeNull();
-    expect(change((data) => (data[1] = 'no-existe'))).toBeNull();
-    expect(change((data) => (data[2][0] = 50))).toBeNull();
-    expect(change((data) => data[3].pop())).toBeNull();
+    expect(tamper(0, () => undefined)).not.toBeNull();
+    expect(tamper(0, (shared) => (shared.levelIndex = 40))).toBeNull();
+    expect(tamper(0, ({ launch }) => (launch.speed = 50))).toBeNull();
+    expect(tamper(0, ({ segments }) => segments.pop())).toBeNull();
+    expect(tamper(0, ({ segments }) => segments.push(segments[1]!))).toBeNull();
     // En la fase 1 no se puede escribir la función
-    expect(change((data) => (data[3][0]![0] = 'custom'))).toBeNull();
-    expect(change((data) => (data[3][1]![2] = 40))).toBeNull();
-    expect(change((data) => (data[3][0]![4] = null))).toBeNull();
+    expect(
+      tamper(0, ({ segments }) => (segments[0]!.kind = 'custom'))
+    ).toBeNull();
+    expect(tamper(0, ({ segments }) => (segments[1]!.xEnd = 40))).toBeNull();
+    expect(tamper(0, ({ segments }) => (segments[0]!.a = 1e6))).toBeNull();
+    const link = encodeSharedBridge(getSolution(0));
+    expect(decodeSharedBridge(link.slice(0, -6))).toBeNull();
     expect(decodeSharedBridge('')).toBeNull();
     expect(decodeSharedBridge(`${SHARE_PREFIX}%%%`)).toBeNull();
   });
 
   it('no deja cambiar la gravedad donde el juego no deja', () => {
-    const data = unpack(shareSolution(0));
-    data[2][2] = 3;
-    expect(decodeSharedBridge(pack(data))!.launch.gravity).toBe(
-      LEVELS[0]!.defaultPhysics.gravity
-    );
+    const shared = tamper(0, ({ launch }) => (launch.gravity = 3));
+    expect(shared!.launch.gravity).toBe(LEVELS[0]!.defaultPhysics.gravity);
   });
 });

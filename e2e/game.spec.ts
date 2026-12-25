@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { encodeSharedBridge } from '../src/core/sharedBridge';
 
 /** Entra en la fase 1 sin pasar por la ayuda. */
 async function openGame(page: Page) {
@@ -357,17 +358,34 @@ test('un puente compartido se abre con su tiro y no puntúa sin tocarlo', async 
   await page.addInitScript(() => {
     localStorage.setItem('mathrider_help_v1', JSON.stringify({ isSeen: true }));
   });
-  const data = [
-    1,
-    'sine-1',
-    [6.2, -0.157, 9.81, 0.1],
-    [
-      ['line', -6.23, 0, -5.5, -0.15, 0, 1.95],
-      ['sin', 0, 5.5, 0, 1.2, 0.57, 1.1],
+  const segment = { x0: 0, b: 0, customExpr: '0', exprX0: 0 };
+  const link = encodeSharedBridge({
+    levelIndex: 0,
+    launch: { speed: 6.2, angle: -0.157, gravity: 9.81, restitution: 0.1 },
+    segments: [
+      {
+        ...segment,
+        id: 'seg-1',
+        kind: 'line',
+        xStart: -6.23,
+        xEnd: 0,
+        x0: -5.5,
+        a: -0.15,
+        y0: 1.95,
+      },
+      {
+        ...segment,
+        id: 'seg-2',
+        kind: 'sin',
+        xStart: 0,
+        xEnd: 5.5,
+        a: 1.2,
+        b: 0.57,
+        y0: 1.1,
+      },
     ],
-  ];
-  const code = Buffer.from(JSON.stringify(data)).toString('base64url');
-  await page.goto(`/#puente=${code}`);
+  });
+  await page.goto(`/${link}`);
   await expect(page.getByText('1.2·sin(0.57·x) + 1.1').first()).toBeVisible();
   expect(new URL(page.url()).hash).toBe('');
   await page.getByRole('button', { name: 'Repetir el último tiro' }).click();
