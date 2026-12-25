@@ -1,6 +1,7 @@
 import { getStageText, useText } from '../../i18n';
 import { useEffect, type ReactNode } from 'react';
 import { LEVELS } from '../../core/levels';
+import { encodeSharedBridge } from '../../core/sharedBridge';
 import { findPendingLevel } from '../../core/progress';
 import { useCurrentLevel, useGameStore } from '../../store/gameStore';
 import type { WinSummary } from '../../store/slices/runSlice';
@@ -74,6 +75,19 @@ function Victory({ win }: { win: WinSummary }) {
     win.stars === 3
       ? text.share.discovery(getStageText(text, level).equation)
       : text.share.win(getStageText(text, level).name);
+  const bridgeUrl = useGameStore(
+    ({ currentLevelIndex, segments, ...run }) =>
+      `${window.location.origin}/${encodeSharedBridge({
+        levelIndex: currentLevelIndex,
+        segments,
+        launch: {
+          speed: run.initialSpeed,
+          angle: run.launchAngle,
+          gravity: run.gravity,
+          restitution: run.restitution,
+        },
+      })}`
+  );
   const showEnding =
     win.isGameCompleted || (isAllDone && level.number === LEVELS.length);
 
@@ -90,6 +104,9 @@ function Victory({ win }: { win: WinSummary }) {
         <>
           <Stat label={text.common.points}>+{win.score}</Stat>
           <Stat label={text.common.time}>{formatRecordTime(win.time)}</Stat>
+          {win.isBorrowed && (
+            <span className="text-yellow-300">{text.share.borrowed}</span>
+          )}
           {win.isNewRecord && (
             <span className="text-yellow-300">{text.result.newRecord}</span>
           )}
@@ -100,7 +117,12 @@ function Victory({ win }: { win: WinSummary }) {
         {text.result.retry}
       </Button>
       <LevelsButton />
-      <ShareButton size="lg" isCompact message={shared} />
+      <ShareButton
+        size="lg"
+        isCompact
+        message={text.share.bridgeAnd(shared)}
+        url={bridgeUrl}
+      />
       <Button
         icon={NextIcon}
         size="lg"

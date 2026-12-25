@@ -187,6 +187,10 @@ export const eu: Messages = {
     on: 'Bai',
     off: 'Ez',
     progress: 'Aurrerapena',
+    save: 'Gorde kopia',
+    load: 'Berreskuratu',
+    loaded: 'Aurrerapena berreskuratuta',
+    notABackup: 'Fitxategi hori ez da kopia bat',
     clear: 'Ezabatu',
     clearQuestion: 'Faseak eta errekorrak ezabatu?',
     clearConfirm: 'Bai, ezabatu',
@@ -210,8 +214,20 @@ export const eu: Messages = {
     win: (stage) => `«${stage}» gainditu dut MathRider-en.`,
     discovery: (equation) =>
       `Ekuazio hau aurkitu dut MathRider-en: ${equation}.`,
+    bridgeAnd: (discovery) => `${discovery} Ikusi nire zubia.`,
+    borrowed: 'Partekatutako zubia: aldatu zerbait kontuan har dadin',
     copied: 'Esteka kopiatuta',
     failed: 'Ezin izan da kopiatu',
+  },
+
+  failure: {
+    title: 'Zerbaitek huts egin du',
+    crash: 'Partida gelditu egin da. Zure aurrerapena gordeta dago.',
+    noWebgl:
+      'Nabigatzaile honek ezin du 3D erakutsi. Probatu beste batekin edo aktibatu ezarpenetan.',
+    contextLost:
+      'Gailua 3Drako memoriarik gabe geratu da. Kargatu berriro jarraitzeko.',
+    reload: 'Kargatu berriro',
   },
 
   worlds: {

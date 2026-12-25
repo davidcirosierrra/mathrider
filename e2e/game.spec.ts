@@ -350,3 +350,60 @@ test('borrar el progreso pide confirmación', async ({ page }) => {
   await page.getByRole('button', { name: 'Cerrar' }).click();
   await expect(page.getByText('00/10')).toBeVisible();
 });
+
+test('un puente compartido se abre con su tiro y no puntúa sin tocarlo', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('mathrider_help_v1', JSON.stringify({ isSeen: true }));
+  });
+  const data = [
+    1,
+    'sine-1',
+    [6.2, -0.157, 9.81, 0.1],
+    [
+      ['line', -6.23, 0, -5.5, -0.15, 0, 1.95],
+      ['sin', 0, 5.5, 0, 1.2, 0.57, 1.1],
+    ],
+  ];
+  const code = Buffer.from(JSON.stringify(data)).toString('base64url');
+  await page.goto(`/#puente=${code}`);
+  await expect(page.getByText('1.2·sin(0.57·x) + 1.1').first()).toBeVisible();
+  expect(new URL(page.url()).hash).toBe('');
+  await page.getByRole('button', { name: 'Repetir el último tiro' }).click();
+  await expect(page.getByText('¡FASE COMPLETA!')).toBeVisible();
+  await expect(page.getByText(/^Puente compartido/)).toBeVisible();
+  const saved = await page.evaluate(() =>
+    localStorage.getItem('mathrider_progress_v3')
+  );
+  expect(saved ?? '').not.toContain('sine-1');
+});
+
+test('el progreso se guarda en un archivo y se recupera', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() =>
+    localStorage.setItem(
+      'mathrider_progress_v3',
+      JSON.stringify({ 'sine-1': { time: 5, stars: 2, score: 2000 } })
+    )
+  );
+  await page.reload();
+  await page.getByRole('button', { name: 'Ajustes' }).click();
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Guardar copia' }).click();
+  const file = await (await download).path();
+  await page.getByRole('button', { name: 'Borrar', exact: true }).click();
+  await page.getByRole('button', { name: 'Sí, borrar' }).click();
+  await page.locator('input[type="file"]').setInputFiles(file);
+  await expect(page.getByText('Progreso recuperado')).toBeVisible();
+  await page.getByRole('button', { name: 'Cerrar' }).click();
+  await expect(page.getByText('01/10')).toBeVisible();
+});
+
+test('sin 3D avisa en vez de quedarse en negro', async ({ page }) => {
+  await page.addInitScript(() => {
+    HTMLCanvasElement.prototype.getContext = () => null;
+  });
+  await page.goto('/');
+  await expect(page.getByRole('alert')).toContainText('no puede mostrar 3D');
+});

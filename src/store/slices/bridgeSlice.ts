@@ -16,6 +16,7 @@ import {
   type SegmentError,
   type SegmentKind,
 } from '../../core/piecewise';
+import type { SharedBridge } from '../../core/sharedBridge';
 import type { GameState } from '../gameStore';
 
 const HISTORY_LIMIT = 50;
@@ -31,6 +32,8 @@ interface BridgeState {
   lastEdit: { tag: string; at: number };
   /** Puente al empezar el gesto en curso. */
   gestureStart: SegmentDef[] | null;
+  /** Puente que ha llegado en un enlace; sin tocarlo, ganar no puntúa. */
+  sharedSegments: SegmentDef[] | null;
 }
 
 export interface BridgeSlice extends BridgeState {
@@ -60,6 +63,8 @@ export interface BridgeSlice extends BridgeState {
   beginSegmentGesture: () => void;
   endSegmentGesture: () => void;
   undoSegments: () => void;
+  /** Abre la fase de un enlace con su puente y su tiro. */
+  openSharedBridge: (shared: SharedBridge) => void;
   /** Carga mathjs si la fase deja escribir funciones. */
   prepareCustomKind: () => Promise<void>;
 }
@@ -87,6 +92,7 @@ export function createBridgeState(level: LevelDef): BridgeState {
     equationError: findError(segments),
     lastEdit: NO_EDIT,
     gestureStart: null,
+    sharedSegments: null,
   };
 }
 
@@ -205,14 +211,33 @@ export const createBridgeSlice =
         }))
       ),
 
+    openSharedBridge: ({ levelIndex, segments, launch }) => {
+      get().selectLevel(levelIndex);
+      set({
+        segments,
+        sharedSegments: segments,
+        equationError: findError(segments),
+        initialSpeed: launch.speed,
+        launchAngle: launch.angle,
+        gravity: launch.gravity,
+        restitution: launch.restitution,
+      });
+    },
+
     prepareCustomKind: async () => {
       const { allowedKinds } = getLevelByIndex(get().currentLevelIndex);
       if (isMathEngineReady() || !allowedKinds.includes('custom')) return;
       await loadMathEngine();
       // Lista nueva con los mismos tramos: obliga a volver a evaluarlos
-      set(({ segments }) => {
+      set(({ segments, sharedSegments }) => {
         const refreshed = [...segments];
-        return { segments: refreshed, equationError: findError(refreshed) };
+        return {
+          segments: refreshed,
+          // Sigue siendo el mismo puente
+          sharedSegments:
+            sharedSegments === segments ? refreshed : sharedSegments,
+          equationError: findError(refreshed),
+        };
       });
     },
 

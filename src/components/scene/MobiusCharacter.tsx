@@ -86,6 +86,8 @@ function Aim() {
   const text = useText();
   const level = useCurrentLevel();
   const attempts = useGameStore((s) => s.attempts);
+  // Un puente compartido trae su tiro
+  const hasSharedShot = useGameStore((s) => s.sharedSegments !== null);
   const pull = useGameStore((s) => s.slingshotPull);
   const physicsOpen = useGameStore((s) => s.physicsOpen);
   const equationError = useGameStore((s) => s.equationError);
@@ -97,7 +99,8 @@ function Aim() {
   const launchX = getLaunchX(level);
   const launchY = getLaunchY(level);
   const launch = pull && pullToLaunch(pull.dx, pull.dy);
-  const canRetry = attempts > 0 && !pull && !physicsOpen && !equationError;
+  const canRetry =
+    (attempts > 0 || hasSharedShot) && !pull && !physicsOpen && !equationError;
 
   return (
     <>

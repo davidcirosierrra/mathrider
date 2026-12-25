@@ -40,6 +40,7 @@ Lee antes el README: explica la arquitectura.
 - Los premios de una fase son los trozos de una ecuación famosa (`equation` en `core/levels`), uno por reliquia y en orden de izquierda a derecha; se completa cogiéndolos todos en el mismo tiro. Su uso (`use`) solo sale en los créditos, y solo si está completa.
 - En los créditos la protagonista es la ecuación descubierta; el puente y el tiro van debajo, pequeños y en un solo tono.
 - Los premios son fragmentos de un mismo papiro, rasgados con cortes que encajan (`core/papyrus`), con la fórmula en tinta y un halo suave detrás; nada cruza las letras. Se coge al tocar la hoja: la zona sale de `core/relics`, igual en la escena y en la simulación. El oro queda para la ecuación ya descubierta, en los créditos.
+- Un puente compartido va en la dirección (`core/sharedBridge`) y solo se acepta si se puede hacer en el juego. Ganar con él sin tocarlo no guarda progreso.
 - La ayuda va en sus dos pantallas (`HelpScreen`), nunca dentro de la fase; se mueve un solo gesto cada vez.
 - Los gestos de la ayuda son geometría: cada dedo un punto, su movimiento un vector Δx o Δy y el pellizco la distancia d. Nada de manos ni cursores.
 - Iconos desde `ui/icons`, botones desde `ui/Button` y solo los tres fondos de `index.css`.

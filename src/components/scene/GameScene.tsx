@@ -1,4 +1,10 @@
-import { Suspense, useEffect, useRef, type ComponentRef } from 'react';
+import {
+  Suspense,
+  useEffect,
+  useRef,
+  useState,
+  type ComponentRef,
+} from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import { Physics } from '@react-three/rapier';
@@ -6,9 +12,11 @@ import * as THREE from 'three';
 import { getLaunchX, getLaunchY } from '../../core/launchPad';
 import { PHYSICS_STEP } from '../../core/run';
 import { SHORT_SCREEN_PX, useShortScreen } from '../../hooks/useShortScreen';
+import { useContextLost } from '../../hooks/useContextLost';
 import { useCameraView } from '../../store/cameraView';
 import { useCurrentLevel, useGameStore } from '../../store/gameStore';
 import { PiecewiseBackdropFormula } from '../hud/PiecewiseBackdropFormula';
+import { ErrorScreen } from '../screens/ErrorScreen';
 import { Collectibles } from './Collectibles';
 import { FloatingIslands } from './FloatingIslands';
 import { BounceRing } from './BounceRing';
@@ -164,6 +172,8 @@ function ResponsiveCameraRig() {
 }
 
 export function GameScene() {
+  const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
+  const isContextLost = useContextLost(canvas);
   const gravity = useGameStore((s) => s.gravity);
   const isHelpOpen = useGameStore((s) => s.isHelpOpen);
   const isShort = useShortScreen();
@@ -177,6 +187,7 @@ export function GameScene() {
         frameloop={isHelpOpen ? 'demand' : 'always'}
         dpr={[1, 2]}
         gl={{ alpha: true }}
+        onCreated={({ gl }) => setCanvas(gl.domElement)}
         camera={{ position: [0, 3.8, 19.5], fov: FOV, near: 0.1, far: 160 }}
       >
         <SceneLights />
@@ -196,6 +207,7 @@ export function GameScene() {
         <SegmentGestures />
       </Canvas>
       {isShort && <PiecewiseBackdropFormula isShort />}
+      {isContextLost && <ErrorScreen reason="contextLost" />}
     </div>
   );
 }

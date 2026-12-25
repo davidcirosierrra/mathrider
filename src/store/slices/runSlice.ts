@@ -26,6 +26,8 @@ export interface WinSummary extends LevelRecord {
   isNewRecord: boolean;
   /** Con esta ya están las diez. */
   isGameCompleted: boolean;
+  /** Con el puente de otro, sin cambiarle nada: no se guarda. */
+  isBorrowed: boolean;
 }
 
 interface RunState {
@@ -163,6 +165,19 @@ export const createRunSlice =
             restitution: state.restitution,
           },
         };
+        if (state.segments === state.sharedSegments) {
+          return {
+            status: 'won',
+            elapsedTime: time,
+            lastWin: {
+              ...run,
+              relics,
+              isNewRecord: false,
+              isGameCompleted: false,
+              isBorrowed: true,
+            },
+          };
+        }
         const previous = state.progress[id];
         const progress = {
           ...state.progress,
@@ -176,6 +191,7 @@ export const createRunSlice =
           lastWin: {
             ...run,
             relics,
+            isBorrowed: false,
             isNewRecord: !previous || time < previous.time,
             isGameCompleted:
               !previous && findPendingLevel(progress, LEVELS) === undefined,

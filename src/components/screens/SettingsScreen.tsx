@@ -1,10 +1,11 @@
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { useCoarsePointer } from '../../hooks/useCoarsePointer';
 import { useFullscreen } from '../../hooks/useFullscreen';
 import { MESSAGES, useText } from '../../i18n';
 import { LANGUAGES } from '../../i18n/languages';
-import { LEVELS } from '../../core/levels';
+import { createBackup, readBackup } from '../../core/backup';
 import { useCurrentLevel, useGameStore } from '../../store/gameStore';
+import { downloadText } from '../../utils/download';
 import { canVibrate } from '../../utils/vibration';
 import { Button, IconButton, TextButton } from '../ui/Button';
 import { AboutIcon, CloseIcon, HelpIcon, SettingsIcon } from '../ui/icons';
@@ -112,9 +113,25 @@ function Options() {
 function ProgressRow() {
   const text = useText();
   const clearProgress = useGameStore((s) => s.clearProgress);
+  const restoreProgress = useGameStore((s) => s.restoreProgress);
+  const fileRef = useRef<HTMLInputElement>(null);
   const hasProgress = useGameStore((s) => Object.keys(s.progress).length > 0);
   const [isAsking, setIsAsking] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+
+  const saveCopy = () => {
+    const { progress } = useGameStore.getState();
+    downloadText('mathrider-progreso.json', createBackup(progress));
+  };
+  const load = async (input: HTMLInputElement) => {
+    const file = input.files?.[0];
+    if (!file) return;
+    const added = readBackup(await file.text());
+    // Vacío, para poder elegir otra vez el mismo archivo
+    input.value = '';
+    if (added) restoreProgress(added);
+    setNotice(added ? text.settings.loaded : text.settings.notABackup);
+  };
 
   if (isAsking) {
     return (
@@ -142,12 +159,29 @@ function ProgressRow() {
           {notice}
         </span>
       )}
-      {hasProgress && (
-        <Button size="sm" onClick={() => setIsAsking(true)}>
-          {text.settings.clear}
+      <input
+        ref={fileRef}
+        type="file"
+        accept="application/json,.json"
+        aria-label={text.settings.load}
+        className="hidden"
+        onChange={(event) => void load(event.currentTarget)}
+      />
+      <span className="flex gap-2.5">
+        {hasProgress && (
+          <Button size="sm" onClick={saveCopy}>
+            {text.settings.save}
+          </Button>
+        )}
+        <Button size="sm" onClick={() => fileRef.current?.click()}>
+          {text.settings.load}
         </Button>
-      )}
-      {!hasProgress && !notice && <span>0/{LEVELS.length}</span>}
+        {hasProgress && (
+          <Button size="sm" onClick={() => setIsAsking(true)}>
+            {text.settings.clear}
+          </Button>
+        )}
+      </span>
     </Row>
   );
 }

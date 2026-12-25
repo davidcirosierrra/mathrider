@@ -8,9 +8,11 @@ import '@fontsource/stix-two-text/latin-400.css';
 import '@fontsource/stix-two-text/latin-700-italic.css';
 import '@fontsource/stix-two-text/greek-700-italic.css';
 import '@fontsource/stix-two-text/latin-ext-700-italic.css';
+import { ErrorBoundary } from './components/screens/ErrorScreen';
 import './index.css';
 import { registerPwa } from './pwa';
 import { useGameStore } from './store/gameStore';
+import { openSharedLink } from './sharedLink';
 import { keepFullscreen } from './hooks/useFullscreen';
 
 registerPwa();
@@ -25,8 +27,13 @@ useGameStore.subscribe(applyLanguage);
 // Antes que los gestos de la escena, que se quedan con el toque
 keepFullscreen();
 
+openSharedLink();
+window.addEventListener('hashchange', openSharedLink);
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <ErrorBoundary>
+      <App />
+    </ErrorBoundary>
   </StrictMode>
 );

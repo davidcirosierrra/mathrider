@@ -182,6 +182,10 @@ export const es = {
     on: 'Sí',
     off: 'No',
     progress: 'Progreso',
+    save: 'Guardar copia',
+    load: 'Recuperar',
+    loaded: 'Progreso recuperado',
+    notABackup: 'Ese archivo no es una copia',
     clear: 'Borrar',
     clearQuestion: '¿Borrar fases y récords?',
     clearConfirm: 'Sí, borrar',
@@ -205,8 +209,20 @@ export const es = {
     win: (stage: string) => `He superado «${stage}» en MathRider.`,
     discovery: (equation: string) =>
       `He descubierto esta ecuación en MathRider: ${equation}.`,
+    bridgeAnd: (discovery: string) => `${discovery} Mira mi puente.`,
+    borrowed: 'Puente compartido: cambia algo para que cuente',
     copied: 'Enlace copiado',
     failed: 'No se ha podido copiar',
+  },
+
+  failure: {
+    title: 'Algo ha fallado',
+    crash: 'La partida se ha parado. Tu progreso está guardado.',
+    noWebgl:
+      'Este navegador no puede mostrar 3D. Prueba con otro o actívalo en sus ajustes.',
+    contextLost:
+      'El dispositivo se ha quedado sin memoria para el 3D. Recarga para seguir.',
+    reload: 'Recargar',
   },
 
   worlds: {

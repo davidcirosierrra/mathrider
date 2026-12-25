@@ -12,7 +12,7 @@ function withSound(onClick: () => void, playSound = playClickSound) {
 const SIZES = {
   sm: 'h-8 px-2.5 text-[11px]',
   md: 'h-10 px-4 text-xs',
-  lg: 'h-12 px-6 text-sm short:px-5 max-sm:px-3',
+  lg: 'h-12 px-6 text-sm short:px-5 short:max-sm:px-3',
 };
 
 /** Botón con texto, casi siempre con icono. `isPrimary`: la acción principal, una por pantalla. */

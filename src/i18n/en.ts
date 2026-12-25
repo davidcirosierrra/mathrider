@@ -173,6 +173,10 @@ export const en: Messages = {
     on: 'On',
     off: 'Off',
     progress: 'Progress',
+    save: 'Save a copy',
+    load: 'Restore',
+    loaded: 'Progress restored',
+    notABackup: 'That file is not a copy',
     clear: 'Delete',
     clearQuestion: 'Delete levels and records?',
     clearConfirm: 'Yes, delete',
@@ -196,8 +200,19 @@ export const en: Messages = {
     win: (stage) => `I cleared “${stage}” in MathRider.`,
     discovery: (equation) =>
       `I discovered this equation in MathRider: ${equation}.`,
+    bridgeAnd: (discovery) => `${discovery} Look at my bridge.`,
+    borrowed: 'Shared bridge: change something to make it count',
     copied: 'Link copied',
     failed: 'Could not copy',
+  },
+
+  failure: {
+    title: 'Something went wrong',
+    crash: 'The game has stopped. Your progress is saved.',
+    noWebgl:
+      'This browser cannot show 3D. Try another one or turn it on in its settings.',
+    contextLost: 'The device has run out of memory for 3D. Reload to carry on.',
+    reload: 'Reload',
   },
 
   worlds: {

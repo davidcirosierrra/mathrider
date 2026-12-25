@@ -13,6 +13,7 @@ import { PiecewiseBackdropFormula } from './components/hud/PiecewiseBackdropForm
 import { ResultOverlay } from './components/hud/ResultOverlay';
 import { TopBar } from './components/hud/TopBar';
 import { EndingScreen } from './components/screens/EndingScreen';
+import { ErrorBoundary, ErrorScreen } from './components/screens/ErrorScreen';
 import { HelpScreen } from './components/screens/HelpScreen';
 import { HomeScreen } from './components/screens/HomeScreen';
 import { LevelMap } from './components/screens/LevelMap';
@@ -22,6 +23,7 @@ import { SplashScreen } from './components/screens/SplashScreen';
 import { usePortraitLock } from './hooks/usePortraitLock';
 import { useShortScreen } from './hooks/useShortScreen';
 import { useGameStore } from './store/gameStore';
+import { hasWebgl } from './utils/webgl';
 
 // Three.js + Rapier pesan casi 3 MB: van en un chunk aparte para que la portada
 // salga antes, y se precargan mientras se muestra la splash.
@@ -58,6 +60,8 @@ export function App() {
     void preloadGameScene();
   }, []);
 
+  if (!hasWebgl()) return <ErrorScreen reason="noWebgl" />;
+
   return (
     <>
       {isPortrait && <RotateScreen />}
@@ -68,9 +72,11 @@ export function App() {
       {screen === 'ending' && <EndingScreen />}
       {screen === 'game' && (
         <main className="relative h-[100dvh] w-[100dvw] overflow-hidden bg-[#120c08]">
-          <Suspense fallback={<TempleBackdrop />}>
-            <GameScene />
-          </Suspense>
+          <ErrorBoundary hasHome>
+            <Suspense fallback={<TempleBackdrop />}>
+              <GameScene />
+            </Suspense>
+          </ErrorBoundary>
           {!isRunOver && !isMenuOpen && (
             <>
               <CameraDial />

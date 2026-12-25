@@ -10,7 +10,10 @@ export function SplashScreen() {
   const setScreen = useGameStore((s) => s.setScreen);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setScreen('home'), SPLASH_MS);
+    // Quien llega con un puente compartido va derecho a él
+    const leave = () =>
+      setScreen(useGameStore.getState().sharedSegments ? 'game' : 'home');
+    const timer = window.setTimeout(leave, SPLASH_MS);
     return () => window.clearTimeout(timer);
   }, [setScreen]);
 
