@@ -1,5 +1,5 @@
 import { MOBIUS_RADIUS } from './launchPad';
-import { evaluatePiecewiseAt, type EvaluatedSegment } from './piecewise';
+import { findEvaluatedAt, type EvaluatedSegment } from './piecewise';
 import { PHYSICS_STEP } from './run';
 
 export type ZoneKind = 'sticky' | 'boost';
@@ -44,10 +44,12 @@ function findContact(
   let contact: Contact | null = null;
   // El punto de apoyo no está justo debajo si hay pendiente: se va afinando
   for (let i = 0; i < 4; i++) {
-    const height = evaluatePiecewiseAt(bridge, footX);
-    const ahead = evaluatePiecewiseAt(bridge, footX + SLOPE_STEP);
-    const behind = evaluatePiecewiseAt(bridge, footX - SLOPE_STEP);
-    if (height === null) return null;
+    const item = findEvaluatedAt(bridge, footX);
+    const height = item?.evaluate(footX) ?? null;
+    if (!item || height === null) return null;
+    // Del mismo tramo: con el vecino, un escalón parecería una cuesta vertical
+    const ahead = item.evaluate(footX + SLOPE_STEP);
+    const behind = item.evaluate(footX - SLOPE_STEP);
     const slope =
       ((ahead ?? height) - (behind ?? height)) /
       ((ahead === null ? 0 : SLOPE_STEP) + (behind === null ? 0 : SLOPE_STEP) ||
@@ -55,7 +57,10 @@ function findContact(
     const length = Math.hypot(1, slope);
     const [tx, ty] = [1 / length, slope / length];
     const distance = (x - footX) * -ty + (y - height) * tx;
-    contact = { x: footX, gap: distance - MOBIUS_RADIUS, tx, ty };
+    // Hasta el punto y no hasta su tangente: pasado el final de una rampa, la
+    // bola sigue sobre la tangente pero ya va por el aire
+    const reach = Math.hypot(x - footX, y - height) * Math.sign(distance);
+    contact = { x: footX, gap: reach - MOBIUS_RADIUS, tx, ty };
     footX = x + distance * ty;
   }
   return contact;

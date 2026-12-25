@@ -85,12 +85,12 @@ export const SOLUTIONS: Record<string, Solution> = {
     ],
   },
   'chaos-2': {
-    shot: { speed: 6.2, angle: 0.021, trapTime: 1.1 },
+    shot: { speed: 5.7, angle: 0.01, trapTime: 1.2 },
     segments: [
-      { kind: 'cos', a: -0.82, b: 0.73, y0: 0.1 },
+      { kind: 'cos', a: -0.63, b: 0.72, y0: 0.2 },
       { kind: 'sin', a: -2.31, b: 0.56, y0: 1.3 },
       { kind: 'tanh', a: 3, b: 0.48, y0: 0.9 },
-      { kind: 'parabola', a: -0.1, b: 1.28, y0: 3.7 },
+      { kind: 'parabola', a: -0.11, b: 1.29, y0: 3.3 },
     ],
   },
 };

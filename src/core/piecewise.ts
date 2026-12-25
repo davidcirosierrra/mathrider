@@ -382,21 +382,25 @@ export function findSegmentAt(segments: SegmentDef[], x: number): number {
   );
 }
 
+/** Tramo que hay en x. En una unión manda el de la derecha. */
+export function findEvaluatedAt(
+  evaluated: EvaluatedSegment[],
+  x: number
+): EvaluatedSegment | undefined {
+  return evaluated.find(({ segment }, i) => {
+    const isLast = i === evaluated.length - 1;
+    return (
+      x >= segment.xStart - 1e-6 &&
+      (x < segment.xEnd || (isLast && x <= segment.xEnd + 1e-6))
+    );
+  });
+}
+
 export function evaluatePiecewiseAt(
   evaluated: EvaluatedSegment[],
   x: number
 ): number | null {
-  for (let i = 0; i < evaluated.length; i++) {
-    const item = evaluated[i]!;
-    const isLast = i === evaluated.length - 1;
-    if (
-      x >= item.segment.xStart - 1e-6 &&
-      (x < item.segment.xEnd || (isLast && x <= item.segment.xEnd + 1e-6))
-    ) {
-      return item.evaluate(x);
-    }
-  }
-  return null;
+  return findEvaluatedAt(evaluated, x)?.evaluate(x) ?? null;
 }
 
 export function getFirstSegmentError(

@@ -31,6 +31,26 @@ describe('zones', () => {
     expect(uphill.vy).toBeCloseTo(uphill.vx, 3);
   });
 
+  it('lets go of the ball once it flies off the end of a ramp', () => {
+    // Fase 7: rampa que acaba en x = -0.2 y, detrás, un tramo mucho más bajo
+    const [ramp, valley] = createSegmentsForLevel([-4.6, 4.6], 2, 0, [
+      { kind: 'parabola', a: 0.12, b: 1.01, y0: 1.1 },
+      { kind: 'parabola', a: 0.12, b: -0.22, y0: 1.1 },
+    ]);
+    const jump = evaluateSegments([
+      { ...ramp!, xEnd: -0.2, x0: -2.3 },
+      { ...valley!, x0: 2.3 },
+    ]);
+    const zones: ZoneDef[] = [{ kind: 'boost', xStart: -3.8, xEnd: 0 }];
+    const push = (x: number, y: number) =>
+      applyZones(zones, jump, { x, y, vx: 5.7, vy: 6.3 });
+    expect(push(-0.84, 3.88)).not.toBeNull();
+    // En el aire, sobre la prolongación de la rampa
+    expect(push(0.01, 4.92)).toBeNull();
+    expect(push(0.53, 5.47)).toBeNull();
+    expect(push(1.25, 6.16)).toBeNull();
+  });
+
   it('stops pushing at the top speed', () => {
     expect(applyZones(boost, flat, { ...resting, vx: 20 })).toBeNull();
   });
