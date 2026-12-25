@@ -1,25 +1,24 @@
 import { expect, test, type Page } from '@playwright/test';
 
-/** Entra en la fase 1 con la mano del tutorial señalando ya el orbe. */
+/** Entra en la fase 1 sin pasar por la ayuda. */
 async function openGame(page: Page) {
   await page.addInitScript(() => {
-    localStorage.setItem(
-      'mathrider_tutorial_v1',
-      JSON.stringify({ seen: ['height', 'shape'] })
-    );
+    localStorage.setItem('mathrider_help_v1', JSON.stringify({ isSeen: true }));
   });
   await page.goto('/');
   await page.getByRole('button', { name: 'Comenzar expedición' }).click();
-  await expect(page.locator('canvas')).toBeVisible();
-  await expect(orb(page)).toBeAttached();
+  await expect(scene(page)).toBeVisible();
 }
 
-const orb = (page: Page) => page.locator('[data-tutorial-cue="launch"]');
+const scene = (page: Page) => page.locator('canvas[data-orb]');
 
+/** Centro del orbe, que la escena apunta en su lienzo al encuadrar. */
 async function orbCentre(page: Page) {
-  const box = await orb(page).boundingBox();
-  if (!box) throw new Error('No se ve el orbe');
-  return { x: box.x, y: box.y };
+  const box = await scene(page).boundingBox();
+  const orb = await scene(page).getAttribute('data-orb');
+  if (!box || !orb) throw new Error('No se ve el orbe');
+  const { x, y } = JSON.parse(orb) as { x: number; y: number };
+  return { x: box.x + x, y: box.y + y };
 }
 
 /** Tira del orbe `dx`, `dy` píxeles y suelta. */
@@ -240,4 +239,53 @@ test('el menú del móvil tapa la partida y devuelve a ella', async ({ page }, {
   await pullOrb(page, -30, 0);
   await expect(page.getByRole('button', { name: 'Parar' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Menú' })).toHaveCount(0);
+});
+
+test('la ayuda sale la primera vez, enseña los gestos y lleva a jugar', async ({
+  page,
+}) => {
+  const help = page.getByRole('dialog', { name: 'Ayuda' });
+  const start = page.getByRole('button', { name: 'Comenzar expedición' });
+  await page.goto('/');
+  await start.click();
+  await expect(help.getByText('Tira de Moebius')).toBeVisible();
+  await help.getByRole('button', { name: 'Gravedad' }).click();
+  await expect(help.getByText('Desde la fase 5')).toBeVisible();
+  await expect(help.getByText('g = ')).toBeVisible();
+  await help.getByRole('button', { name: 'El tramo' }).last().click();
+  for (const name of ['Altura', 'Forma', 'Función']) {
+    const step = help.getByRole('button', { name, exact: true });
+    await expect(step).toBeInViewport({ ratio: 1 });
+  }
+  await expect(help.getByText(/sin\(/)).toBeVisible();
+  await help.getByRole('button', { name: 'Jugar' }).click();
+  await expect(help).toHaveCount(0);
+
+  // La escena, parada bajo la ayuda, vuelve a responder
+  await pullOrb(page, -30, 0);
+  await expect(page.getByText('¡DERROTA!')).toBeVisible({ timeout: 90_000 });
+
+  // Ya vista, no vuelve a salir sola
+  await page.reload();
+  await start.click();
+  await expect(scene(page)).toBeVisible();
+  await expect(help).toHaveCount(0);
+});
+
+test('la ayuda se abre en la partida sin tocar el puente', async ({ page }, {
+  project,
+}) => {
+  await openGame(page);
+  await page.getByRole('button', { name: 'Seno', exact: true }).click();
+  const sine = page.getByText(/^0\.8·sin\(0\.90/).first();
+  await expect(sine).toBeVisible();
+  if (project.name === 'movil') {
+    await page.getByRole('button', { name: 'Menú' }).click();
+  }
+  await page.getByRole('button', { name: 'Ayuda' }).click();
+  const help = page.getByRole('dialog', { name: 'Ayuda' });
+  await expect(help).toBeVisible();
+  await help.getByRole('button', { name: 'Cerrar' }).click();
+  await expect(help).toHaveCount(0);
+  await expect(sine).toBeVisible();
 });

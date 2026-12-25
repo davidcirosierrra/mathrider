@@ -1,41 +1,9 @@
 import { evaluateSegments, formatSegmentFormula } from '../../core/piecewise';
-import { useEditFeedback, type EditedField } from '../../store/editFeedback';
+import { useEditFeedback } from '../../store/editFeedback';
 import { useGameStore } from '../../store/gameStore';
 import { CurlyBrace } from '../ui/CurlyBrace';
+import { FormulaText, RangeText } from '../ui/FormulaText';
 import { CentredFormula } from './CentredFormula';
-
-/** Número de la fórmula que corresponde a cada parámetro editable. */
-const FIELD_PATTERN: Partial<Record<EditedField, RegExp>> = {
-  a: /^-?\d+\.\d+/,
-  b: /(?<=\()\d+\.\d+(?=·)|[+-] \d+\.\d+(?=·)/,
-  x0: /(?<![a-z])x(?: [+-] \d+\.\d+)?/,
-  y0: /[+-]?\s?\d+\.\d+$/,
-};
-
-function Highlight({ children }: { children: string }) {
-  return (
-    <mark className="bg-yellow-300/25 text-yellow-200 outline outline-yellow-300/70">
-      {children}
-    </mark>
-  );
-}
-
-function FormulaText({ text, field }: { text: string; field?: EditedField }) {
-  const match = field && FIELD_PATTERN[field]?.exec(text);
-  if (!match) return text;
-  return (
-    <>
-      {text.slice(0, match.index)}
-      <Highlight>{match[0]}</Highlight>
-      {text.slice(match.index + match[0].length)}
-    </>
-  );
-}
-
-function RangeEnd({ value, active }: { value: number; active: boolean }) {
-  const text = value.toFixed(1);
-  return active ? <Highlight>{text}</Highlight> : text;
-}
 
 /**
  * Función a trozos completa, siempre centrada: abajo en móvil (`isShort`), por
@@ -126,17 +94,7 @@ export function PiecewiseBackdropFormula({
                 />
               </span>
               <span className="text-[10px] font-normal whitespace-nowrap not-italic opacity-80 md:text-xs">
-                x ∈ [
-                <RangeEnd
-                  value={item.segment.xStart}
-                  active={field === 'xStart' || field === 'range'}
-                />
-                ,{' '}
-                <RangeEnd
-                  value={item.segment.xEnd}
-                  active={field === 'xEnd' || field === 'range'}
-                />
-                ]
+                <RangeText segment={item.segment} field={field} />
               </span>
             </div>
           );

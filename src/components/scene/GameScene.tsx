@@ -3,6 +3,7 @@ import { Canvas, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import { Physics } from '@react-three/rapier';
 import * as THREE from 'three';
+import { getLaunchX, getLaunchY } from '../../core/launchPad';
 import { PHYSICS_STEP } from '../../core/run';
 import { SHORT_SCREEN_PX, useShortScreen } from '../../hooks/useShortScreen';
 import { useCameraView } from '../../store/cameraView';
@@ -16,7 +17,6 @@ import { MobiusCharacter } from './MobiusCharacter';
 import { SegmentGestures } from './SegmentGestures';
 import { TempleBackdrop } from './TempleBackdrop';
 import { TerrainBridge } from './TerrainBridge';
-import { TutorialHand } from './TutorialHand';
 
 const FOV = 40;
 const HALF_FOV = THREE.MathUtils.degToRad(FOV / 2);
@@ -32,7 +32,7 @@ const BRIDGE_DIP = 1.5;
 const GOAL_RISE = 1.5;
 
 function ResponsiveCameraRig() {
-  const { camera, size } = useThree();
+  const { camera, size, gl } = useThree();
   const controlsRef = useRef<ComponentRef<typeof OrbitControls> | null>(null);
   const level = useCurrentLevel();
 
@@ -99,6 +99,18 @@ function ResponsiveCameraRig() {
       });
     };
 
+    // Dónde cae Möbius en pantalla, para que los e2e puedan tirar de él
+    camera.updateMatrixWorld();
+    const orb = new THREE.Vector3(getLaunchX(level), getLaunchY(level), 0);
+    orb.project(camera);
+    gl.domElement.setAttribute(
+      'data-orb',
+      JSON.stringify({
+        x: ((orb.x + 1) / 2) * size.width,
+        y: ((1 - orb.y) / 2) * size.height,
+      })
+    );
+
     const controls = controlsRef.current;
     controls?.addEventListener('change', syncView);
     useCameraView.setState({
@@ -129,7 +141,7 @@ function ResponsiveCameraRig() {
       controls?.removeEventListener('change', syncView);
       useCameraView.setState({ rig: null });
     };
-  }, [camera, size.height, size.width, level]);
+  }, [camera, gl, size.height, size.width, level]);
 
   return (
     <OrbitControls
@@ -152,6 +164,7 @@ function ResponsiveCameraRig() {
 
 export function GameScene() {
   const gravity = useGameStore((s) => s.gravity);
+  const isHelpOpen = useGameStore((s) => s.isHelpOpen);
   const isShort = useShortScreen();
 
   return (
@@ -159,6 +172,8 @@ export function GameScene() {
       <TempleBackdrop />
       <Canvas
         shadows
+        // Bajo la ayuda no hace falta gastar batería
+        frameloop={isHelpOpen ? 'demand' : 'always'}
         dpr={[1, 2]}
         gl={{ alpha: true }}
         camera={{ position: [0, 3.8, 19.5], fov: FOV, near: 0.1, far: 160 }}
@@ -192,7 +207,6 @@ export function GameScene() {
 
         <ResponsiveCameraRig />
         <SegmentGestures />
-        <TutorialHand />
       </Canvas>
       {isShort && <PiecewiseBackdropFormula isShort />}
     </div>

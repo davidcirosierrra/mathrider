@@ -57,8 +57,8 @@ export function GameMenu() {
                 key={id}
                 icon={icon}
                 onClick={() => {
-                  // El tutorial señala la escena: el menú la taparía
-                  if (id === 'tutorial') close();
+                  // Al cerrar la ayuda se vuelve a la partida, no al menú
+                  if (id === 'help') close();
                   onClick();
                 }}
               >

@@ -95,3 +95,31 @@ export function IconButton({
     </button>
   );
 }
+
+/** Opción de una lista corta, solo texto: sin recuadro, la elegida en amarillo. */
+export function TextButton({
+  children,
+  onClick,
+  isSelected,
+}: {
+  children: ReactNode;
+  onClick: () => void;
+  isSelected: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={isSelected}
+      onClick={withSound(onClick)}
+      className={`h-11 shrink-0 cursor-pointer font-bold tracking-wider whitespace-nowrap uppercase transition-colors ${
+        isSelected ? 'text-yellow-300' : 'text-amber-100/70'
+      }`}
+    >
+      <span
+        className={`border-b-2 pb-1 ${isSelected ? 'border-yellow-300' : 'border-transparent'}`}
+      >
+        {children}
+      </span>
+    </button>
+  );
+}

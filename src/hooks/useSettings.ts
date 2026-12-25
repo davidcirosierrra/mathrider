@@ -6,13 +6,11 @@ import {
   WindowIcon,
   type Icon,
 } from '../components/ui/icons';
-import { TUTORIAL_LABELS } from '../core/tutorial';
 import { useGameStore } from '../store/gameStore';
-import { restartTutorial } from '../store/tutorial';
 import { useFullscreen } from './useFullscreen';
 
 export interface Setting {
-  id: 'sound' | 'tutorial' | 'fullscreen';
+  id: 'sound' | 'help' | 'fullscreen';
   icon: Icon;
   /** Lo que hace al pulsarlo, no cómo está. */
   label: string;
@@ -23,6 +21,7 @@ export interface Setting {
 export function useSettings(): Setting[] {
   const audioEnabled = useGameStore((s) => s.audioEnabled);
   const toggleAudio = useGameStore((s) => s.toggleAudio);
+  const openHelp = useGameStore((s) => s.openHelp);
   const { available, isFullscreen, toggle } = useFullscreen();
 
   const settings: Setting[] = [
@@ -33,10 +32,10 @@ export function useSettings(): Setting[] {
       onClick: toggleAudio,
     },
     {
-      id: 'tutorial',
+      id: 'help',
       icon: HelpIcon,
-      label: TUTORIAL_LABELS.replay,
-      onClick: restartTutorial,
+      label: 'Ayuda',
+      onClick: openHelp,
     },
   ];
   if (available) {

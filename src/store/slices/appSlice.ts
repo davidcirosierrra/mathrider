@@ -1,8 +1,10 @@
 import type { StateCreator } from 'zustand';
 import { getLevelByIndex, LEVELS } from '../../core/levels';
+import { HELP_KEY, isHelpKnown, OLD_TUTORIAL_KEY } from '../../core/help';
 import { clamp } from '../../core/math';
 import { findPendingLevel } from '../../core/progress';
 import type { GameState } from '../gameStore';
+import { readStored, writeStored } from '../storage';
 import { createBridgeState } from './bridgeSlice';
 import { createRunState } from './runSlice';
 
@@ -19,6 +21,11 @@ export interface AppSlice {
   /** Menú de la partida, en móvil. */
   isMenuOpen: boolean;
   setMenuOpen: (isOpen: boolean) => void;
+  isHelpOpen: boolean;
+  /** Ya la ha visto o no la necesita: no sale sola al entrar a jugar. */
+  isHelpSeen: boolean;
+  openHelp: () => void;
+  closeHelp: () => void;
   toggleAudio: () => void;
   selectLevel: (index: number) => void;
   nextLevel: () => void;
@@ -35,7 +42,22 @@ export const createAppSlice: StateCreator<GameState, [], [], AppSlice> = (
   levelSelectorOpen: false,
   audioEnabled: true,
 
-  setScreen: (screen) => set({ screen }),
+  isHelpOpen: false,
+  isHelpSeen: isHelpKnown(readStored(HELP_KEY), readStored(OLD_TUTORIAL_KEY)),
+  openHelp: () => set({ isHelpOpen: true }),
+  closeHelp: () => {
+    set({ isHelpOpen: false, isHelpSeen: true });
+    writeStored(HELP_KEY, { isSeen: true });
+  },
+
+  setScreen: (screen) =>
+    set(({ isHelpOpen, isHelpSeen, progress }) => {
+      const isNew = !isHelpSeen && Object.keys(progress).length === 0;
+      return {
+        screen,
+        isHelpOpen: isHelpOpen || (screen === 'game' && isNew),
+      };
+    }),
   setLevelSelectorOpen: (open) => set({ levelSelectorOpen: open }),
   toggleAudio: () => set((state) => ({ audioEnabled: !state.audioEnabled })),
 

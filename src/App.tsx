@@ -12,8 +12,8 @@ import { GameMenu } from './components/hud/GameMenu';
 import { PiecewiseBackdropFormula } from './components/hud/PiecewiseBackdropFormula';
 import { ResultOverlay } from './components/hud/ResultOverlay';
 import { TopBar } from './components/hud/TopBar';
-import { TutorialHint } from './components/hud/TutorialHint';
 import { EndingScreen } from './components/screens/EndingScreen';
+import { HelpScreen } from './components/screens/HelpScreen';
 import { HomeScreen } from './components/screens/HomeScreen';
 import { LevelMap } from './components/screens/LevelMap';
 import { RotateScreen } from './components/screens/RotateScreen';
@@ -45,6 +45,7 @@ export function App() {
       status === 'crashed' || status === 'won' || status === 'failed'
   );
   const isMenuOpen = useGameStore((s) => s.isMenuOpen);
+  const isHelpOpen = useGameStore((s) => s.isHelpOpen);
   const isShort = useShortScreen();
   const isPortrait = usePortraitLock();
 
@@ -71,7 +72,6 @@ export function App() {
               <EditReadout />
               <LaunchReadout />
               <PhysicsReadout />
-              <TutorialHint />
               {isShort ? (
                 <CompactHud />
               ) : (
@@ -88,6 +88,7 @@ export function App() {
         </main>
       )}
       {isMapOpen && <LevelMap />}
+      {isHelpOpen && <HelpScreen />}
     </>
   );
 }
