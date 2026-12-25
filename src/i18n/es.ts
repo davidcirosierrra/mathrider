@@ -175,6 +175,40 @@ export const es = {
     },
   },
 
+  settings: {
+    language: 'Idioma',
+    sound: 'Sonido',
+    vibration: 'Vibración',
+    on: 'Sí',
+    off: 'No',
+    progress: 'Progreso',
+    clear: 'Borrar',
+    clearQuestion: '¿Borrar fases y récords?',
+    clearConfirm: 'Sí, borrar',
+    cancel: 'No',
+    cleared: 'Progreso borrado',
+  },
+
+  about: {
+    title: 'Acerca de',
+    version: (version: string) => `Versión ${version}`,
+    author: 'Un juego de David Ciro Sierra',
+    libraries: 'Hecho con React, Three.js, Rapier y mathjs',
+    fonts: 'Letras Anton, Courier Prime y STIX Two Text',
+    icons: 'Iconos de Lucide',
+    privacy:
+      'No recoge datos: tu progreso y tus ajustes solo se guardan en este dispositivo.',
+  },
+
+  share: {
+    game: 'Construye puentes con ecuaciones y guía a Moebius hasta la meta.',
+    win: (stage: string) => `He superado «${stage}» en MathRider.`,
+    discovery: (equation: string) =>
+      `He descubierto esta ecuación en MathRider: ${equation}.`,
+    copied: 'Enlace copiado',
+    failed: 'No se ha podido copiar',
+  },
+
   worlds: {
     'sine-temple': 'El templo del seno',
     'fractal-jungle': 'La jungla fractal',

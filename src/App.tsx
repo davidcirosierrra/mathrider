@@ -17,6 +17,7 @@ import { HelpScreen } from './components/screens/HelpScreen';
 import { HomeScreen } from './components/screens/HomeScreen';
 import { LevelMap } from './components/screens/LevelMap';
 import { RotateScreen } from './components/screens/RotateScreen';
+import { SettingsScreen } from './components/screens/SettingsScreen';
 import { SplashScreen } from './components/screens/SplashScreen';
 import { usePortraitLock } from './hooks/usePortraitLock';
 import { useShortScreen } from './hooks/useShortScreen';
@@ -48,6 +49,7 @@ export function App() {
       status === 'crashed' || status === 'won' || status === 'failed'
   );
   const isMenuOpen = useGameStore((s) => s.isMenuOpen);
+  const isSettingsOpen = useGameStore((s) => s.isSettingsOpen);
   const isHelpOpen = useGameStore((s) => s.isHelpOpen);
   const isShort = useShortScreen();
   const isPortrait = usePortraitLock();
@@ -91,6 +93,7 @@ export function App() {
         </main>
       )}
       {isMapOpen && <LevelMap />}
+      {isSettingsOpen && <SettingsScreen />}
       {isHelpOpen && <HelpScreen />}
     </>
   );

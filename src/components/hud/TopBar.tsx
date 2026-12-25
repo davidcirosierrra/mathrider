@@ -33,8 +33,9 @@ export function TopBar() {
           MATHRIDER
         </span>
         <span className="hidden truncate border-l border-amber-800/70 pl-2.5 font-bold tracking-wider text-amber-200 sm:inline md:pl-3">
-          {text.hud.level(
-            `${String(level.number).padStart(2, '0')}/${LEVELS.length}`
+          {text.hud.levelOf(
+            String(level.number).padStart(2, '0'),
+            LEVELS.length
           )}{' '}
           ·{' '}
           <span className="text-amber-400">

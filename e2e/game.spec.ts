@@ -304,3 +304,49 @@ test('la ayuda se abre en la partida sin tocar el puente', async ({ page }, {
   await expect(help).toHaveCount(0);
   await expect(sine).toBeVisible();
 });
+
+test('los ajustes cambian el idioma y se recuerdan', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Ajustes' }).click();
+  const settings = page.getByRole('dialog', { name: 'Ajustes' });
+  await settings
+    .getByRole('group', { name: 'Sonido' })
+    .getByRole('button', { name: 'No' })
+    .click();
+  await settings.getByRole('button', { name: 'Euskara' }).click();
+  await expect(page.getByRole('dialog', { name: 'Ezarpenak' })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'eu');
+
+  await page.reload();
+  await expect(
+    page.getByRole('button', { name: 'Hasi espedizioa' })
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Ezarpenak' }).click();
+  await expect(
+    page
+      .getByRole('group', { name: 'Soinua' })
+      .getByRole('button', { name: 'Ez' })
+  ).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Honi buruz' }).click();
+  await expect(page.getByText(/bertsioa$/)).toBeVisible();
+});
+
+test('borrar el progreso pide confirmación', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() =>
+    localStorage.setItem(
+      'mathrider_progress_v3',
+      JSON.stringify({ 'sine-1': { time: 5, stars: 2, score: 2000 } })
+    )
+  );
+  await page.reload();
+  await expect(page.getByText('01/10')).toBeVisible();
+  await page.getByRole('button', { name: 'Ajustes' }).click();
+  await page.getByRole('button', { name: 'Borrar', exact: true }).click();
+  await page.getByRole('button', { name: 'No', exact: true }).last().click();
+  await page.getByRole('button', { name: 'Borrar', exact: true }).click();
+  await page.getByRole('button', { name: 'Sí, borrar' }).click();
+  await expect(page.getByText('Progreso borrado')).toBeVisible();
+  await page.getByRole('button', { name: 'Cerrar' }).click();
+  await expect(page.getByText('00/10')).toBeVisible();
+});

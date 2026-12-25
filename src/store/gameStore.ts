@@ -28,7 +28,7 @@ export const useGameStore = create<GameState>((...args) => ({
   ...createAppSlice(...args),
   ...createBridgeSlice(firstLevel)(...args),
   ...createRunSlice(firstLevel)(...args),
-  ...createProgressSlice(),
+  ...createProgressSlice(...args),
   ...createSettingsSlice(...args),
 }));
 

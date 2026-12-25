@@ -20,6 +20,8 @@ export interface AppSlice {
   /** Menú de la partida, en móvil. */
   isMenuOpen: boolean;
   setMenuOpen: (isOpen: boolean) => void;
+  isSettingsOpen: boolean;
+  setSettingsOpen: (isOpen: boolean) => void;
   isHelpOpen: boolean;
   /** Ya la ha visto o no la necesita: no sale sola al entrar a jugar. */
   isHelpSeen: boolean;
@@ -38,6 +40,9 @@ export const createAppSlice: StateCreator<GameState, [], [], AppSlice> = (
   setMenuOpen: (isOpen) => set({ isMenuOpen: isOpen }),
   currentLevelIndex: 0,
   levelSelectorOpen: false,
+
+  isSettingsOpen: false,
+  setSettingsOpen: (isOpen) => set({ isSettingsOpen: isOpen }),
 
   isHelpOpen: false,
   isHelpSeen: isHelpKnown(readStored(HELP_KEY), readStored(OLD_TUTORIAL_KEY)),

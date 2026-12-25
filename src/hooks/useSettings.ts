@@ -2,6 +2,7 @@ import { useText } from '../i18n';
 import {
   FullscreenIcon,
   HelpIcon,
+  SettingsIcon,
   SoundOffIcon,
   SoundOnIcon,
   WindowIcon,
@@ -11,7 +12,7 @@ import { useGameStore } from '../store/gameStore';
 import { useFullscreen } from './useFullscreen';
 
 export interface Setting {
-  id: 'sound' | 'help' | 'fullscreen';
+  id: 'sound' | 'help' | 'settings' | 'fullscreen';
   icon: Icon;
   /** Lo que hace al pulsarlo, no cómo está. */
   label: string;
@@ -24,6 +25,7 @@ export function useSettings(): Setting[] {
   const audioEnabled = useGameStore((s) => s.audioEnabled);
   const changeSettings = useGameStore((s) => s.changeSettings);
   const openHelp = useGameStore((s) => s.openHelp);
+  const setSettingsOpen = useGameStore((s) => s.setSettingsOpen);
   const { available, isFullscreen, toggle } = useFullscreen();
 
   const settings: Setting[] = [
@@ -38,6 +40,12 @@ export function useSettings(): Setting[] {
       icon: HelpIcon,
       label: text.common.help,
       onClick: openHelp,
+    },
+    {
+      id: 'settings',
+      icon: SettingsIcon,
+      label: text.common.settings,
+      onClick: () => setSettingsOpen(true),
     },
   ];
   if (available) {

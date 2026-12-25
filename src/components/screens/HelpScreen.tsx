@@ -81,7 +81,7 @@ export function HelpScreen() {
       </p>
 
       <footer className="relative flex shrink-0 items-center justify-between gap-4 pt-1 pr-[calc(16px+var(--safe-right))] pb-6 pl-[calc(24px+var(--safe-left))] short:pb-2">
-        <div className="over-image flex min-w-0 flex-1 justify-center gap-x-5 text-xs md:gap-x-8 md:text-sm short:gap-x-4 short:text-xs">
+        <div className="over-image flex min-w-0 flex-1 justify-center gap-x-5 text-xs md:gap-x-8 md:text-sm short:gap-x-4 short:text-xs max-sm:gap-x-2 max-sm:text-[10px]">
           {page.steps.map((id, index) => (
             <TextButton
               key={id}

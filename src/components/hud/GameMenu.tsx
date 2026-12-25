@@ -54,19 +54,22 @@ export function GameMenu() {
             </Button>
           </Actions>
           <Actions>
-            {settings.map(({ id, icon, label, onClick }) => (
-              <Button
-                key={id}
-                icon={icon}
-                onClick={() => {
-                  // Al cerrar la ayuda se vuelve a la partida, no al menú
-                  if (id === 'help') close();
-                  onClick();
-                }}
-              >
-                {label}
-              </Button>
-            ))}
+            {/* La pantalla completa está en Ajustes: aquí no cabe en una fila */}
+            {settings
+              .filter(({ id }) => id !== 'fullscreen')
+              .map(({ id, icon, label, onClick }) => (
+                <Button
+                  key={id}
+                  icon={icon}
+                  onClick={() => {
+                    // Al cerrar la ayuda se vuelve a la partida, no al menú
+                    if (id === 'help') close();
+                    onClick();
+                  }}
+                >
+                  {label}
+                </Button>
+              ))}
           </Actions>
           <div className="absolute top-3 right-[calc(16px+var(--safe-right))] short:top-1.5">
             <IconButton label={text.common.close} isFloating onClick={close}>

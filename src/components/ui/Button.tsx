@@ -12,7 +12,7 @@ function withSound(onClick: () => void, playSound = playClickSound) {
 const SIZES = {
   sm: 'h-8 px-2.5 text-[11px]',
   md: 'h-10 px-4 text-xs',
-  lg: 'h-12 px-6 text-sm short:px-5',
+  lg: 'h-12 px-6 text-sm short:px-5 max-sm:px-3',
 };
 
 /** Botón con texto, casi siempre con icono. `isPrimary`: la acción principal, una por pantalla. */
@@ -26,6 +26,7 @@ export function Button({
   isSelected,
   isDisabled = false,
   size = 'md',
+  isCompact = false,
   className = '',
 }: {
   icon?: Icon;
@@ -36,6 +37,8 @@ export function Button({
   isSelected?: boolean;
   isDisabled?: boolean;
   size?: keyof typeof SIZES;
+  /** En los móviles más estrechos se queda en el icono. */
+  isCompact?: boolean;
   className?: string;
 }) {
   return (
@@ -51,7 +54,9 @@ export function Button({
       {ButtonIcon && (
         <ButtonIcon className="h-4.5 w-4.5 shrink-0" aria-hidden="true" />
       )}
-      <span className="translate-y-px">{children}</span>
+      <span className={`translate-y-px ${isCompact ? 'max-sm:sr-only' : ''}`}>
+        {children}
+      </span>
     </button>
   );
 }
@@ -111,7 +116,7 @@ export function TextButton({
       type="button"
       aria-pressed={isSelected}
       onClick={withSound(onClick)}
-      className={`h-11 shrink-0 cursor-pointer font-bold tracking-wider whitespace-nowrap uppercase transition-colors ${
+      className={`h-11 shrink-0 cursor-pointer font-bold tracking-wider max-sm:tracking-normal whitespace-nowrap uppercase transition-colors ${
         isSelected ? 'text-yellow-300' : 'text-amber-100/70'
       }`}
     >

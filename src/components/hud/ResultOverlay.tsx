@@ -5,6 +5,8 @@ import { findPendingLevel } from '../../core/progress';
 import { useCurrentLevel, useGameStore } from '../../store/gameStore';
 import type { WinSummary } from '../../store/slices/runSlice';
 import { formatRecordTime } from '../../utils/format';
+import { vibrate } from '../../utils/vibration';
+import { ShareButton } from '../ui/ShareButton';
 import { Button } from '../ui/Button';
 import { PapyrusEquation } from '../ui/PapyrusEquation';
 import { LevelsIcon, NextIcon, RetryIcon } from '../ui/icons';
@@ -30,8 +32,7 @@ function Defeat() {
   const resetRun = useGameStore((s) => s.resetRun);
 
   useEffect(() => {
-    // Safari no lo tiene, y sin un gesto reciente se ignora
-    if ('vibrate' in navigator) navigator.vibrate([80, 40, 120]);
+    vibrate([80, 40, 120]);
   }, []);
 
   return (
@@ -68,6 +69,11 @@ function Victory({ win }: { win: WinSummary }) {
   const isAllDone = useGameStore(
     (s) => findPendingLevel(s.progress, LEVELS) === undefined
   );
+  // La ecuación solo se dice si se ha completado en este tiro
+  const shared =
+    win.stars === 3
+      ? text.share.discovery(getStageText(text, level).equation)
+      : text.share.win(getStageText(text, level).name);
   const showEnding =
     win.isGameCompleted || (isAllDone && level.number === LEVELS.length);
 
@@ -94,6 +100,7 @@ function Victory({ win }: { win: WinSummary }) {
         {text.result.retry}
       </Button>
       <LevelsButton />
+      <ShareButton size="lg" isCompact message={shared} />
       <Button
         icon={NextIcon}
         size="lg"

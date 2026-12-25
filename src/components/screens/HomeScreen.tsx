@@ -5,7 +5,8 @@ import { useGameStore } from '../../store/gameStore';
 import { formatRecordTime } from '../../utils/format';
 import { getTotalScore } from '../../core/progress';
 import { Button } from '../ui/Button';
-import { HelpIcon, LevelsIcon, StartIcon } from '../ui/icons';
+import { HelpIcon, LevelsIcon, SettingsIcon, StartIcon } from '../ui/icons';
+import { ShareButton } from '../ui/ShareButton';
 import { WorldBackdrop } from '../ui/WorldBackdrop';
 
 export function HomeScreen() {
@@ -14,6 +15,7 @@ export function HomeScreen() {
   const setScreen = useGameStore((s) => s.setScreen);
   const setLevelSelectorOpen = useGameStore((s) => s.setLevelSelectorOpen);
 
+  const setSettingsOpen = useGameStore((s) => s.setSettingsOpen);
   const openHelp = useGameStore((s) => s.openHelp);
 
   const [worldId, setWorldId] = useState<WorldId>('sine-temple');
@@ -88,6 +90,12 @@ export function HomeScreen() {
           <Button icon={HelpIcon} size="lg" onClick={openHelp}>
             {text.common.help}
           </Button>
+        </div>
+        <div className="mt-3 flex gap-3">
+          <Button icon={SettingsIcon} onClick={() => setSettingsOpen(true)}>
+            {text.common.settings}
+          </Button>
+          <ShareButton message={text.share.game} />
         </div>
       </main>
     </div>

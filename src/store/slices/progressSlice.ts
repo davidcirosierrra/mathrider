@@ -1,4 +1,6 @@
+import type { StateCreator } from 'zustand';
 import { parseProgress, type Progress } from '../../core/progress';
+import type { GameState } from '../gameStore';
 import { readStored, writeStored } from '../storage';
 
 /**
@@ -9,12 +11,23 @@ const STORAGE_KEY = 'mathrider_progress_v3';
 
 export interface ProgressSlice {
   progress: Progress;
+  /** Olvida fases y récords. No se puede deshacer. */
+  clearProgress: () => void;
 }
 
 export function saveProgress(progress: Progress): void {
   writeStored(STORAGE_KEY, progress);
 }
 
-export const createProgressSlice = (): ProgressSlice => ({
+export const createProgressSlice: StateCreator<
+  GameState,
+  [],
+  [],
+  ProgressSlice
+> = (set) => ({
   progress: parseProgress(readStored(STORAGE_KEY)),
+  clearProgress: () => {
+    set({ progress: {} });
+    saveProgress({});
+  },
 });

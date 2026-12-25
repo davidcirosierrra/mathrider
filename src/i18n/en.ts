@@ -166,6 +166,40 @@ export const en: Messages = {
     },
   },
 
+  settings: {
+    language: 'Language',
+    sound: 'Sound',
+    vibration: 'Vibration',
+    on: 'On',
+    off: 'Off',
+    progress: 'Progress',
+    clear: 'Delete',
+    clearQuestion: 'Delete levels and records?',
+    clearConfirm: 'Yes, delete',
+    cancel: 'No',
+    cleared: 'Progress deleted',
+  },
+
+  about: {
+    title: 'About',
+    version: (version) => `Version ${version}`,
+    author: 'A game by David Ciro Sierra',
+    libraries: 'Made with React, Three.js, Rapier and mathjs',
+    fonts: 'Typefaces: Anton, Courier Prime and STIX Two Text',
+    icons: 'Icons by Lucide',
+    privacy:
+      'It collects no data: your progress and settings are only saved on this device.',
+  },
+
+  share: {
+    game: 'Build bridges with equations and guide Moebius to the goal.',
+    win: (stage) => `I cleared “${stage}” in MathRider.`,
+    discovery: (equation) =>
+      `I discovered this equation in MathRider: ${equation}.`,
+    copied: 'Link copied',
+    failed: 'Could not copy',
+  },
+
   worlds: {
     'sine-temple': 'The Sine Temple',
     'fractal-jungle': 'The Fractal Jungle',

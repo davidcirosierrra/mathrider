@@ -180,6 +180,40 @@ export const eu: Messages = {
     },
   },
 
+  settings: {
+    language: 'Hizkuntza',
+    sound: 'Soinua',
+    vibration: 'Bibrazioa',
+    on: 'Bai',
+    off: 'Ez',
+    progress: 'Aurrerapena',
+    clear: 'Ezabatu',
+    clearQuestion: 'Faseak eta errekorrak ezabatu?',
+    clearConfirm: 'Bai, ezabatu',
+    cancel: 'Ez',
+    cleared: 'Aurrerapena ezabatuta',
+  },
+
+  about: {
+    title: 'Honi buruz',
+    version: (version) => `${version} bertsioa`,
+    author: 'David Ciro Sierraren jokoa',
+    libraries: 'React, Three.js, Rapier eta mathjs-ekin egina',
+    fonts: 'Letra-tipoak: Anton, Courier Prime eta STIX Two Text',
+    icons: 'Ikonoak: Lucide',
+    privacy:
+      'Ez du daturik biltzen: zure aurrerapena eta ezarpenak gailu honetan bakarrik gordetzen dira.',
+  },
+
+  share: {
+    game: 'Eraiki zubiak ekuazioekin eta gidatu Moebius helmugaraino.',
+    win: (stage) => `«${stage}» gainditu dut MathRider-en.`,
+    discovery: (equation) =>
+      `Ekuazio hau aurkitu dut MathRider-en: ${equation}.`,
+    copied: 'Esteka kopiatuta',
+    failed: 'Ezin izan da kopiatu',
+  },
+
   worlds: {
     'sine-temple': 'Sinuaren tenplua',
     'fractal-jungle': 'Oihan fraktala',
