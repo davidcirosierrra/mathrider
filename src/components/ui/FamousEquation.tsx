@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import {
   equationToText,
   parseEquation,
@@ -35,6 +36,7 @@ export function FamousEquation({
   equation,
   found,
   isLanding = false,
+  partClassName = isLanding ? 'piece-landed' : undefined,
   className = '',
 }: {
   equation: Equation;
@@ -42,6 +44,8 @@ export function FamousEquation({
   found?: boolean[];
   /** Marcador de la partida: cada trozo llega volando desde la escena. */
   isLanding?: boolean;
+  /** Clase de cada trozo que se tiene; su orden va en `--part`. */
+  partClassName?: string;
   className?: string;
 }) {
   const { parts } = equation;
@@ -63,7 +67,10 @@ export function FamousEquation({
       {parts.map((part, i) => (
         <span key={i} data-landing={isLanding ? i : undefined}>
           {!found || found[i] ? (
-            <span className={isLanding ? 'piece-landed' : undefined}>
+            <span
+              className={partClassName}
+              style={{ '--part': i } as CSSProperties}
+            >
               <Part source={part} />
             </span>
           ) : (

@@ -1,4 +1,5 @@
 import {
+  Fragment,
   useEffect,
   useRef,
   useState,
@@ -30,6 +31,8 @@ import { PiecewiseFormula } from '../ui/PiecewiseFormula';
 import { WorldBackdrop } from '../ui/WorldBackdrop';
 
 const CURVE_MS = 2600;
+/** Parte de la fase que tiene que verse para que encaje su ecuación. */
+const REVEAL_RATIO = 0.7;
 
 /** Mundo de la fase que pasa por el centro de la pantalla. */
 function findWorldInView(container: HTMLElement): WorldId | undefined {
@@ -104,10 +107,15 @@ export function EndingScreen() {
           </div>
         </header>
 
-        {LEVELS.map((level) => {
+        {LEVELS.map((level, i) => {
           const record = progress[level.id];
+          if (!record) return null;
+          const isNewWorld = LEVELS[i - 1]?.worldId !== level.worldId;
           return (
-            record && <Stage key={level.id} level={level} record={record} />
+            <Fragment key={level.id}>
+              {isNewWorld && <Chapter worldId={level.worldId} />}
+              <Stage level={level} record={record} />
+            </Fragment>
           );
         })}
 
@@ -116,6 +124,10 @@ export function EndingScreen() {
             Fin
           </h2>
           <dl className="flex gap-10 text-sm font-bold uppercase">
+            <Total label="Ecuaciones">
+              {records.filter((record) => record.stars === 3).length}/
+              {LEVELS.length}
+            </Total>
             <Total label="Puntos">{getTotalScore(progress)}</Total>
             <Total label="Estrellas">
               {stars}/{LEVELS.length * 3}
@@ -137,35 +149,47 @@ export function EndingScreen() {
   );
 }
 
+/** Nombre del templo, a modo de capítulo: solo al entrar en él. */
+function Chapter({ worldId }: { worldId: WorldId }) {
+  return (
+    <p
+      data-world={worldId}
+      className="flex h-[45dvh] items-center justify-center text-xl font-bold tracking-[0.2em] text-amber-100 uppercase short:text-base"
+    >
+      {WORLDS[worldId].name}
+    </p>
+  );
+}
+
 function Stage({ level, record }: { level: LevelDef; record: LevelRecord }) {
+  const ref = useRef<HTMLElement>(null);
+  const [isRevealed, setRevealed] = useState(false);
+
+  useEffect(() => {
+    if (!ref.current) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        setRevealed(true);
+        observer.disconnect();
+      },
+      { threshold: REVEAL_RATIO }
+    );
+    observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <section
+      ref={ref}
       data-world={level.worldId}
-      className="mx-auto mb-24 flex max-w-4xl flex-col items-center gap-3 short:mb-14"
+      data-focus
+      className={`stage mx-auto flex min-h-dvh max-w-5xl flex-col items-center justify-center gap-10 py-6 short:gap-5 short:py-3 ${
+        isRevealed ? 'is-revealed' : ''
+      }`}
     >
-      <p className="text-xs font-bold tracking-wider text-amber-300 uppercase">
-        {WORLDS[level.worldId].name}
-      </p>
-      <h2 className="flex items-center gap-3 text-2xl font-bold text-amber-50 short:text-xl">
-        {level.number}. {level.name}
-        <Stars earned={record.stars} starClass="h-4 w-4" />
-      </h2>
       <Discovery equation={level.equation} isComplete={record.stars === 3} />
-      {record.bridge.length > 0 && (
-        <div className="flex w-full items-center justify-center gap-10 short:gap-6">
-          <div className="w-80 shrink-0 short:w-64">
-            <BridgeDrawing
-              level={level}
-              bridge={record.bridge}
-              launch={record.launch}
-            />
-          </div>
-          <div className="flex flex-col gap-2 text-lg font-bold short:gap-1 short:text-base">
-            <PiecewiseFormula bridge={record.bridge} />
-            {record.launch && <PhysicsVectors launch={record.launch} />}
-          </div>
-        </div>
-      )}
+      <Solution level={level} record={record} />
     </section>
   );
 }
@@ -178,21 +202,65 @@ function Discovery({
   equation: Equation;
   isComplete: boolean;
 }) {
+  if (!isComplete) {
+    return (
+      <div className="flex flex-col items-center gap-4 text-center opacity-60 short:gap-3">
+        <h2 className="text-base font-bold tracking-wider text-amber-100 uppercase short:text-sm">
+          Ecuación sin completar
+        </h2>
+        <FamousEquation
+          equation={equation}
+          found={equation.parts.map(() => false)}
+          className="text-5xl short:text-4xl"
+        />
+      </div>
+    );
+  }
   return (
-    <div className="my-3 flex flex-col items-center gap-2 text-center short:my-1.5 short:gap-1">
-      <p className="text-xs font-bold tracking-wider text-amber-300 uppercase">
-        {isComplete ? equation.name : 'Ecuación sin completar'}
+    <div className="isolate flex flex-col items-center text-center">
+      <h2 className="text-lg font-bold tracking-wider text-amber-300 uppercase short:text-base">
+        {equation.name}
+      </h2>
+      <div className="discovery">
+        <span className="discovery-halo" aria-hidden="true" />
+        <FamousEquation
+          equation={equation}
+          partClassName="discovery-part"
+          className="discovery-text"
+        />
+      </div>
+      <p className="stage-after mt-2 max-w-2xl text-lg text-balance text-amber-50 short:mt-0 short:max-w-xl short:text-base">
+        {equation.use}
       </p>
-      <FamousEquation
-        equation={equation}
-        found={isComplete ? undefined : equation.parts.map(() => false)}
-        className="text-5xl short:text-4xl"
-      />
-      {isComplete && (
-        <p className="mt-1 max-w-lg text-base text-balance text-amber-50 short:text-sm">
-          {equation.use}
+    </div>
+  );
+}
+
+/** Con qué puente y qué tiro se superó la fase. */
+function Solution({ level, record }: { level: LevelDef; record: LevelRecord }) {
+  return (
+    <div className="stage-after">
+      <div className="solution flex flex-col items-center gap-2 short:gap-1">
+        <p className="flex items-center gap-2 text-sm font-bold text-amber-50 short:text-xs">
+          {level.number}. {level.name}
+          <Stars earned={record.stars} starClass="h-3 w-3" />
         </p>
-      )}
+        {record.bridge.length > 0 && (
+          <div className="flex items-center justify-center gap-6">
+            <div className="w-44 shrink-0 short:w-36">
+              <BridgeDrawing
+                level={level}
+                bridge={record.bridge}
+                launch={record.launch}
+              />
+            </div>
+            <div className="flex flex-col gap-1 text-sm short:text-[13px] short:leading-snug">
+              <PiecewiseFormula bridge={record.bridge} />
+              {record.launch && <PhysicsVectors launch={record.launch} />}
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
