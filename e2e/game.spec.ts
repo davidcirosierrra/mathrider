@@ -328,8 +328,12 @@ test('los ajustes cambian el idioma y se recuerdan', async ({ page }) => {
       .getByRole('group', { name: 'Soinua' })
       .getByRole('button', { name: 'Ez' })
   ).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Itxi' }).click();
   await page.getByRole('button', { name: 'Honi buruz' }).click();
-  await expect(page.getByText(/bertsioa$/)).toBeVisible();
+  const about = page.getByRole('dialog', { name: 'Honi buruz' });
+  await expect(about.getByText(/bertsioa$/)).toBeVisible();
+  // Solo se puede cerrar
+  await expect(about.getByRole('button')).toHaveCount(1);
 });
 
 test('borrar el progreso pide confirmación', async ({ page }) => {

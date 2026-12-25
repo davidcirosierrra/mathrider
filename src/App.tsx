@@ -12,6 +12,7 @@ import { GameMenu } from './components/hud/GameMenu';
 import { PiecewiseBackdropFormula } from './components/hud/PiecewiseBackdropFormula';
 import { ResultOverlay } from './components/hud/ResultOverlay';
 import { TopBar } from './components/hud/TopBar';
+import { AboutScreen } from './components/screens/AboutScreen';
 import { EndingScreen } from './components/screens/EndingScreen';
 import { ErrorBoundary, ErrorScreen } from './components/screens/ErrorScreen';
 import { HelpScreen } from './components/screens/HelpScreen';
@@ -51,6 +52,7 @@ export function App() {
       status === 'crashed' || status === 'won' || status === 'failed'
   );
   const isMenuOpen = useGameStore((s) => s.isMenuOpen);
+  const isAboutOpen = useGameStore((s) => s.isAboutOpen);
   const isSettingsOpen = useGameStore((s) => s.isSettingsOpen);
   const isHelpOpen = useGameStore((s) => s.isHelpOpen);
   const isShort = useShortScreen();
@@ -99,6 +101,7 @@ export function App() {
         </main>
       )}
       {isMapOpen && <LevelMap />}
+      {isAboutOpen && <AboutScreen />}
       {isSettingsOpen && <SettingsScreen />}
       {isHelpOpen && <HelpScreen />}
     </>

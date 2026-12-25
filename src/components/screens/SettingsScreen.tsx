@@ -4,66 +4,34 @@ import { useFullscreen } from '../../hooks/useFullscreen';
 import { MESSAGES, useText } from '../../i18n';
 import { LANGUAGES } from '../../i18n/languages';
 import { createBackup, readBackup } from '../../core/backup';
-import { useCurrentLevel, useGameStore } from '../../store/gameStore';
+import { useGameStore } from '../../store/gameStore';
 import { downloadText } from '../../utils/download';
 import { canVibrate } from '../../utils/vibration';
-import { Button, IconButton, TextButton } from '../ui/Button';
-import { AboutIcon, CloseIcon, HelpIcon, SettingsIcon } from '../ui/icons';
+import { Button, TextButton } from '../ui/Button';
+import { HelpIcon } from '../ui/icons';
+import { Panel } from '../ui/Panel';
 import { ShareButton } from '../ui/ShareButton';
-import { WorldBackdrop } from '../ui/WorldBackdrop';
 
-const ORGANIZATION_URL = 'https://github.com/notime-labs';
-
-/** Ajustes y, en la misma pantalla, «Acerca de». */
 export function SettingsScreen() {
   const text = useText();
-  const { worldId } = useCurrentLevel();
   const setSettingsOpen = useGameStore((s) => s.setSettingsOpen);
   const openHelp = useGameStore((s) => s.openHelp);
-  const [isAbout, setIsAbout] = useState(false);
-  const title = isAbout ? text.about.title : text.common.settings;
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={title}
-      className="home-enter fixed inset-0 z-50 flex flex-col overflow-hidden bg-[#120c08] text-[#f5e6c8]"
+    <Panel
+      title={text.common.settings}
+      onClose={() => setSettingsOpen(false)}
+      actions={
+        <>
+          <Button icon={HelpIcon} onClick={openHelp}>
+            {text.common.help}
+          </Button>
+          <ShareButton message={text.share.game} />
+        </>
+      }
     >
-      <WorldBackdrop worldId={worldId} fadeMs={600} />
-
-      <header className="relative flex shrink-0 items-center justify-between pt-3 pr-[calc(16px+var(--safe-right))] pl-[calc(24px+var(--safe-left))] short:pt-1.5">
-        <h2 className="indy-title text-4xl leading-normal font-black uppercase italic short:text-2xl short:leading-normal">
-          {title}
-        </h2>
-        <IconButton
-          label={text.common.close}
-          isFloating
-          onClick={() => setSettingsOpen(false)}
-        >
-          <CloseIcon />
-        </IconButton>
-      </header>
-
-      <div className="over-image relative flex min-h-0 flex-1 flex-col overflow-y-auto pr-[calc(24px+var(--safe-right))] pl-[calc(24px+var(--safe-left))]">
-        <div className="m-auto w-full max-w-2xl py-2 short:py-0">
-          {isAbout ? <About /> : <Options />}
-        </div>
-      </div>
-
-      <footer className="relative flex shrink-0 flex-wrap justify-center gap-2.5 pt-1 pb-6 short:pb-2.5">
-        <Button
-          icon={isAbout ? SettingsIcon : AboutIcon}
-          onClick={() => setIsAbout(!isAbout)}
-        >
-          {isAbout ? text.common.settings : text.about.title}
-        </Button>
-        <Button icon={HelpIcon} onClick={openHelp}>
-          {text.common.help}
-        </Button>
-        <ShareButton message={text.share.game} />
-      </footer>
-    </div>
+      <Options />
+    </Panel>
   );
 }
 
@@ -220,36 +188,5 @@ function Switch({
         </TextButton>
       </span>
     </Row>
-  );
-}
-
-function About() {
-  const text = useText();
-  return (
-    <div className="flex flex-col items-center gap-2 text-center text-base text-amber-50 short:gap-1 short:text-sm">
-      <p className="indy-title text-5xl font-black uppercase italic short:text-4xl">
-        MathRider
-      </p>
-      <p className="font-bold text-amber-300">
-        {text.about.version(__APP_VERSION__)}
-      </p>
-      <p className="mb-3 text-lg font-bold short:mb-1.5 short:text-base">
-        {text.about.author}{' '}
-        <a
-          href={ORGANIZATION_URL}
-          target="_blank"
-          rel="noreferrer"
-          className="text-yellow-300 underline underline-offset-4"
-        >
-          notime-labs
-        </a>
-      </p>
-      <p>{text.about.libraries}</p>
-      <p>{text.about.fonts}</p>
-      <p>{text.about.icons}</p>
-      <p className="mt-3 max-w-xl text-balance text-amber-200 short:mt-1.5">
-        {text.about.privacy}
-      </p>
-    </div>
   );
 }
