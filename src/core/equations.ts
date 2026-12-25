@@ -29,3 +29,15 @@ export function parseEquation(source: string): EquationRun[] {
 export function equationToText({ parts }: FamousEquation): string {
   return parts.join(' ').replace(/[{}]/g, '');
 }
+
+/** Texto para lectores de pantalla: la ecuación solo se dice entera. */
+export function describeEquation(
+  equation: FamousEquation,
+  found?: boolean[]
+): string {
+  const { parts } = equation;
+  const count = parts.filter((_, i) => !found || found[i]).length;
+  return count === parts.length
+    ? equationToText(equation)
+    : `Ecuación: ${count} de ${parts.length} trozos`;
+}

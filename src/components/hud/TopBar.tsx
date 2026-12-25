@@ -4,7 +4,7 @@ import { useCurrentLevel, useGameStore } from '../../store/gameStore';
 import { formatRecordTime } from '../../utils/format';
 import { getTotalScore } from '../../core/progress';
 import { Button, IconButton } from '../ui/Button';
-import { FamousEquation } from '../ui/FamousEquation';
+import { PapyrusEquation } from '../ui/PapyrusEquation';
 import { RunTime } from './RunTime';
 import { HomeIcon, LevelsIcon } from '../ui/icons';
 
@@ -38,8 +38,8 @@ export function TopBar() {
 
       {/* Center: Classic Arcade Numeric Counters */}
       <div className="flex shrink-0 items-center gap-3 md:gap-5">
-        <FamousEquation
-          equation={level.equation}
+        <PapyrusEquation
+          level={level}
           found={collectedRelics}
           isLanding
           className="text-base normal-case md:text-lg"

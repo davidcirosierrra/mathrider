@@ -1,23 +1,31 @@
 import { parseEquation } from './equations';
 import type { LevelDef } from './levels';
 import { MOBIUS_RADIUS } from './launchPad';
-import { RELIC_RADIUS } from './world';
 
-/** Medidas en px del lienzo en el que se pinta cada trozo. */
-export const EQUATION_CANVAS = {
+/** Medidas en px del lienzo en el que se pinta cada fragmento de papiro. */
+export const PAPYRUS_CANVAS = {
   font: 96,
-  pad: 26,
   height: 200,
-  baseline: 128,
-  outline: 16,
+  baseline: 130,
+  /** Borde de arriba y de abajo de la hoja. */
+  top: 22,
+  bottom: 178,
+  /** Lo que entra o sale un diente del corte. */
+  tear: 13,
+  /** Hueco alrededor de la hoja para el contorno y el canto. */
+  bleed: 14,
+  /** De la tinta al borde de la hoja. */
+  margin: 28,
 };
+/** Un trozo de una sola letra no puede quedar en una tira. */
+const MIN_INK = 104;
 const SCRIPT_SCALE = 0.62;
 const SUP_RISE = 42;
 const SUB_DROP = 24;
 
-/** Alto del lienzo en la escena y lo más ancho que puede salir un trozo. */
-const TEXT_HEIGHT = 1.15;
-const MAX_TEXT_WIDTH = 2.6;
+/** Alto del lienzo en la escena y lo más ancho que puede salir un fragmento. */
+const CANVAS_HEIGHT = 1.05;
+const MAX_WIDTH = 2.75;
 
 export interface Glyphs {
   text: string;
@@ -31,7 +39,8 @@ export function layoutEquation(
   source: string,
   measure: (text: string, scale: number) => number
 ): { glyphs: Glyphs[]; width: number } {
-  const { pad, baseline } = EQUATION_CANVAS;
+  const { bleed, tear, margin, baseline } = PAPYRUS_CANVAS;
+  const pad = bleed + tear + margin;
   const glyphs: Glyphs[] = [];
   const add = (text: string, x: number, y: number, scale: number) => {
     glyphs.push({ text, x, y, scale });
@@ -46,14 +55,18 @@ export function layoutEquation(
       : end;
     x = Math.max(end, subEnd, supEnd);
   }
-  return { glyphs, width: Math.ceil(x + pad) };
+  const spare = Math.max(0, MIN_INK - (x - pad));
+  return {
+    glyphs: glyphs.map((glyph) => ({ ...glyph, x: glyph.x + spare / 2 })),
+    width: Math.ceil(x + spare + pad),
+  };
 }
 
 /** Unidades de la escena por px del lienzo, antes de la escala de la fase. */
 export function getPieceUnit(canvasWidth: number): number {
   return Math.min(
-    TEXT_HEIGHT / EQUATION_CANVAS.height,
-    MAX_TEXT_WIDTH / canvasWidth
+    CANVAS_HEIGHT / PAPYRUS_CANVAS.height,
+    MAX_WIDTH / canvasWidth
   );
 }
 
@@ -92,7 +105,7 @@ function getPhoneDistance({ domain, goalY }: LevelDef): number {
 }
 
 /**
- * Las letras crecen en las fases largas para leerse igual. Depende de la fase y
+ * Los fragmentos crecen en las fases largas para leerse igual. Depende de la fase y
  * no de la cámara: la zona de recogida crece con ellas y no puede cambiar de
  * una pantalla a otra.
  */
@@ -100,31 +113,25 @@ export function getRelicScale(level: LevelDef): number {
   return getPhoneDistance(level) / 11;
 }
 
-/**
- * Zona de recogida de un trozo: una cápsula tumbada que cubre todas las letras.
- * `halfLength` va del centro de la cápsula al de cada extremo.
- */
+/** Zona de recogida: la hoja entera, que es lo que se ve. */
 export function getRelicZone(
   level: LevelDef,
   index: number
-): { halfLength: number; radius: number } {
-  const { font, pad, outline } = EQUATION_CANVAS;
+): { halfWidth: number; halfHeight: number } {
+  const { font, bleed, top, bottom } = PAPYRUS_CANVAS;
   const { width } = layoutEquation(
     level.equation.parts[index]!,
     (text, scale) =>
       [...text].reduce((sum, char) => sum + getAdvance(char), 0) * font * scale
   );
-  const halfText =
-    (width / 2 - pad + outline / 2) *
-    getPieceUnit(width) *
-    getRelicScale(level);
+  const unit = getPieceUnit(width) * getRelicScale(level);
   return {
-    halfLength: Math.max(0, halfText - RELIC_RADIUS),
-    radius: RELIC_RADIUS,
+    halfWidth: (width / 2 - bleed) * unit,
+    halfHeight: ((bottom - top) / 2) * unit,
   };
 }
 
-/** Si el orbe, en `x`, `y`, toca el trozo. */
+/** Si el orbe, en `x`, `y`, toca el fragmento. */
 export function touchesRelic(
   level: LevelDef,
   index: number,
@@ -132,7 +139,11 @@ export function touchesRelic(
   y: number
 ): boolean {
   const [relicX, relicY] = level.collectibles[index]!;
-  const { halfLength, radius } = getRelicZone(level, index);
-  const beyond = Math.max(0, Math.abs(x - relicX) - halfLength);
-  return Math.hypot(beyond, y - relicY) < MOBIUS_RADIUS + radius;
+  const { halfWidth, halfHeight } = getRelicZone(level, index);
+  return (
+    Math.hypot(
+      Math.max(0, Math.abs(x - relicX) - halfWidth),
+      Math.max(0, Math.abs(y - relicY) - halfHeight)
+    ) < MOBIUS_RADIUS
+  );
 }

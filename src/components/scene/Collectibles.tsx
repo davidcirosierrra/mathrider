@@ -1,41 +1,66 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, type Ref } from 'react';
 import { Billboard, Sparkles } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
-import { CapsuleCollider, RigidBody } from '@react-three/rapier';
+import { CuboidCollider, RigidBody } from '@react-three/rapier';
 import * as THREE from 'three';
 import { getPieceUnit, getRelicScale, getRelicZone } from '../../core/relics';
+import { useEditFeedback } from '../../store/editFeedback';
 import { useCurrentLevel, useGameStore } from '../../store/gameStore';
 import { playRelicSound } from '../../utils/sound';
-import { useEquationTexture, type EquationTexture } from './equationTexture';
+import { usePapyrusTexture, type PapyrusTexture } from './papyrusTexture';
 import { createGlowTexture } from './textures';
 
-/** Lo que tardan las letras en llegar al marcador; `.piece-landed` lo espera. */
+/** Lo que tardan las hoja en llegar al marcador; `.papyrus-piece` lo espera. */
 const FLIGHT_SECONDS = 0.55;
 const FLASH_SECONDS = 0.4;
-const HALO_OPACITY = 0.8;
+const HALO_OPACITY = 0.5;
 
 /**
- * Letras y halo van sin profundidad: si no se leen, no son un premio. El halo
+ * Hoja y halo van sin profundidad: si no se leen, no son un premio. El halo
  * no suma luz: el fondo está fuera del lienzo y al sumar saldría apagado.
  */
 const HALO_ORDER = 14;
-const TEXT_ORDER = 15;
+const SHEET_ORDER = 15;
+/** Mientras se edita o se apunta, la hoja deja ver el puente y las trampas. */
+const AIMING_OPACITY = 0.4;
+const FADE_SPEED = 9;
+/** Cuánto se comba la hoja, respecto a su alto. */
+const BEND = 0.3;
 
 interface PieceProps {
-  texture: EquationTexture;
+  texture: PapyrusTexture;
   halo: THREE.Texture;
-  /** Ancho y alto de las letras en la escena. */
+  /** Ancho y alto de la hoja en la escena. */
   size: [number, number];
 }
 
 const getHaloSize = ([width, height]: [number, number]) =>
   [width * 1.15 + height * 0.9, height * 2.1] as const;
 
-function Letters({ texture, size }: Omit<PieceProps, 'halo'>) {
+/** Hoja combada hacia atrás por los lados; la luz va pintada en la textura. */
+function Sheet({
+  texture,
+  size,
+  materialRef,
+}: Omit<PieceProps, 'halo'> & {
+  materialRef?: Ref<THREE.MeshBasicMaterial>;
+}) {
+  const [width, height] = size;
+  const geometry = useMemo(() => {
+    const sheet = new THREE.PlaneGeometry(width, height, 12, 1);
+    const position = sheet.getAttribute('position');
+    for (let i = 0; i < position.count; i += 1) {
+      const across = (2 * position.getX(i)) / width;
+      position.setZ(i, BEND * height * (1 - across ** 2));
+    }
+    return sheet;
+  }, [width, height]);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+
   return (
-    <mesh renderOrder={TEXT_ORDER}>
-      <planeGeometry args={size} />
+    <mesh geometry={geometry} renderOrder={SHEET_ORDER}>
       <meshBasicMaterial
+        ref={materialRef}
         map={texture.map}
         transparent
         depthTest={false}
@@ -46,7 +71,7 @@ function Letters({ texture, size }: Omit<PieceProps, 'halo'>) {
   );
 }
 
-/** Trozo por coger: letras y halo flotan juntos, siempre de frente. */
+/** Fragmento por coger: flota y se mece, sin dejar de leerse de frente. */
 function FloatingPiece({
   texture,
   halo,
@@ -54,16 +79,34 @@ function FloatingPiece({
   phase,
 }: PieceProps & { phase: number }) {
   const groupRef = useRef<THREE.Group>(null);
+  const sheetRef = useRef<THREE.Group>(null);
   const haloRef = useRef<THREE.Mesh>(null);
+  const sheetMaterialRef = useRef<THREE.MeshBasicMaterial>(null);
   const haloMaterialRef = useRef<THREE.MeshBasicMaterial>(null);
 
-  useFrame(({ clock }) => {
+  useFrame(({ clock }, delta) => {
     const t = clock.elapsedTime + phase;
     const breath = Math.sin(t * 1.8);
     if (groupRef.current) groupRef.current.position.y = Math.sin(t * 2) * 0.08;
+    sheetRef.current?.rotation.set(
+      Math.sin(t * 0.9) * 0.1,
+      Math.sin(t * 1.1) * 0.32,
+      Math.sin(t * 0.7) * 0.05
+    );
     haloRef.current?.scale.setScalar(1 + breath * 0.05);
-    if (haloMaterialRef.current)
-      haloMaterialRef.current.opacity = HALO_OPACITY * (1 + breath * 0.2);
+    const sheet = sheetMaterialRef.current;
+    if (!sheet || !haloMaterialRef.current) return;
+    const isAiming =
+      useEditFeedback.getState().isTouching ||
+      useGameStore.getState().slingshotPull !== null;
+    sheet.opacity = THREE.MathUtils.damp(
+      sheet.opacity,
+      isAiming ? AIMING_OPACITY : 1,
+      FADE_SPEED,
+      delta
+    );
+    haloMaterialRef.current.opacity =
+      HALO_OPACITY * (1 + breath * 0.2) * sheet.opacity;
   });
 
   const [width, height] = size;
@@ -82,7 +125,9 @@ function FloatingPiece({
             depthWrite={false}
           />
         </mesh>
-        <Letters texture={texture} size={size} />
+        <group ref={sheetRef}>
+          <Sheet texture={texture} size={size} materialRef={sheetMaterialRef} />
+        </group>
         <Sparkles
           count={Math.round(6 + width * 3)}
           scale={[width * 1.1, height * 1.1, 0.4]}
@@ -108,7 +153,7 @@ function findSlot(index: number, canvas: HTMLElement): THREE.Vector2 | null {
   );
 }
 
-/** Trozo cogido: destello donde estaba y las letras vuelan al marcador. */
+/** Trozo cogido: destello donde estaba y la hoja vuela al marcador. */
 function CollectedPiece({
   texture,
   halo,
@@ -164,14 +209,14 @@ function CollectedPiece({
       </Billboard>
       <group ref={flightRef} position={[...origin, 0]}>
         <Billboard>
-          <Letters texture={texture} size={size} />
+          <Sheet texture={texture} size={size} />
         </Billboard>
       </group>
     </>
   );
 }
 
-function EquationPiece({
+function PapyrusFragment({
   index,
   halo,
 }: {
@@ -180,9 +225,14 @@ function EquationPiece({
 }) {
   const level = useCurrentLevel();
   const isCollected = useGameStore((s) => Boolean(s.collectedRelics[index]));
-  const texture = useEquationTexture(level.equation.parts[index]!);
+  const texture = usePapyrusTexture({
+    source: level.equation.parts[index]!,
+    levelNumber: level.number,
+    index,
+    count: level.equation.parts.length,
+  });
   const [x, y] = level.collectibles[index]!;
-  const { halfLength, radius } = getRelicZone(level, index);
+  const { halfWidth, halfHeight } = getRelicZone(level, index);
 
   const onCollect = () => {
     const { status, collectedRelics, collectRelic } = useGameStore.getState();
@@ -209,11 +259,7 @@ function EquationPiece({
       sensor
       onIntersectionEnter={onCollect}
     >
-      <CapsuleCollider
-        args={[halfLength, radius]}
-        rotation={[0, 0, Math.PI / 2]}
-        sensor
-      />
+      <CuboidCollider args={[halfWidth, halfHeight, 0.5]} sensor />
       {piece && <FloatingPiece {...piece} phase={x} />}
     </RigidBody>
   );
@@ -233,7 +279,7 @@ export function Collectibles() {
   return (
     <group>
       {level.collectibles.map((_, idx) => (
-        <EquationPiece
+        <PapyrusFragment
           key={`${level.id}-relic-${idx}`}
           index={idx}
           halo={glow.halo}

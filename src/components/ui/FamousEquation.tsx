@@ -1,11 +1,12 @@
 import type { CSSProperties } from 'react';
 import {
-  equationToText,
+  describeEquation,
   parseEquation,
   type FamousEquation as Equation,
 } from '../../core/equations';
 
-function Part({ source }: { source: string }) {
+/** Un trozo, con sus exponentes y subíndices. */
+export function EquationPart({ source }: { source: string }) {
   return (
     <span className="whitespace-pre">
       {parseEquation(source).map(({ text, sub, sup }, i) => (
@@ -35,43 +36,35 @@ function Part({ source }: { source: string }) {
 export function FamousEquation({
   equation,
   found,
-  isLanding = false,
-  partClassName = isLanding ? 'piece-landed' : undefined,
+  partClassName,
   className = '',
 }: {
   equation: Equation;
   /** Qué trozos se tienen; sin él, está completa. */
   found?: boolean[];
-  /** Marcador de la partida: cada trozo llega volando desde la escena. */
-  isLanding?: boolean;
   /** Clase de cada trozo que se tiene; su orden va en `--part`. */
   partClassName?: string;
   className?: string;
 }) {
   const { parts } = equation;
-  const count = found ? found.filter(Boolean).length : parts.length;
-  const isComplete = count === parts.length;
+  const isComplete = !found || parts.every((_, i) => found[i]);
   return (
     <span
       role="img"
-      aria-label={
-        isComplete
-          ? equationToText(equation)
-          : `Ecuación: ${count} de ${parts.length} trozos`
-      }
+      aria-label={describeEquation(equation, found)}
       className={`inline-flex items-baseline gap-[0.3em] font-bold whitespace-nowrap italic ${
         isComplete ? 'text-yellow-300' : 'text-amber-100'
       } ${className}`}
       style={{ fontFamily: 'var(--font-math)' }}
     >
       {parts.map((part, i) => (
-        <span key={i} data-landing={isLanding ? i : undefined}>
+        <span key={i}>
           {!found || found[i] ? (
             <span
               className={partClassName}
               style={{ '--part': i } as CSSProperties}
             >
-              <Part source={part} />
+              <EquationPart source={part} />
             </span>
           ) : (
             <span className="inline-block h-[0.9em] w-[0.8em] border-[1.5px] border-dashed border-amber-300/80" />

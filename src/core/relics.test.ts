@@ -1,45 +1,39 @@
 import { describe, expect, it } from 'vitest';
-import { MOBIUS_RADIUS } from './launchPad';
+import { getLaunchX, MOBIUS_RADIUS } from './launchPad';
 import { LEVELS } from './levels';
 import { getRelicZone, touchesRelic } from './relics';
-import { RELIC_RADIUS } from './world';
 
 const euler = LEVELS.find(({ id }) => id === 'sine-2')!;
 
 describe('zona de recogida', () => {
   it('se alarga con el texto', () => {
     const [short, medium, long] = [0, 1, 2].map(
-      (i) => getRelicZone(euler, i).halfLength
+      (i) => getRelicZone(euler, i).halfWidth
     );
     expect(short).toBeLessThan(medium!);
     expect(medium).toBeLessThan(long!);
   });
 
-  it('coge la última letra de un trozo largo, pero no de más lejos', () => {
+  it('cubre la hoja entera y nada más', () => {
     const [x, y] = euler.collectibles[2]!;
-    const { halfLength } = getRelicZone(euler, 2);
-    const reach = halfLength + RELIC_RADIUS;
-    expect(touchesRelic(euler, 2, x + reach, y)).toBe(true);
-    expect(touchesRelic(euler, 2, x - reach, y)).toBe(true);
-    expect(touchesRelic(euler, 2, x + reach + MOBIUS_RADIUS + 0.01, y)).toBe(
-      false
-    );
-    // De alto no crece: por encima de las letras se pasa sin cogerlo
-    expect(
-      touchesRelic(euler, 2, x, y + RELIC_RADIUS + MOBIUS_RADIUS + 0.01)
-    ).toBe(false);
+    const { halfWidth, halfHeight } = getRelicZone(euler, 2);
+    const isTouched = (dx: number, dy: number) =>
+      touchesRelic(euler, 2, x + dx, y + dy);
+    expect(isTouched(halfWidth, 0)).toBe(true);
+    expect(isTouched(-halfWidth, halfHeight)).toBe(true);
+    expect(isTouched(halfWidth + MOBIUS_RADIUS + 0.01, 0)).toBe(false);
+    expect(isTouched(0, halfHeight + MOBIUS_RADIUS + 0.01)).toBe(false);
   });
 
-  it.each(LEVELS)('en la fase $number no se pisan dos trozos', (level) => {
-    level.collectibles.slice(1).forEach(([x], i) => {
-      const gap = x - level.collectibles[i]![0];
-      const [left, right] = [
-        getRelicZone(level, i),
-        getRelicZone(level, i + 1),
-      ];
-      expect(gap).toBeGreaterThan(
-        left.halfLength + right.halfLength + 2 * RELIC_RADIUS
-      );
+  it.each(LEVELS)('en la fase $number caben los fragmentos', (level) => {
+    const edges = level.collectibles.map(([x], i) => {
+      const { halfWidth } = getRelicZone(level, i);
+      return [x - halfWidth, x + halfWidth] as const;
     });
+    // El primero no se puede coger sin lanzar
+    expect(edges[0]![0]).toBeGreaterThan(getLaunchX(level) + MOBIUS_RADIUS);
+    edges
+      .slice(1)
+      .forEach(([left], i) => expect(left).toBeGreaterThan(edges[i]![1]));
   });
 });

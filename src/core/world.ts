@@ -45,8 +45,6 @@ export function getGoalFriction(friction: number): number {
   return Math.max(GOAL_FRICTION, friction);
 }
 
-export const RELIC_RADIUS = 0.55;
-
 export const SAW_RADIUS = 0.78;
 export const WALL_WIDTH = 1.2;
 export const WALL_HEIGHT = 3;

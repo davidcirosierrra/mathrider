@@ -5,7 +5,7 @@ import { useCurrentLevel, useGameStore } from '../../store/gameStore';
 import type { WinSummary } from '../../store/slices/runSlice';
 import { formatRecordTime } from '../../utils/format';
 import { Button } from '../ui/Button';
-import { FamousEquation } from '../ui/FamousEquation';
+import { PapyrusEquation } from '../ui/PapyrusEquation';
 import { LevelsIcon, NextIcon, RetryIcon } from '../ui/icons';
 import { Actions, Overlay, OVERLAY_TITLE, Stat, Stats } from '../ui/Overlay';
 import { Stars } from '../ui/Stars';
@@ -153,8 +153,8 @@ function Result({
       {/* La de los premios: con su nombre solo si está entera */}
       <p className="flex items-center gap-4 text-xs font-bold tracking-wider text-amber-300 uppercase">
         {found.every(Boolean) ? level.equation.name : 'Ecuación'}
-        <FamousEquation
-          equation={level.equation}
+        <PapyrusEquation
+          level={level}
           found={found}
           className="text-2xl tracking-normal normal-case short:text-lg"
         />

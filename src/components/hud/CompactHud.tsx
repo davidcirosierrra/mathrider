@@ -1,7 +1,7 @@
 import { evaluateSegments } from '../../core/piecewise';
 import { useCurrentLevel, useGameStore } from '../../store/gameStore';
 import { Button, IconButton } from '../ui/Button';
-import { FamousEquation } from '../ui/FamousEquation';
+import { PapyrusEquation } from '../ui/PapyrusEquation';
 import { MenuIcon, StopIcon, UndoIcon } from '../ui/icons';
 import { RunTime } from './RunTime';
 import { SideMenu } from './SideMenu';
@@ -74,12 +74,7 @@ function StageStatus() {
           {String(level.number).padStart(2, '0')}
         </span>
       )}
-      <FamousEquation
-        equation={level.equation}
-        found={collectedRelics}
-        isLanding
-        className="[text-shadow:0_1px_3px_#000]"
-      />
+      <PapyrusEquation level={level} found={collectedRelics} isLanding />
       {isRunning && (
         <span className="arcade-score">
           <RunTime />

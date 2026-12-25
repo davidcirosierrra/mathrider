@@ -519,17 +519,79 @@ input[type='range'].mr-dual-slider::-moz-range-thumb {
   }
 }
 
-/* Espera a que las letras lleguen desde la escena (FLIGHT_SECONDS) */
-.piece-landed {
-  display: inline-block;
+/* Papiro del marcador y del resultado: los cortes salen de core/papyrus */
+.papyrus {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-math);
+  font-weight: 700;
+  font-style: italic;
+  line-height: 1;
+  white-space: nowrap;
+  text-shadow: none;
+  filter: drop-shadow(0 0 1px #1c0d04) drop-shadow(0 1px 2px #000000);
+}
+
+/* Las cajas se montan lo que miden los dientes: así encajan los cortes */
+.papyrus-slot + .papyrus-slot {
+  margin-left: calc(var(--tear) * -2 + 0.2em);
+}
+
+.papyrus.is-whole .papyrus-slot + .papyrus-slot {
+  margin-left: calc(var(--tear) * -2 + 0.02em);
+}
+
+.papyrus-slot {
+  display: inline-flex;
+}
+
+.papyrus-piece,
+.papyrus-gap {
+  height: 1.75em;
+}
+
+.papyrus-piece {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 calc(var(--tear) * 2 + 0.12em);
+  background: linear-gradient(
+    180deg,
+    #d6ab66 0%,
+    #f3e0b0 30%,
+    #ecd29a 70%,
+    #b98745 100%
+  );
+  color: #2a1406;
+}
+
+.papyrus-gap {
+  width: 1.45em;
+  background: rgba(243, 224, 176, 0.3);
+}
+
+/* Espera a que el fragmento llegue desde la escena (FLIGHT_SECONDS) */
+.is-landing .papyrus-piece {
   animation: pieceLanded 0.35s ease-out 0.5s backwards;
+}
+
+.is-landing.is-whole {
+  animation: papyrusWhole 0.8s ease-out 0.75s backwards;
+}
+
+.is-landing.is-whole .papyrus-slot + .papyrus-slot {
+  transition: margin-left 0.25s ease-in 0.75s;
 }
 
 @keyframes pieceLanded {
   from {
     opacity: 0;
     transform: scale(1.6);
-    filter: brightness(1.8);
+  }
+}
+
+@keyframes papyrusWhole {
+  35% {
+    filter: brightness(1.7) drop-shadow(0 0 10px #fbbf24);
   }
 }
 
@@ -546,7 +608,8 @@ input[type='range'].mr-dual-slider::-moz-range-thumb {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .piece-landed,
+  .is-landing .papyrus-piece,
+  .is-landing.is-whole,
   .stage.is-revealed :is(.discovery-part, .discovery-halo, .stage-after),
   .splash .curve-line,
   .splash .curve-ball,
