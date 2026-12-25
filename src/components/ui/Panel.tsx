@@ -9,13 +9,10 @@ import { WorldBackdrop } from './WorldBackdrop';
 export function Panel({
   title,
   onClose,
-  actions,
   children,
 }: {
   title: string;
   onClose: () => void;
-  /** Botones de abajo, si los lleva. */
-  actions?: ReactNode;
   children: ReactNode;
 }) {
   const text = useText();
@@ -43,12 +40,6 @@ export function Panel({
           {children}
         </div>
       </div>
-
-      {actions && (
-        <footer className="relative flex shrink-0 flex-wrap justify-center gap-2.5 pt-1 pb-6 short:pb-2.5">
-          {actions}
-        </footer>
-      )}
     </div>
   );
 }

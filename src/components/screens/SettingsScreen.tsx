@@ -8,28 +8,14 @@ import { useGameStore } from '../../store/gameStore';
 import { downloadText } from '../../utils/download';
 import { canVibrate } from '../../utils/vibration';
 import { Button, TextButton } from '../ui/Button';
-import { HelpIcon } from '../ui/icons';
 import { Panel } from '../ui/Panel';
-import { ShareButton } from '../ui/ShareButton';
 
 export function SettingsScreen() {
   const text = useText();
   const setSettingsOpen = useGameStore((s) => s.setSettingsOpen);
-  const openHelp = useGameStore((s) => s.openHelp);
 
   return (
-    <Panel
-      title={text.common.settings}
-      onClose={() => setSettingsOpen(false)}
-      actions={
-        <>
-          <Button icon={HelpIcon} onClick={openHelp}>
-            {text.common.help}
-          </Button>
-          <ShareButton message={text.share.game} />
-        </>
-      }
-    >
+    <Panel title={text.common.settings} onClose={() => setSettingsOpen(false)}>
       <Options />
     </Panel>
   );
