@@ -10,12 +10,14 @@ import '@fontsource/stix-two-text/greek-700-italic.css';
 import '@fontsource/stix-two-text/latin-ext-700-italic.css';
 import { ErrorBoundary } from './components/screens/ErrorScreen';
 import './index.css';
+import { startAnalytics } from './analytics';
 import { registerPwa } from './pwa';
 import { useGameStore } from './store/gameStore';
 import { openSharedLink } from './sharedLink';
 import { keepFullscreen } from './hooks/useFullscreen';
 
 registerPwa();
+startAnalytics();
 
 // Para lectores de pantalla y para que el navegador no ofrezca traducir
 const applyLanguage = ({ language }: { language: string }) => {

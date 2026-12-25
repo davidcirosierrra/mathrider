@@ -12,6 +12,8 @@ import { AboutIcon, CloseIcon, HelpIcon, SettingsIcon } from '../ui/icons';
 import { ShareButton } from '../ui/ShareButton';
 import { WorldBackdrop } from '../ui/WorldBackdrop';
 
+const ORGANIZATION_URL = 'https://github.com/notime-labs';
+
 /** Ajustes y, en la misma pantalla, «Acerca de». */
 export function SettingsScreen() {
   const text = useText();
@@ -232,7 +234,15 @@ function About() {
         {text.about.version(__APP_VERSION__)}
       </p>
       <p className="mb-3 text-lg font-bold short:mb-1.5 short:text-base">
-        {text.about.author}
+        {text.about.author}{' '}
+        <a
+          href={ORGANIZATION_URL}
+          target="_blank"
+          rel="noreferrer"
+          className="text-yellow-300 underline underline-offset-4"
+        >
+          notime-labs
+        </a>
       </p>
       <p>{text.about.libraries}</p>
       <p>{text.about.fonts}</p>

@@ -196,12 +196,12 @@ export const es = {
   about: {
     title: 'Acerca de',
     version: (version: string) => `Versión ${version}`,
-    author: 'Un juego de David Ciro Sierra',
+    author: 'Un juego de',
     libraries: 'Hecho con React, Three.js, Rapier y mathjs',
     fonts: 'Letras Anton, Courier Prime y STIX Two Text',
     icons: 'Iconos de Lucide',
     privacy:
-      'No recoge datos: tu progreso y tus ajustes solo se guardan en este dispositivo.',
+      'Tu progreso y tus ajustes solo se guardan en este dispositivo. Contamos las visitas de forma anónima y sin cookies.',
   },
 
   share: {

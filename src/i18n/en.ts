@@ -187,12 +187,12 @@ export const en: Messages = {
   about: {
     title: 'About',
     version: (version) => `Version ${version}`,
-    author: 'A game by David Ciro Sierra',
+    author: 'A game by',
     libraries: 'Made with React, Three.js, Rapier and mathjs',
     fonts: 'Typefaces: Anton, Courier Prime and STIX Two Text',
     icons: 'Icons by Lucide',
     privacy:
-      'It collects no data: your progress and settings are only saved on this device.',
+      'Your progress and settings are only saved on this device. We count visits anonymously and without cookies.',
   },
 
   share: {

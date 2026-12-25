@@ -201,12 +201,12 @@ export const eu: Messages = {
   about: {
     title: 'Honi buruz',
     version: (version) => `${version} bertsioa`,
-    author: 'David Ciro Sierraren jokoa',
+    author: 'Egilea:',
     libraries: 'React, Three.js, Rapier eta mathjs-ekin egina',
     fonts: 'Letra-tipoak: Anton, Courier Prime eta STIX Two Text',
     icons: 'Ikonoak: Lucide',
     privacy:
-      'Ez du daturik biltzen: zure aurrerapena eta ezarpenak gailu honetan bakarrik gordetzen dira.',
+      'Zure aurrerapena eta ezarpenak gailu honetan bakarrik gordetzen dira. Bisitak modu anonimoan eta cookierik gabe zenbatzen ditugu.',
   },
 
   share: {
