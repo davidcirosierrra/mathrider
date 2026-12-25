@@ -24,8 +24,8 @@ const SUP_RISE = 42;
 const SUB_DROP = 24;
 
 /** Alto del lienzo en la escena y lo más ancho que puede salir un fragmento. */
-const CANVAS_HEIGHT = 0.85;
-const MAX_WIDTH = 2.2;
+const CANVAS_HEIGHT = 0.76;
+const MAX_WIDTH = 2;
 
 export interface Glyphs {
   text: string;
