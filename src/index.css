@@ -446,6 +446,20 @@ input[type='range'].mr-dual-slider::-moz-range-thumb {
   }
 }
 
+/* Espera a que las letras lleguen desde la escena (FLIGHT_SECONDS) */
+.piece-landed {
+  display: inline-block;
+  animation: pieceLanded 0.35s ease-out 0.5s backwards;
+}
+
+@keyframes pieceLanded {
+  from {
+    opacity: 0;
+    transform: scale(1.6);
+    filter: brightness(1.8);
+  }
+}
+
 @keyframes fadeOut {
   to {
     opacity: 0;
@@ -459,6 +473,7 @@ input[type='range'].mr-dual-slider::-moz-range-thumb {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .piece-landed,
   .splash .curve-line,
   .splash .curve-ball,
   .ending-intro .curve-line,

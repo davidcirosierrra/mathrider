@@ -34,11 +34,14 @@ function Part({ source }: { source: string }) {
 export function FamousEquation({
   equation,
   found,
+  isLanding = false,
   className = '',
 }: {
   equation: Equation;
   /** Qué trozos se tienen; sin él, está completa. */
   found?: boolean[];
+  /** Marcador de la partida: cada trozo llega volando desde la escena. */
+  isLanding?: boolean;
   className?: string;
 }) {
   const { parts } = equation;
@@ -57,16 +60,17 @@ export function FamousEquation({
       } ${className}`}
       style={{ fontFamily: 'var(--font-math)' }}
     >
-      {parts.map((part, i) =>
-        !found || found[i] ? (
-          <Part key={i} source={part} />
-        ) : (
-          <span
-            key={i}
-            className="h-[0.9em] w-[0.8em] border-[1.5px] border-dashed border-amber-300/80"
-          />
-        )
-      )}
+      {parts.map((part, i) => (
+        <span key={i} data-landing={isLanding ? i : undefined}>
+          {!found || found[i] ? (
+            <span className={isLanding ? 'piece-landed' : undefined}>
+              <Part source={part} />
+            </span>
+          ) : (
+            <span className="inline-block h-[0.9em] w-[0.8em] border-[1.5px] border-dashed border-amber-300/80" />
+          )}
+        </span>
+      ))}
     </span>
   );
 }

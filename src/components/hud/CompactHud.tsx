@@ -77,6 +77,7 @@ function StageStatus() {
       <FamousEquation
         equation={level.equation}
         found={collectedRelics}
+        isLanding
         className="[text-shadow:0_1px_3px_#000]"
       />
       {isRunning && (

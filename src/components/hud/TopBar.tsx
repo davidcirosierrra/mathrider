@@ -41,6 +41,7 @@ export function TopBar() {
         <FamousEquation
           equation={level.equation}
           found={collectedRelics}
+          isLanding
           className="text-base normal-case md:text-lg"
         />
 

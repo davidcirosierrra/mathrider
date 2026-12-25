@@ -10,6 +10,7 @@ import type { LevelDef, ObstacleDef, PhysicsDefaults } from '../core/levels';
 import { launchVelocity } from '../core/physicsControls';
 import { evaluateSegments, type SegmentDef } from '../core/piecewise';
 import { applyZones } from '../core/zones';
+import { touchesRelic } from '../core/relics';
 import { advanceRun, PHYSICS_STEP, type RunOutcome } from '../core/run';
 import {
   BALL,
@@ -19,7 +20,6 @@ import {
   getTrapY,
   GOAL_LEDGE_BOXES,
   isMovingTrap,
-  RELIC_RADIUS,
   SAW_RADIUS,
   START_LEDGE,
   WALL_BOX,
@@ -163,10 +163,8 @@ export async function simulateRun(
       y,
       speed: Math.hypot(velocity.x, velocity.y),
     });
-    level.collectibles.forEach(([rx, ry], i) => {
-      if (Math.hypot(rx - x, ry - y) < MOBIUS_RADIUS + RELIC_RADIUS) {
-        relics[i] = true;
-      }
+    relics.forEach((_, i) => {
+      if (touchesRelic(level, i, x, y)) relics[i] = true;
     });
     if (outcome !== 'running') break;
     for (const trap of traps) {

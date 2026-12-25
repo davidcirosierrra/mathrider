@@ -37,6 +37,7 @@ Lee antes el README: explica la arquitectura.
 - La resina y las constantes que empujan (`core/zones`) son franjas fijas de la fase, no del tramo, y no llevan flechas.
 - Ninguna fase se gana con una sola recta: lo comprueba `src/test/levels.test.ts`.
 - Los premios de una fase son los trozos de una ecuación famosa (`equation` en `core/levels`), uno por reliquia y en orden de izquierda a derecha; se completa cogiéndolos todos en el mismo tiro. Su uso (`use`) solo sale en los créditos, y solo si está completa.
+- Cada trozo lleva detrás un halo de luz, sin aros ni nada que cruce las letras. Se coge al tocar cualquier letra: la zona sale de `core/relics`, igual en la escena y en la simulación.
 - La ayuda va en sus dos pantallas (`HelpScreen`), nunca dentro de la fase; se mueve un solo gesto cada vez.
 - Los gestos de la ayuda son geometría: cada dedo un punto, su movimiento un vector Δx o Δy y el pellizco la distancia d. Nada de manos ni cursores.
 - Iconos desde `ui/icons`, botones desde `ui/Button` y solo los tres fondos de `index.css`.
