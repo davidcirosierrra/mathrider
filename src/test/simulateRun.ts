@@ -11,7 +11,12 @@ import { launchVelocity } from '../core/physicsControls';
 import { evaluateSegments, type SegmentDef } from '../core/piecewise';
 import { applyZones } from '../core/zones';
 import { touchesRelic } from '../core/relics';
-import { advanceRun, PHYSICS_STEP, type RunOutcome } from '../core/run';
+import {
+  advanceRun,
+  createRunClock,
+  PHYSICS_STEP,
+  type RunOutcome,
+} from '../core/run';
 import {
   BALL,
   BLADE_BOX,
@@ -133,7 +138,7 @@ export async function simulateRun(
     ball
   );
 
-  const clock = { time: 0, stuck: 0 };
+  const clock = createRunClock();
   const relics = level.collectibles.map(() => false);
   let outcome: RunOutcome = 'running';
   while (outcome === 'running' && clock.time < MAX_SECONDS) {

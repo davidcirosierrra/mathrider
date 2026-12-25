@@ -9,7 +9,7 @@ import {
 import { getLaunchX, getLaunchY, MOBIUS_RADIUS } from '../../core/launchPad';
 import { launchVelocity } from '../../core/physicsControls';
 import { evaluateSegments, findSegmentAt } from '../../core/piecewise';
-import { advanceRun } from '../../core/run';
+import { advanceRun, createRunClock } from '../../core/run';
 import { BALL } from '../../core/world';
 import { applyZones } from '../../core/zones';
 import { useCurrentLevel, useGameStore } from '../../store/gameStore';
@@ -28,7 +28,7 @@ export function RunBall({
   const friction = useGameStore((s) => s.friction);
   const restitution = useGameStore((s) => s.restitution);
   const isLaunched = useRef(false);
-  const clock = useRef({ time: 0, stuck: 0 });
+  const clock = useRef(createRunClock());
 
   useBeforePhysicsStep(() => {
     const body = bodyRef.current;
