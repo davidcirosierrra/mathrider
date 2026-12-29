@@ -243,10 +243,22 @@ test('el menú del móvil tapa la partida y devuelve a ella', async ({ page }, {
   await page.getByRole('button', { name: 'Menú' }).click();
   await expect(menu.getByText('El puente del seno')).toBeVisible();
   await expect(formula).toHaveCount(0);
-  await menu.getByRole('button', { name: 'Quitar sonido' }).click();
-  await expect(
-    menu.getByRole('button', { name: 'Poner sonido' })
-  ).toBeVisible();
+  // Las preferencias, solo en Ajustes
+  await expect(menu.getByRole('button', { name: /sonido/i })).toHaveCount(0);
+  await expect(menu.getByText('Intentos')).toHaveCount(0);
+
+  // Lo que se abre desde el menú vuelve al menú
+  for (const [button, title] of [
+    ['Ajustes', 'Ajustes'],
+    ['Ayuda', 'Ayuda'],
+    ['Fases', 'Mapa de expedición'],
+  ] as const) {
+    await menu.getByRole('button', { name: button }).click();
+    const opened = page.getByRole('dialog', { name: title });
+    await opened.getByRole('button', { name: 'Cerrar' }).click();
+    await expect(opened).toHaveCount(0);
+    await expect(menu).toBeVisible();
+  }
   await menu.getByRole('button', { name: 'Seguir' }).click();
   await expect(menu).toHaveCount(0);
   await expect(formula).toBeVisible();
@@ -303,7 +315,42 @@ test('la ayuda se abre en la partida sin tocar el puente', async ({ page }, {
   await expect(help).toBeVisible();
   await help.getByRole('button', { name: 'Cerrar' }).click();
   await expect(help).toHaveCount(0);
+  if (project.name === 'movil') {
+    await page.getByRole('button', { name: 'Seguir' }).click();
+  }
   await expect(sine).toBeVisible();
+});
+
+test('ayuda, ajustes y mapa paran el tiro', async ({ page }, { project }) => {
+  test.skip(
+    project.name === 'movil',
+    'En móvil no se abren con el orbe rodando'
+  );
+  test.slow();
+  await openGame(page);
+  const time = page.locator('header').getByText(/^\d+\.\ds$/);
+  for (const [button, title] of [
+    ['Ayuda', 'Ayuda'],
+    ['Ajustes', 'Ajustes'],
+    ['Fases', 'Mapa de expedición'],
+  ] as const) {
+    await pullOrb(page, -30, 0);
+    await expect(time).toHaveText(/^\d\.[1-9]s$/);
+    await page.getByRole('button', { name: button }).click();
+    const opened = page.getByRole('dialog', { name: title });
+    await expect(opened).toBeVisible();
+    // El paso que ya estaba en marcha
+    await page.waitForTimeout(500);
+    const stoppedAt = await time.textContent();
+    await page.waitForTimeout(3000);
+    await expect(time).toHaveText(stoppedAt!);
+
+    await opened.getByRole('button', { name: 'Cerrar' }).click();
+    await expect(time).not.toHaveText(stoppedAt!);
+    // Y sigue hasta el final
+    await expect(page.getByText('¡DERROTA!')).toBeVisible({ timeout: 90_000 });
+    await page.getByRole('button', { name: 'Reintentar' }).click();
+  }
 });
 
 test('los ajustes cambian el idioma y se recuerdan', async ({ page }) => {

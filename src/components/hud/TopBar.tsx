@@ -1,13 +1,12 @@
 import { getStageText, useText } from '../../i18n';
 import { LEVELS } from '../../core/levels';
-import { useSettings } from '../../hooks/useSettings';
 import { useCurrentLevel, useGameStore } from '../../store/gameStore';
 import { formatRecordTime } from '../../utils/format';
 import { getTotalScore } from '../../core/progress';
 import { Button, IconButton } from '../ui/Button';
 import { PapyrusEquation } from '../ui/PapyrusEquation';
 import { RunTime } from './RunTime';
-import { HomeIcon, LevelsIcon } from '../ui/icons';
+import { HelpIcon, HomeIcon, LevelsIcon, SettingsIcon } from '../ui/icons';
 
 export function TopBar() {
   const text = useText();
@@ -18,7 +17,8 @@ export function TopBar() {
   const setScreen = useGameStore((s) => s.setScreen);
   const setLevelSelectorOpen = useGameStore((s) => s.setLevelSelectorOpen);
   const resetRun = useGameStore((s) => s.resetRun);
-  const settings = useSettings();
+  const openHelp = useGameStore((s) => s.openHelp);
+  const setSettingsOpen = useGameStore((s) => s.setSettingsOpen);
 
   const level = useCurrentLevel();
   const bestTime = progress[level.id]?.time;
@@ -100,11 +100,16 @@ export function TopBar() {
         >
           <HomeIcon />
         </IconButton>
-        {settings.map(({ id, icon: SettingIcon, label, onClick }) => (
-          <IconButton key={id} label={label} size="sm" onClick={onClick}>
-            <SettingIcon />
-          </IconButton>
-        ))}
+        <IconButton label={text.common.help} size="sm" onClick={openHelp}>
+          <HelpIcon />
+        </IconButton>
+        <IconButton
+          label={text.common.settings}
+          size="sm"
+          onClick={() => setSettingsOpen(true)}
+        >
+          <SettingsIcon />
+        </IconButton>
       </div>
     </header>
   );

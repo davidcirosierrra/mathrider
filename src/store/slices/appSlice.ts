@@ -61,6 +61,7 @@ export const createAppSlice: StateCreator<GameState, [], [], AppSlice> = (
       const isNew = !isHelpSeen && Object.keys(progress).length === 0;
       return {
         screen,
+        isMenuOpen: false,
         isHelpOpen: isHelpOpen || (screen === 'game' && isNew),
       };
     }),
@@ -73,6 +74,7 @@ export const createAppSlice: StateCreator<GameState, [], [], AppSlice> = (
       return {
         currentLevelIndex,
         levelSelectorOpen: false,
+        isMenuOpen: false,
         runId: state.runId + 1,
         ...createBridgeState(level),
         ...createRunState(level),

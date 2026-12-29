@@ -35,3 +35,8 @@ export const useGameStore = create<GameState>((...args) => ({
 export function useCurrentLevel(): LevelDef {
   return useGameStore((s) => getLevelByIndex(s.currentLevelIndex));
 }
+
+/** Otra pantalla tapa la partida entera: el tiro espera a que se cierre. */
+export function isGameCovered(state: GameState): boolean {
+  return state.isHelpOpen || state.isSettingsOpen || state.levelSelectorOpen;
+}

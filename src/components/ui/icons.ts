@@ -20,9 +20,5 @@ export {
   Share2 as ShareIcon,
   Info as AboutIcon,
   SlidersHorizontal as SlidersIcon,
-  Volume2 as SoundOnIcon,
-  VolumeX as SoundOffIcon,
-  Maximize2 as FullscreenIcon,
-  Minimize2 as WindowIcon,
 } from 'lucide-react';
 export type { LucideIcon as Icon } from 'lucide-react';

@@ -14,7 +14,11 @@ import { PHYSICS_STEP } from '../../core/run';
 import { SHORT_SCREEN_PX, useShortScreen } from '../../hooks/useShortScreen';
 import { useContextLost } from '../../hooks/useContextLost';
 import { useCameraView } from '../../store/cameraView';
-import { useCurrentLevel, useGameStore } from '../../store/gameStore';
+import {
+  isGameCovered,
+  useCurrentLevel,
+  useGameStore,
+} from '../../store/gameStore';
 import { PiecewiseBackdropFormula } from '../hud/PiecewiseBackdropFormula';
 import { ErrorScreen } from '../screens/ErrorScreen';
 import { Collectibles } from './Collectibles';
@@ -175,7 +179,7 @@ export function GameScene() {
   const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
   const isContextLost = useContextLost(canvas);
   const gravity = useGameStore((s) => s.gravity);
-  const isHelpOpen = useGameStore((s) => s.isHelpOpen);
+  const isCovered = useGameStore(isGameCovered);
   const isShort = useShortScreen();
 
   return (
@@ -183,8 +187,8 @@ export function GameScene() {
       <TempleBackdrop />
       <Canvas
         shadows
-        // Bajo la ayuda no hace falta gastar batería
-        frameloop={isHelpOpen ? 'demand' : 'always'}
+        // Tapada no hace falta gastar batería
+        frameloop={isCovered ? 'demand' : 'always'}
         dpr={[1, 2]}
         gl={{ alpha: true }}
         onCreated={({ gl }) => setCanvas(gl.domElement)}
@@ -193,7 +197,12 @@ export function GameScene() {
         <SceneLights />
 
         <Suspense fallback={null}>
-          <Physics gravity={[0, -gravity, 0]} timeStep={PHYSICS_STEP}>
+          {/* Con el orbe rodando, `demand` no basta: Rapier sigue pidiendo pasos */}
+          <Physics
+            gravity={[0, -gravity, 0]}
+            timeStep={PHYSICS_STEP}
+            paused={isCovered}
+          >
             <FloatingIslands />
             <GravityWeight />
             <BounceRing />

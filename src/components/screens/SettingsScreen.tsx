@@ -55,7 +55,7 @@ function Options() {
       )}
       {fullscreen.available && (
         <Switch
-          label={text.hud.fullscreen}
+          label={text.settings.fullscreen}
           isOn={fullscreen.isFullscreen}
           onChange={() => void fullscreen.toggle()}
         />

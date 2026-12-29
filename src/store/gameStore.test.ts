@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { LEVELS, WORLD_ORDER } from '../core/levels';
 import { getTotalScore } from '../core/progress';
 import { formatRecordTime } from '../utils/format';
-import { useGameStore } from './gameStore';
+import { isGameCovered, useGameStore } from './gameStore';
 
 describe('gameStore', () => {
   beforeEach(() => {
@@ -190,6 +190,32 @@ describe('gameStore', () => {
     store.undoSegments();
     expect(useGameStore.getState().segments).toBe(original);
     expect(useGameStore.getState().segmentHistory).toHaveLength(0);
+  });
+
+  it('keeps the menu under what it opens, until the player leaves it', () => {
+    const store = useGameStore.getState();
+    const isMenuOpen = () => useGameStore.getState().isMenuOpen;
+    const isCovered = () => isGameCovered(useGameStore.getState());
+    store.setMenuOpen(true);
+    expect(isCovered()).toBe(false);
+
+    store.setSettingsOpen(true);
+    expect(isCovered()).toBe(true);
+    store.setSettingsOpen(false);
+    store.openHelp();
+    expect(isCovered()).toBe(true);
+    store.closeHelp();
+    store.setLevelSelectorOpen(true);
+    expect(isCovered()).toBe(true);
+    store.setLevelSelectorOpen(false);
+    expect(isCovered()).toBe(false);
+    expect(isMenuOpen()).toBe(true);
+
+    store.selectLevel(1);
+    expect(isMenuOpen()).toBe(false);
+    store.setMenuOpen(true);
+    store.setScreen('game');
+    expect(isMenuOpen()).toBe(false);
   });
 
   it('formats record times cleanly', () => {
