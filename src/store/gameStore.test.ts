@@ -221,7 +221,7 @@ describe('gameStore', () => {
   it('formats record times cleanly', () => {
     expect(formatRecordTime(undefined)).toBe('--:--');
     expect(formatRecordTime(4.35)).toBe('04.3s');
-    // 3,8 en coma flotante es 3,7999…: truncado perdía una décima
+    // 3.8 % 1 da 0.7999…: truncado perdía una décima
     expect(formatRecordTime(3.8)).toBe('03.8s');
     expect(formatRecordTime(3.78)).toBe('03.8s');
     expect(formatRecordTime(12)).toBe('12.0s');
