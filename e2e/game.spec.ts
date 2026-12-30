@@ -476,3 +476,62 @@ test('sin 3D avisa en vez de quedarse en negro', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('alert')).toContainText('no puede mostrar 3D');
 });
+
+test('la música suena tras un toque, en bucle, y se quita en Ajustes', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const log: string[] = [];
+    Object.assign(window, { musicLog: log });
+    window.AudioContext = class extends AudioContext {
+      override createBufferSource() {
+        const source = super.createBufferSource();
+        const start = source.start.bind(source);
+        const stop = source.stop.bind(source);
+        source.start = (...args) => {
+          const { loop, loopStart, loopEnd } = source;
+          log.push(`start ${loop} ${(loopEnd - loopStart).toFixed(2)}`);
+          start(...args);
+        };
+        source.stop = (...args) => {
+          log.push('stop');
+          stop(...args);
+        };
+        return source;
+      }
+    };
+  });
+  const readLog = () =>
+    page.evaluate(() => (window as unknown as { musicLog: string[] }).musicLog);
+  const downloads: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().endsWith('.mp3')) downloads.push(request.url());
+  });
+  const music = page.getByRole('group', { name: 'Música' });
+
+  await page.goto('/');
+  const settings = page.getByRole('button', { name: 'Ajustes' });
+  await expect(settings).toBeVisible();
+  expect(downloads).toHaveLength(0);
+  await settings.click();
+  await expect.poll(readLog).toEqual(['start true 136.97']);
+  await music.getByRole('button', { name: 'No' }).click();
+  await expect.poll(readLog).toEqual(['start true 136.97', 'stop']);
+
+  // Ya guardada: no se vuelve a descargar
+  await music.getByRole('button', { name: 'Sí' }).click();
+  await expect.poll(async () => (await readLog()).length).toBe(3);
+  expect(downloads).toHaveLength(1);
+
+  // Quitada, ni se pide
+  await music.getByRole('button', { name: 'No' }).click();
+  await page.evaluate(() => caches.delete('mathrider-music'));
+  await page.reload();
+  await settings.click();
+  await expect(music.getByRole('button', { name: 'No' })).toHaveAttribute(
+    'aria-pressed',
+    'true'
+  );
+  await page.waitForTimeout(1000);
+  expect(downloads).toHaveLength(1);
+});

@@ -2,7 +2,8 @@ import { useGameStore } from '../store/gameStore';
 
 let audioCtx: AudioContext | null = null;
 
-function getAudioContext(): AudioContext | null {
+/** El mismo para efectos y música. Se reanuda si estaba parado. */
+export function getAudioContext(): AudioContext | null {
   if (typeof window === 'undefined') return null;
   if (!audioCtx) {
     const Ctx =
@@ -13,10 +14,15 @@ function getAudioContext(): AudioContext | null {
       audioCtx = new Ctx();
     }
   }
-  if (audioCtx && audioCtx.state === 'suspended') {
+  if (audioCtx && audioCtx.state !== 'running') {
     void audioCtx.resume();
   }
   return audioCtx;
+}
+
+/** Con la app oculta no suena nada, ni gasta batería. */
+export function suspendAudio(): void {
+  if (audioCtx?.state === 'running') void audioCtx.suspend();
 }
 
 function playTone(
@@ -26,7 +32,8 @@ function playTone(
   gainValue = 0.08,
   delay = 0
 ): void {
-  if (!useGameStore.getState().audioEnabled) return;
+  // Oculta tampoco: reanudaría la música que se ha puesto en pausa
+  if (!useGameStore.getState().audioEnabled || document.hidden) return;
   const ctx = getAudioContext();
   if (!ctx) return;
 

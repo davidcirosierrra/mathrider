@@ -173,6 +173,7 @@ export const es = {
 
   settings: {
     language: 'Idioma',
+    music: 'Música',
     sound: 'Sonido',
     vibration: 'Vibración',
     fullscreen: 'Pantalla completa',
@@ -197,6 +198,7 @@ export const es = {
     libraries: 'Hecho con React, Three.js, Rapier y mathjs',
     fonts: 'Letras Anton, Courier Prime y STIX Two Text',
     icons: 'Iconos de Lucide',
+    music: 'Música: «Cathedral in the forest», de congusbongus',
     privacy:
       'Tu progreso y tus ajustes solo se guardan en este dispositivo. Contamos las visitas de forma anónima y sin cookies.',
   },

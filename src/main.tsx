@@ -15,6 +15,7 @@ import { registerPwa } from './pwa';
 import { useGameStore } from './store/gameStore';
 import { openSharedLink } from './sharedLink';
 import { keepFullscreen } from './hooks/useFullscreen';
+import { startMusic } from './utils/music';
 
 registerPwa();
 startAnalytics();
@@ -28,6 +29,7 @@ useGameStore.subscribe(applyLanguage);
 
 // Antes que los gestos de la escena, que se quedan con el toque
 keepFullscreen();
+startMusic();
 
 openSharedLink();
 window.addEventListener('hashchange', openSharedLink);

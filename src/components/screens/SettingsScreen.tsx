@@ -23,8 +23,13 @@ export function SettingsScreen() {
 
 function Options() {
   const text = useText();
-  const { language, audioEnabled, vibrationEnabled, changeSettings } =
-    useGameStore();
+  const {
+    language,
+    audioEnabled,
+    musicEnabled,
+    vibrationEnabled,
+    changeSettings,
+  } = useGameStore();
   const isTouch = useCoarsePointer();
   const fullscreen = useFullscreen();
 
@@ -41,6 +46,11 @@ function Options() {
           </TextButton>
         ))}
       </Row>
+      <Switch
+        label={text.settings.music}
+        isOn={musicEnabled}
+        onChange={(isOn) => changeSettings({ musicEnabled: isOn })}
+      />
       <Switch
         label={text.settings.sound}
         isOn={audioEnabled}

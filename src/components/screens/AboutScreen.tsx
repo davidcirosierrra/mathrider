@@ -30,6 +30,7 @@ export function AboutScreen() {
         <p>{text.about.libraries}</p>
         <p>{text.about.fonts}</p>
         <p>{text.about.icons}</p>
+        <p>{text.about.music}</p>
         <p className="mt-3 max-w-xl text-balance text-amber-200 short:mt-1.5">
           {text.about.privacy}
         </p>

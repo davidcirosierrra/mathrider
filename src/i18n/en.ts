@@ -164,6 +164,7 @@ export const en: Messages = {
 
   settings: {
     language: 'Language',
+    music: 'Music',
     sound: 'Sound',
     vibration: 'Vibration',
     fullscreen: 'Full screen',
@@ -188,6 +189,7 @@ export const en: Messages = {
     libraries: 'Made with React, Three.js, Rapier and mathjs',
     fonts: 'Typefaces: Anton, Courier Prime and STIX Two Text',
     icons: 'Icons by Lucide',
+    music: 'Music: “Cathedral in the forest” by congusbongus',
     privacy:
       'Your progress and settings are only saved on this device. We count visits anonymously and without cookies.',
   },

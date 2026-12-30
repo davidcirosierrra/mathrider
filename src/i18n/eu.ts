@@ -178,6 +178,7 @@ export const eu: Messages = {
 
   settings: {
     language: 'Hizkuntza',
+    music: 'Musika',
     sound: 'Soinua',
     vibration: 'Bibrazioa',
     fullscreen: 'Pantaila osoa',
@@ -202,6 +203,7 @@ export const eu: Messages = {
     libraries: 'React, Three.js, Rapier eta mathjs-ekin egina',
     fonts: 'Letra-tipoak: Anton, Courier Prime eta STIX Two Text',
     icons: 'Ikonoak: Lucide',
+    music: 'Musika: «Cathedral in the forest», congusbongusena',
     privacy:
       'Zure aurrerapena eta ezarpenak gailu honetan bakarrik gordetzen dira. Bisitak modu anonimoan eta cookierik gabe zenbatzen ditugu.',
   },

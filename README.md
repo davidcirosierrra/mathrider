@@ -45,6 +45,7 @@ e2e/           Playwright
 - **Ayuda.** Dos pantallas fuera de la partida. `core/help` calcula cada demostración con las mismas funciones que el juego y `scene/HelpScene` la dibuja con las mismas piezas que la partida (`MobiusVisual`, `GoalVisual`, `SegmentVisual`…), sin física.
 - **Libre `f(x)`.** `mathjs` se carga aparte, solo en las fases que la permiten.
 - **Progreso.** `localStorage`, clave `mathrider_progress_v3`; los ajustes, en `mathrider_settings_v1`.
+- **Música.** `src/utils/music.ts`: se descarga con el primer toque, solo si está puesta, y se guarda en su propia caché para jugar sin red. Pista CC0: [Cathedral in the forest](https://opengameart.org/content/cathedral-in-the-forest-ambient-loop), de congusbongus.
 - **Versiones nuevas.** `src/pwa.ts` no recarga a mitad de partida.
 
 ## Añadir o cambiar una fase

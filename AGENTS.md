@@ -43,6 +43,7 @@ Lee antes el README: explica la arquitectura.
 - Un puente compartido va en la dirección (`core/sharedBridge`) y solo se acepta si se puede hacer en el juego. Ganar con él sin tocarlo no guarda progreso.
 - La ayuda va en sus dos pantallas (`HelpScreen`), nunca dentro de la fase; se mueve un solo gesto cada vez.
 - Los gestos de la ayuda son geometría: cada dedo un punto, su movimiento un vector Δx o Δy y el pellizco la distancia d. Nada de manos ni cursores.
-- Cada preferencia (sonido, vibración, idioma, pantalla completa) se cambia solo en Ajustes; los menús solo llevan a esa pantalla.
+- La música es una sola pista, baja y sin cortes en todo el juego (`utils/music`). El archivo lleva medio segundo repetido a cada lado para el bucle (`core/music`): si se cambia, hay que prepararlo igual.
+- Cada preferencia (música, sonido, vibración, idioma, pantalla completa) se cambia solo en Ajustes; los menús solo llevan a esa pantalla.
 - Lo que se abre desde el menú de la partida vuelve al menú al cerrarse. Ayuda, Ajustes y mapa paran el tiro (`isGameCovered`).
 - Iconos desde `ui/icons`, botones desde `ui/Button` y solo los tres fondos de `index.css`.

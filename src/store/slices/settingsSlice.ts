@@ -12,7 +12,9 @@ const STORAGE_KEY = 'mathrider_settings_v1';
 /** Preferencias del jugador; se guardan al cambiarlas. */
 export interface Settings {
   language: Language;
+  /** Efectos. */
   audioEnabled: boolean;
+  musicEnabled: boolean;
   vibrationEnabled: boolean;
 }
 
@@ -25,7 +27,7 @@ export function parseSettings(
   saved: unknown,
   preferredLanguages: readonly string[]
 ): Settings {
-  const { language, audioEnabled, vibrationEnabled } = (
+  const { language, audioEnabled, musicEnabled, vibrationEnabled } = (
     typeof saved === 'object' && saved !== null ? saved : {}
   ) as Record<string, unknown>;
   return {
@@ -33,6 +35,9 @@ export function parseSettings(
       ? language
       : detectLanguage(preferredLanguages),
     audioEnabled: audioEnabled !== false,
+    // Quien tenía el sonido quitado antes de haber música no la espera
+    musicEnabled:
+      typeof musicEnabled === 'boolean' ? musicEnabled : audioEnabled !== false,
     vibrationEnabled: vibrationEnabled !== false,
   };
 }
@@ -49,7 +54,12 @@ export const createSettingsSlice: StateCreator<
   ),
   changeSettings: (changes) => {
     set(changes);
-    const { language, audioEnabled, vibrationEnabled } = get();
-    writeStored(STORAGE_KEY, { language, audioEnabled, vibrationEnabled });
+    const { language, audioEnabled, musicEnabled, vibrationEnabled } = get();
+    writeStored(STORAGE_KEY, {
+      language,
+      audioEnabled,
+      musicEnabled,
+      vibrationEnabled,
+    });
   },
 });
